@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app import db as database
-from app.routers import courses, cutoffs, pages, reviews, standing
+from app.routers import courses, cutoffs, marking, pages, reviews, standing
 
 
 @asynccontextmanager
@@ -54,4 +54,5 @@ app.include_router(courses.router)
 app.include_router(cutoffs.router)
 app.include_router(standing.router)
 app.include_router(reviews.router)
+app.include_router(marking.router)
 app.include_router(pages.router)

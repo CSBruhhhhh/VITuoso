@@ -9,8 +9,8 @@ CUTOFFS = {"S": 95, "A": 88, "B": 80, "C": 75, "D": 70, "E": 50}
 
 
 def test_all_parts_are_plugged_in():
-    """The app should offer exactly the three v1 features."""
-    assert set(build_kernel().parts) == {"sigma", "standing", "difficulty"}
+    """The app should offer exactly these four features."""
+    assert set(build_kernel().parts) == {"sigma", "standing", "difficulty", "marking"}
 
 
 def test_unknown_part_is_an_error():
@@ -61,5 +61,5 @@ def test_sigma_and_difficulty_through_the_kernel():
     rows = [{"faculty_id": 1, "mean": 75, "sd": 7, "n": 60,
              "semester": "Fall 2025"}]
     assert kernel.run("sigma", course_rows=rows, faculty_rows=rows)["k"] == 1
-    review = kernel.run("difficulty", difficulties=[4], hours=[6], global_mean=3)
-    assert review["review_count"] == 1
+    reviews = [{"module": 1, "difficulty": 4, "notes_enough": True, "hours_per_week": 6}]
+    assert kernel.run("difficulty", reviews=reviews, global_mean=3)["review_count"] == 1

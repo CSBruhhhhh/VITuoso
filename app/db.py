@@ -29,11 +29,20 @@ CREATE TABLE IF NOT EXISTS class_stats (  -- one row = one past class
   UNIQUE (course_code, faculty_id, semester)
 );
 
-CREATE TABLE IF NOT EXISTS reviews (      -- anonymous course difficulty reviews
+CREATE TABLE IF NOT EXISTS reviews (      -- one row = one anonymous module review
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   course_code TEXT NOT NULL REFERENCES courses(code),
+  module INTEGER NOT NULL,        -- 1 to 5
+  difficulty INTEGER NOT NULL,    -- 1 to 5
+  notes_enough INTEGER NOT NULL,  -- 1 = good notes were enough to manage, 0 = not
   hours_per_week REAL NOT NULL,
-  difficulty INTEGER NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS marking_reports (  -- anonymous: how a faculty marks
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  faculty_id INTEGER NOT NULL REFERENCES faculty(id),
+  style TEXT NOT NULL,                    -- a key of STYLES in parts/marking.py
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 """
@@ -118,13 +127,20 @@ def get_class_stats(db, code):
 
 
 def get_reviews(db, code):
-    """Return every difficulty review of a course."""
+    """Return every module review of a course."""
     return db.execute("SELECT * FROM reviews WHERE course_code = ?", (code,)).fetchall()
 
 
 def get_average_difficulty(db):
     """Return the average difficulty over all reviews, or None if there are none."""
     return db.execute("SELECT AVG(difficulty) FROM reviews").fetchone()[0]
+
+
+def get_marking_reports(db, faculty_id):
+    """Return every marking report for one faculty."""
+    return db.execute(
+        "SELECT * FROM marking_reports WHERE faculty_id = ?", (faculty_id,)
+    ).fetchall()
 
 
 # --- Writing. "with db" saves the change, or undoes it if something fails. ---
@@ -140,11 +156,23 @@ def add_class_stats(db, code, faculty_id, semester, mean, sd, n):
     return cursor.lastrowid
 
 
-def add_review(db, code, hours_per_week, difficulty):
-    """Save one anonymous review and return its new id."""
+def add_review(db, code, module, difficulty, notes_enough, hours_per_week):
+    """Save one anonymous module review and return its new id."""
     with db:
         cursor = db.execute(
-            "INSERT INTO reviews (course_code, hours_per_week, difficulty) VALUES (?, ?, ?)",
-            (code, hours_per_week, difficulty),
+            """INSERT INTO reviews
+               (course_code, module, difficulty, notes_enough, hours_per_week)
+               VALUES (?, ?, ?, ?, ?)""",
+            (code, module, difficulty, notes_enough, hours_per_week),
+        )
+    return cursor.lastrowid
+
+
+def add_marking_report(db, faculty_id, style):
+    """Save one anonymous marking report and return its new id."""
+    with db:
+        cursor = db.execute(
+            "INSERT INTO marking_reports (faculty_id, style) VALUES (?, ?)",
+            (faculty_id, style),
         )
     return cursor.lastrowid

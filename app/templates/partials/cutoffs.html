@@ -1,38 +1,61 @@
-{# Partial: displays Sigma predicted grade cutoff ranges and confidence for one course and faculty. #}
-{% if prediction.confidence == "high" %}
-  {% set badge_class = "badge-high" %}
-{% elif prediction.confidence == "medium" %}
-  {% set badge_class = "badge-medium" %}
-{% else %}
-  {% set badge_class = "badge-low" %}
-{% endif %}
-
-<div class="prediction-header">
+{# Partial: Sigma's predicted cutoffs drawn as notes on a five-line stave, one line per grade. #}
+<div class="result-head">
   <div>
-    <h3>{{ course.code }} &mdash; {{ course.name }}</h3>
-    <p class="prediction-meta">{{ faculty.label }} &middot; Shrinkage weight w: {{ prediction.w }}</p>
+    <h3 class="result-title">{{ course.name }}</h3>
+    <p class="muted">{{ course.code }}, {{ faculty.label }}</p>
   </div>
-  <span class="badge {{ badge_class }}">Confidence: {{ prediction.confidence }}</span>
+  {% set dots = {"low": "●○○", "medium": "●●○", "high": "●●●"} %}
+  <p class="confidence">
+    <span class="dots" aria-hidden="true">{{ dots[prediction.confidence] }}</span>
+    Confidence: {{ prediction.confidence }}
+  </p>
 </div>
 
-<div class="grade-grid">
-  {% for grade in ["S", "A", "B", "C", "D"] %}
-    {% if grade in prediction.cutoffs %}
-      {% set band = prediction.cutoffs[grade] %}
-      <article class="grade-card">
-        <span class="grade-letter">{{ grade }}</span>
-        <div class="grade-range-wrap">
-          <span class="grade-range-label">low &ndash; mid &ndash; high</span>
-          <span class="grade-range">{{ band.low }} &ndash; <strong class="range-mid">{{ band.mid }}</strong> &ndash; {{ band.high }}</span>
-        </div>
-      </article>
-    {% endif %}
-  {% endfor %}
-</div>
+<table class="stave">
+  <thead>
+    <tr>
+      <th scope="col">Grade</th>
+      <th scope="col">Mid cutoff <span class="th-note">low &ndash; high</span></th>
+      <th scope="col" class="track-cell" aria-label="Scale from 0 to 100">
+        {% include "partials/scale.html" %}
+      </th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for grade in ["S", "A", "B", "C", "D"] %}
+      {% if grade in prediction.cutoffs %}
+        {% set band = prediction.cutoffs[grade] %}
+        <tr>
+          <th scope="row" class="grade-letter">{{ grade }}</th>
+          <td>
+            <strong class="big-number">{{ band.mid }}</strong>
+            <span class="low-high">{{ band.low }} &ndash; {{ band.high }}</span>
+          </td>
+          {# CSS turns these three numbers into positions along the line. #}
+          <td class="track-cell">
+            <div class="track" aria-hidden="true" style="--low: {{ band.low }}; --mid: {{ band.mid }}; --high: {{ band.high }}">
+              <span class="range"></span>
+              <span class="note"></span>
+              <span class="stem"></span>
+            </div>
+          </td>
+        </tr>
+      {% endif %}
+    {% endfor %}
+  </tbody>
+</table>
 
-<p class="basis-line">
+<p class="stave-key" aria-hidden="true">
+  <span><span class="key-note"></span> most likely cutoff (mid)</span>
+  <span><span class="key-range"></span> low to high</span>
+</p>
+
+<p class="muted">
   based on {% if prediction.k == 1 %}1 past class{% else %}{{ prediction.k }} past classes{% endif %} + course average from {% if prediction.course_classes == 1 %}1 class{% else %}{{ prediction.course_classes }} classes{% endif %}
+  <span class="nowrap">(Shrinkage weight w: {{ prediction.w }})</span>
 </p>
 <p class="note-box">
   E is the lowest pass, and its cutoff is likely to be <strong>{{ prediction.cutoffs.E.mid }}</strong>. Passing also needs at least 40 in the FAT, and 50 in the lab if the course has one.
 </p>
+
+{% include "partials/marking.html" %}

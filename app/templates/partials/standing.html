@@ -1,12 +1,12 @@
-{# Partial: displays current pre-FAT total and the FAT mark needed for each grade. #}
-<div class="stat-banner">
+{# Partial: the total before the FAT, then the FAT mark needed for each grade. #}
+<div class="total">
+  <span class="total-value">{{ result.current_total }}</span>
   <div>
-    <span class="stat-label">Total so far (before FAT)</span>
+    <h3 class="total-label">Total so far (before FAT)</h3>
     {% if result.lab_percent > 0 %}
-      <div class="field-hint">Theory counts {{ result.theory_percent }}%, lab {{ result.lab_percent }}%</div>
+      <p class="muted">Theory counts {{ result.theory_percent }}%, lab {{ result.lab_percent }}%</p>
     {% endif %}
   </div>
-  <span class="stat-value">{{ result.current_total }}</span>
 </div>
 
 {% if not result.lab_passed %}
@@ -15,36 +15,51 @@
   </div>
 {% endif %}
 
-<div class="table-wrap">
-  <table>
-    <thead>
-      <tr>
-        <th scope="col">Grade</th>
-        <th scope="col">Cutoff</th>
-        <th scope="col">FAT needed</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for grade in ["S", "A", "B", "C", "D", "E"] %}
-        {% if grade in result.cutoffs %}
-          {% set needed = result.fat_needed[grade] %}
-          <tr>
-            <td class="grade-cell">{{ grade }}{% if grade == "E" %} (pass){% endif %}</td>
-            <td>{{ result.cutoffs[grade] }}</td>
-            <td>
-              {% if needed is none %}
-                <span class="status status-unreachable">Out of reach</span>
-              {% else %}
-                <span class="fat-value">{{ needed }} / 100</span>
-                {% if needed == 40 %}<span class="field-hint">pass minimum</span>{% endif %}
+<table class="stave stave-fat">
+  <thead>
+    <tr>
+      <th scope="col">Grade</th>
+      <th scope="col">Cutoff</th>
+      <th scope="col">FAT needed</th>
+      <th scope="col" class="track-cell" aria-label="Scale from 0 to 100">
+        {% include "partials/scale.html" %}
+      </th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for grade in ["S", "A", "B", "C", "D", "E"] %}
+      {% if grade in result.cutoffs %}
+        {% set needed = result.fat_needed[grade] %}
+        <tr{% if needed is none %} class="unreachable"{% endif %}>
+          <th scope="row" class="grade-letter">{{ grade }}{% if grade == "E" %} <span class="grade-note">(pass)</span>{% endif %}</th>
+          <td class="cutoff-value">{{ result.cutoffs[grade] }}</td>
+          <td>
+            {% if needed is none %}
+              <span class="muted"><span aria-hidden="true">&times;</span> Out of reach</span>
+            {% else %}
+              <strong class="big-number">{{ needed }}</strong> <span class="out-of">/ 100</span>
+              {% if needed == 40 %}<span class="pass-minimum">pass minimum</span>{% endif %}
+            {% endif %}
+          </td>
+          <td class="track-cell">
+            <div class="track" aria-hidden="true"{% if needed is not none %} style="--mid: {{ needed }}"{% endif %}>
+              <span class="pass-line"></span>
+              {% if needed is not none %}
+                <span class="held"></span>
+                <span class="note"></span>
+                <span class="stem"></span>
               {% endif %}
-            </td>
-          </tr>
-        {% endif %}
-      {% endfor %}
-    </tbody>
-  </table>
-</div>
+            </div>
+          </td>
+        </tr>
+      {% endif %}
+    {% endfor %}
+  </tbody>
+</table>
+
+<p class="stave-key" aria-hidden="true">
+  <span><span class="key-pass"></span> FAT pass minimum, 40</span>
+</p>
 
 <p class="note-box">
   You need at least 40 in the FAT to pass, so no grade shows less than that. Below the E cutoff is an F.

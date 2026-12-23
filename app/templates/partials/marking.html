@@ -1,0 +1,22 @@
+{# Partial: a faculty's marking style, plus a small form to add a report. #}
+<div id="marking-style" class="marking">
+  <h3>Marking style: {{ marking.label }}</h3>
+  <p class="muted">
+    {{ marking.advice }}
+    {% if marking.style %}({{ marking.agree }} of {{ marking.report_count }} reports){% endif %}
+  </p>
+
+  <form class="inline-form" hx-post="/ui/marking" hx-target="#marking-style" hx-swap="outerHTML">
+    <input type="hidden" name="faculty_id" value="{{ faculty.id }}">
+    <div class="field">
+      <label for="marking-choice">Had {{ faculty.label }}? How do they mark?</label>
+      <select id="marking-choice" name="style">
+        {% for name, style in styles.items() %}
+          <option value="{{ name }}">{{ style.label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn btn-quiet">Add report</button>
+  </form>
+  {% if saved %}<p class="success-box" role="status">Thanks! Your report was added.</p>{% endif %}
+</div>

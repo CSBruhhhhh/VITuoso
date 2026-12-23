@@ -1,20 +1,48 @@
-{# Partial: displays Bayesian-averaged difficulty and weekly study hours for all courses. #}
+{# Partial: every course's overall difficulty, with one bar per module. #}
 {% if courses %}
   <div class="course-list">
     {% for course in courses %}
-      <article class="course-card">
-        <div class="course-card-head">
+      <article class="course">
+        <div class="course-head">
           <div>
-            <span class="course-code">{{ course.code }}</span>
             <h3 class="course-name">{{ course.name }}</h3>
+            <p class="muted">{{ course.code }}</p>
           </div>
           {% if course.difficulty is none %}
-            <span class="difficulty-score">No rating</span>
+            <p class="score score-empty">No rating</p>
           {% else %}
-            <span class="difficulty-score">{{ course.difficulty }} / 5</span>
+            <p class="score"><strong class="big-number">{{ course.difficulty }}</strong> <span class="out-of">/ 5</span></p>
           {% endif %}
         </div>
-        <div class="course-metrics">
+
+        <table class="modules">
+          <thead>
+            <tr>
+              <th scope="col">Module</th>
+              <th scope="col" class="bar-cell">Difficulty</th>
+              <th scope="col">Exams</th>
+              <th scope="col">Notes enough?</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for m in course.modules %}
+              <tr>
+                <th scope="row">{{ m.module }}</th>
+                <td class="bar-cell">
+                  <div class="bar-row">
+                    {# CSS turns the 1 to 5 score into the bar's width. #}
+                    <span class="bar" aria-hidden="true"><span class="bar-fill" style="--score: {{ m.difficulty }}"></span></span>
+                    <strong>{{ m.difficulty }}</strong>
+                  </div>
+                </td>
+                <td>{{ m.exams }}</td>
+                <td>{% if m.notes_enough_percent is none %}No data{% else %}{{ m.notes_enough_percent }}% said yes{% endif %}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+
+        <p class="course-facts">
           <span>
             Hours/week:
             {% if course.hours_median is none %}
@@ -25,13 +53,11 @@
               <strong>{{ course.hours_median }} (IQR {{ course.hours_iqr }})</strong>
             {% endif %}
           </span>
-          <span>
-            <strong>{% if course.review_count == 1 %}1 review{% else %}{{ course.review_count }} reviews{% endif %}</strong>
-          </span>
-        </div>
+          <span>{% if course.review_count == 1 %}1 module review{% else %}{{ course.review_count }} module reviews{% endif %}</span>
+        </p>
       </article>
     {% endfor %}
   </div>
 {% else %}
-  <div class="placeholder-box">No courses found yet.</div>
+  <p class="muted">No courses found yet.</p>
 {% endif %}

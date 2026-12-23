@@ -10,11 +10,14 @@ from fastapi.templating import Jinja2Templates
 from pydantic import ValidationError
 
 from app import db as database
+from app.parts.difficulty import SLOTS
+from app.parts.marking import STYLES
 from app.routers.courses import require_course, require_faculty
 from app.routers.cutoffs import predict_cutoffs
+from app.routers.marking import marking_style, save_report
 from app.routers.reviews import course_difficulty, save_review
 from app.routers.standing import calculate_standing
-from app.schemas import ReviewIn, StandingIn
+from app.schemas import MarkingReportIn, ReviewIn, StandingIn
 
 router = APIRouter(include_in_schema=False)  # keeps /docs to the JSON API only
 templates = Jinja2Templates(Path(__file__).parent.parent / "templates")
@@ -23,7 +26,8 @@ FIELD_NAMES = {
     "cat1": "CAT-1", "cat2": "CAT-2", "da": "DA / quizzes", "lab": "Lab mark",
     "mean": "Class mean", "sd": "Class SD", "n": "Class size",
     "hours_per_week": "Hours per week", "difficulty": "Difficulty",
-    "faculty_id": "Faculty", "course": "Course",
+    "module": "Module", "notes_enough": "Were notes enough",
+    "faculty_id": "Faculty", "course": "Course", "style": "Marking style",
 }
 
 
@@ -60,7 +64,7 @@ def show_error(request, error):
 def home(request: Request, db=Depends(database.get_db)):
     """Show the page with all three tabs."""
     return templates.TemplateResponse(
-        request, "index.html", {"courses": database.get_courses(db)}
+        request, "index.html", {"courses": database.get_courses(db), "slots": SLOTS}
     )
 
 
@@ -86,6 +90,8 @@ def cutoff_cards(
             "course": require_course(db, course),
             "faculty": require_faculty(db, int(faculty_id)),
             "prediction": predict_cutoffs(db, course, int(faculty_id)),
+            "marking": marking_style(db, int(faculty_id)),
+            "styles": STYLES,
         }
     except HTTPException as error:
         return show_error(request, error)
@@ -119,9 +125,12 @@ def standing_table(
 
 
 @router.get("/ui/difficulty")
-def difficulty_list(request: Request, db=Depends(database.get_db)):
-    """Show every course's difficulty."""
-    courses = [course_difficulty(db, course) for course in database.get_courses(db)]
+def difficulty_list(request: Request, slot: str = "", db=Depends(database.get_db)):
+    """Show every course's difficulty. An unknown slot counts as "not sure"."""
+    chosen = slot if slot in SLOTS else None
+    courses = [
+        course_difficulty(db, course, chosen) for course in database.get_courses(db)
+    ]
     return templates.TemplateResponse(
         request, "partials/difficulty.html", {"courses": courses}
     )
@@ -131,8 +140,10 @@ def difficulty_list(request: Request, db=Depends(database.get_db)):
 def submit_review(
     request: Request,
     course: str = Form(""),
-    hours_per_week: str = Form(""),
+    module: str = Form(""),
     difficulty: str = Form(""),
+    notes_enough: str = Form(""),
+    hours_per_week: str = Form(""),
     db=Depends(database.get_db),
 ):
     """Save a review and tell the page to refresh its difficulty list.
@@ -140,9 +151,10 @@ def submit_review(
     Why a header: HTMX turns HX-Trigger into an event on the page. The list
     listens for "review-added" and reloads itself.
     """
-    fields = blank_to_none(
-        {"course": course, "hours_per_week": hours_per_week, "difficulty": difficulty}
-    )
+    fields = blank_to_none({
+        "course": course, "module": module, "difficulty": difficulty,
+        "notes_enough": notes_enough, "hours_per_week": hours_per_week,
+    })
     try:
         save_review(db, ReviewIn(**fields))
     except (HTTPException, ValidationError) as error:
@@ -150,3 +162,25 @@ def submit_review(
     return templates.TemplateResponse(
         request, "partials/review_saved.html", {}, headers={"HX-Trigger": "review-added"}
     )
+
+
+@router.post("/ui/marking")
+def submit_marking_report(
+    request: Request,
+    faculty_id: str = Form(""),
+    style: str = Form(""),
+    db=Depends(database.get_db),
+):
+    """Save a marking report and show the updated style."""
+    try:
+        report = MarkingReportIn(**blank_to_none({"faculty_id": faculty_id, "style": style}))
+        save_report(db, report)
+    except (HTTPException, ValidationError) as error:
+        return show_error(request, error)
+    context = {
+        "faculty": require_faculty(db, report.faculty_id),
+        "marking": marking_style(db, report.faculty_id),
+        "styles": STYLES,
+        "saved": True,
+    }
+    return templates.TemplateResponse(request, "partials/marking.html", context)

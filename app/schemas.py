@@ -4,6 +4,8 @@ FastAPI checks requests against these models before our code runs, and uses them
 to build the /docs page.
 """
 
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
@@ -24,11 +26,20 @@ class ClassStatsIn(BaseModel):
 
 
 class ReviewIn(BaseModel):
-    """One anonymous difficulty review."""
+    """One anonymous review of one module."""
 
     course: str
-    hours_per_week: float = Field(ge=0, le=40)
+    module: int = Field(ge=1, le=5)
     difficulty: int = Field(ge=1, le=5)
+    notes_enough: bool = Field(description="Were good notes enough to manage it?")
+    hours_per_week: float = Field(ge=0, le=40)
+
+
+class MarkingReportIn(BaseModel):
+    """One anonymous report of how a faculty marks."""
+
+    faculty_id: int
+    style: Literal["lenient", "good_answers", "best_answer", "steady_average", "strict"]
 
 
 class StandingIn(BaseModel):
@@ -130,12 +141,34 @@ class StandingOut(BaseModel):
     lab_percent: int
 
 
+class ModuleOut(BaseModel):
+    """How hard one module feels, and how much it counts."""
+
+    module: int
+    exams: str
+    difficulty: float
+    weight: float = Field(description="How much this module counts in the overall score")
+    notes_enough_percent: int | None
+    review_count: int
+
+
 class DifficultyOut(BaseModel):
     """How hard a course feels, and how long it takes each week."""
 
     code: str
     name: str
-    difficulty: float
+    difficulty: float = Field(description="Weighted average of the module scores")
+    modules: list[ModuleOut]
     hours_median: float | None
     hours_iqr: float | None
     review_count: int
+
+
+class MarkingOut(BaseModel):
+    """How students say a faculty marks papers."""
+
+    style: str | None = Field(description="null if there are too few reports or no majority")
+    label: str
+    advice: str
+    agree: int = Field(description="How many reports chose this style")
+    report_count: int

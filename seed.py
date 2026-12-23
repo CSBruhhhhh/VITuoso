@@ -1,12 +1,13 @@
 """Fills the database with SIMULATED data. None of it describes real classes.
 
 Run it with: python seed.py
-Warning: it clears the existing courses, class stats and reviews first.
+Warning: it clears everything in the database first.
 """
 
 import random
 
 from app import db as database
+from app.parts.marking import STYLES
 
 RANDOM_SEED = 42  # the same seed always gives the same "random" data
 
@@ -14,15 +15,28 @@ RANDOM_SEED = 42  # the same seed always gives the same "random" data
 # https://vit.ac.in/wp-content/uploads/2026/08/BAI-2026-2027.pdf
 # Everything after them is invented.
 COURSES = [
-    # code, name, theory credits, lab credits, difficulty, hours per week, reviews
-    ("BACSE103", "Computation Structures", 3, 1, 3.6, 6, 7),
-    ("BACSE104", "Object Oriented Programming", 2, 2, 2.8, 5, 9),
-    ("BACSE105", "Data Structures and Algorithms", 3, 1, 4.0, 8, 14),
-    ("BACSE106", "Operating Systems", 3, 1, 3.7, 7, 8),
-    ("BAMAT205", "Discrete Mathematics", 4, 0, 3.3, 5, 5),
-    ("BAPHY105", "Engineering Physics", 3, 1, 2.9, 4, 2),
+    # code, name, theory credits, lab credits, difficulty of modules 1-5, hours, reviewers
+    ("BACSE103", "Computation Structures", 3, 1, [3.0, 3.4, 3.9, 3.6, 4.1], 6, 12),
+    ("BACSE104", "Object Oriented Programming", 2, 2, [2.4, 3.6, 2.9, 3.2, 3.3], 5, 14),
+    ("BACSE105", "Data Structures and Algorithms", 3, 1, [3.8, 3.5, 4.2, 4.5, 4.1], 8, 20),
+    ("BACSE106", "Operating Systems", 3, 1, [2.6, 3.9, 4.1, 3.8, 3.0], 7, 13),
+    ("BAMAT205", "Discrete Mathematics", 4, 0, [2.5, 3.9, 4.1, 3.4, 3.2], 5, 9),
+    ("BAPHY105", "Engineering Physics", 3, 1, [2.9, 3.9, 3.6, 3.0, 3.1], 4, 4),
 ]
 FACULTY = [f"Faculty {letter}" for letter in "ABCDEFGH"]
+# Each faculty's invented marking style, and how many students reported it.
+# Chosen to fit the invented classes: H's averages are the highest, E's and G's are
+# the lowest, and F's are closest to the course average.
+MARKING = {
+    "Faculty A": ("good_answers", 9),
+    "Faculty B": ("best_answer", 11),
+    "Faculty C": ("best_answer", 12),
+    "Faculty D": ("best_answer", 3),  # too few, to show that case in the demo
+    "Faculty E": ("strict", 10),
+    "Faculty F": ("steady_average", 7),
+    "Faculty G": ("strict", 8),
+    "Faculty H": ("lenient", 9),
+}
 SEMESTERS = [
     "Fall 2023", "Winter 2024", "Fall 2024", "Winter 2025", "Fall 2025", "Winter 2026",
 ]
@@ -53,25 +67,47 @@ def add_classes(db, rng, code):
             )
 
 
-def add_reviews(db, rng, code, difficulty, hours, count):
-    """Invent difficulty reviews scattered around a typical value."""
-    for _ in range(count):
-        database.add_review(
-            db, code,
-            hours_per_week=clamp(round(rng.gauss(hours, 1.5) * 2) / 2, 0, 40),
-            difficulty=clamp(round(rng.gauss(difficulty, 0.8)), 1, 5),
-        )
+def add_reviews(db, rng, code, module_difficulty, hours, reviewers):
+    """Invent module reviews scattered around each module's typical difficulty.
+
+    Why some are skipped: real students would not review every module. The harder
+    a module is, the more often its reviewers say that notes were not enough.
+    """
+    for _ in range(reviewers):
+        for module, typical in enumerate(module_difficulty, start=1):
+            if rng.random() < 0.4:
+                continue
+            difficulty = clamp(round(rng.gauss(typical, 0.8)), 1, 5)
+            database.add_review(
+                db, code, module, difficulty,
+                notes_enough=rng.random() > (difficulty - 1) / 5,
+                hours_per_week=clamp(round(rng.gauss(hours, 1.5) * 2) / 2, 0, 40),
+            )
+
+
+def add_marking_reports(db, rng):
+    """Invent marking reports, where about 3 in 4 students pick the real style.
+
+    Why not all of them: real students would not all agree either.
+    """
+    for faculty_id, label in enumerate(FACULTY, start=1):
+        real_style, count = MARKING[label]
+        for _ in range(count):
+            style = real_style if rng.random() < 0.75 else rng.choice(list(STYLES))
+            database.add_marking_report(db, faculty_id, style)
 
 
 def fill(db):
     """Clear the database and fill it with simulated data.
 
-    Why its own random generator: tests get exactly the same data as the demo.
+    Why its own random generators: tests get exactly the same data as the demo, and
+    changing the invented reviews does not change the invented classes.
     Why the tables are dropped: an older database file may have different columns.
     """
-    rng = random.Random(RANDOM_SEED)
+    class_rng = random.Random(RANDOM_SEED)
+    review_rng = random.Random(RANDOM_SEED + 1)
     # Tables that point at other tables must go first.
-    for table in ("reviews", "class_stats", "faculty", "courses"):
+    for table in ("marking_reports", "reviews", "class_stats", "faculty", "courses"):
         db.execute(f"DROP TABLE IF EXISTS {table}")
     database.init_db(db)
     with db:
@@ -81,9 +117,10 @@ def fill(db):
                VALUES (?, ?, ?, ?)""",
             [course[:4] for course in COURSES],
         )
-    for code, _, _, _, difficulty, hours, review_count in COURSES:
-        add_classes(db, rng, code)
-        add_reviews(db, rng, code, difficulty, hours, review_count)
+    for code, _, _, _, module_difficulty, hours, reviewers in COURSES:
+        add_classes(db, class_rng, code)
+        add_reviews(db, review_rng, code, module_difficulty, hours, reviewers)
+    add_marking_reports(db, review_rng)
 
 
 def print_summary(db):
@@ -94,7 +131,7 @@ def print_summary(db):
         print(
             f"  {code}: {len(database.get_course_faculty(db, code))} faculty, "
             f"{len(database.get_class_stats(db, code))} past classes, "
-            f"{len(database.get_reviews(db, code))} reviews"
+            f"{len(database.get_reviews(db, code))} module reviews"
         )
 
 

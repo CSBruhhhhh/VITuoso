@@ -19,7 +19,9 @@ the cutoffs before that, from past classes.
 ## What it does
 
 ### Sigma: predict the cutoffs
-Pick a course and faculty to see a low, middle and high cutoff for each grade.
+Pick a course and faculty to see a low, middle and high cutoff for each grade. Below it is
+the faculty's marking style: lenient, rewards good answers, compares with the best answer,
+keeps the average steady, or strict.
 
 ![Predicted cutoff ranges for each grade](docs/sigma.png)
 
@@ -28,10 +30,11 @@ Enter your marks so far to see the FAT mark each grade needs.
 
 ![Table of FAT marks needed for each grade](docs/standing.png)
 
-### Courses: difficulty
-Anonymous reviews give each course a difficulty score and typical hours per week.
+### Courses: difficulty by module
+Anonymous reviews give each module a difficulty score, and say whether good notes were
+enough. The course score is a weighted average of its modules.
 
-![Difficulty and weekly hours for each course](docs/courses.png)
+![Module-wise difficulty and weekly hours for each course](docs/courses.png)
 
 ## How Sigma works
 
@@ -58,7 +61,7 @@ semester counts as 1, the one before it as 0.9, then 0.81, and so on. Both avera
 these weights.
 
 For example, in the demo data for Object Oriented Programming, a faculty with 1 past
-class gets `w = 0.36`, and one with 6 gets `w = 0.73`.
+class gets `w = 0.51`, and one with 5 gets `w = 0.81`.
 
 Sigma does this for the class mean and again for the class SD. It then applies VIT's
 grading rules to the low, middle and high class mean. The range aims to cover 90% of
@@ -66,6 +69,35 @@ likely class means. It does not include the uncertainty in the SD.
 
 The confidence label only counts past classes: 4 or more is high, 2 or 3 is medium, and
 0 or 1 is low.
+
+## How module difficulty is weighted
+
+A hard module matters more when it is more likely to cost you marks.
+
+| Module | Usually tested in | Weight |
+|---|---|---|
+| 1 | CAT-1 and FAT | 1.0 |
+| 2 | either CAT, and FAT | halfway between Modules 1 and 3 |
+| 3 | CAT-2 and FAT | 0.8 if notes were enough, up to 1.1 if they were not |
+| 4 | usually CAT-2, and FAT | halfway between Modules 3 and 5 |
+| 5 | FAT only | 1.3 |
+
+CAT-2 is usually open book, so good notes can save you from a hard Module 3. If even notes
+don't help, it counts slightly more than Module 1, because it comes when events, clubs and
+projects pile up.
+
+Modules 4 and 5 count most. You learn them just before the FATs, while every other subject
+is finishing too. FATs run in slot order (A1, A2, B1, B2 and so on), so an early slot leaves
+less time to catch up. Choosing your slot adds up to 0.5 to Module 5's difficulty and 0.25 to
+Module 4's: the full amount for A1, down to nothing for G2.
+
+These numbers are choices based on experience, not measured values.
+
+## How marking style is decided
+
+Students report how a faculty marks. A style is shown only with at least 5 reports and more
+than half agreeing. It describes marking, not teaching, and does not change Sigma's numbers:
+lenient or strict marking already shows up in the class averages Sigma learns from.
 
 ## Grading rules used
 
@@ -93,10 +125,11 @@ sections 9.1, 9.4, 9.5 and 9.7.
 
 ## How it is built
 
-![Browser to FastAPI routers to the kernel and its three parts, with SQLite connected only to the routers](docs/architecture.png)
+![Browser to FastAPI routers to the kernel and its four parts, with SQLite connected only to the routers](docs/architecture.png)
 
 - **Kernel** (`app/kernel/`): the grading rules, and the place where features plug in.
-- **Parts** (`app/parts/`): Sigma, standing and difficulty. They never import each other.
+- **Parts** (`app/parts/`): Sigma, standing, difficulty and marking style. They never
+  import each other.
 - **Routers** (`app/routers/`): check the input, read the database and run a part.
 
 The kernel and parts never touch the database, so the maths can be tested on its own.
@@ -132,6 +165,8 @@ database, API and calculations first and the page last.
 - Only class averages are known, so the app assumes marks follow a bell curve. It has to
   estimate the top scores, which affects the S cutoff most, especially in small classes.
 - With few past classes, the amount of variation is itself a rough estimate.
+- Which module is in which exam varies by course and faculty, so the usual pattern is used.
+- Nothing stops one person from sending many reviews or reports.
 - The 0.9 for older semesters is a choice, not something measured from real classes. In a
   simulation it made almost no difference when marking stayed steady, and cut the error by
   2–4% when marking drifted.
@@ -139,7 +174,8 @@ database, API and calculations first and the page last.
 ## Privacy
 
 - Only class averages, spreads and sizes are stored. Marks you type in are never saved.
-- Reviews are anonymous and rate courses, not faculty.
+- Reviews and marking reports are anonymous. Marking reports only offer five fixed choices,
+  so nobody can write comments about a faculty.
 - VITuoso never logs in to VTOP.
 
 ## How I used AI
@@ -147,6 +183,8 @@ database, API and calculations first and the page last.
 - **Me:** the problem, the idea of a kernel with plug-in parts, and the decisions on the
   grading rules. I checked the totals against my own semester 1 marks and questioned the
   S and pass rules until they matched VIT's regulations. I also noticed that a faculty's
-  marking can drift, and chose to count recent semesters more.
-- **Claude Code:** wrote the back end and tests from a written spec, and this README.
-- **Antigravity:** drafted the page design, templates and architecture diagram.
+  marking can drift, and chose to count recent semesters more. The marking styles and the
+  way modules are weighted were my ideas too.
+- **Claude Code:** wrote the back end and tests from a written spec, the final page design,
+  and this README.
+- **Antigravity:** made the first version of the pages and the architecture diagram.

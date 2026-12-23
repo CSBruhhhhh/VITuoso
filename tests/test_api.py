@@ -6,15 +6,21 @@ from fastapi.testclient import TestClient
 import seed
 from app import db as database
 from app.main import app
+from app.parts.marking import STYLES
 
 MARKS = {"course": "BACSE105", "cat1": 40, "cat2": 40, "da": 26, "lab": 80}
 CLASS_STATS = {"mean": 78, "sd": 7, "n": 60}
+REVIEW = {"course": "BAPHY105", "module": 3, "difficulty": 4, "notes_enough": False,
+          "hours_per_week": 6}
 
 
 @pytest.fixture
-def db(tmp_path):
-    """A fresh seeded database, so no test can touch the real vituoso.db."""
-    connection = database.connect(tmp_path / "test.db")
+def db():
+    """A fresh seeded database, so no test can touch the real vituoso.db.
+
+    ":memory:" makes SQLite keep it in memory, which is much faster than a file.
+    """
+    connection = database.connect(":memory:")
     seed.fill(connection)
     yield connection
     connection.close()
@@ -178,12 +184,28 @@ def test_bad_standing_requests_explain_themselves(client, change, message):
 
 def test_adding_a_review_is_counted(client):
     """A new review shows up in the course's summary."""
-    before = client.get("/api/courses/BAPHY105/difficulty").json()["review_count"]
-    review = {"course": "BAPHY105", "hours_per_week": 6, "difficulty": 4}
-    assert client.post("/api/reviews", json=review).status_code == 201
-    after = client.get("/api/courses/BAPHY105/difficulty").json()
-    assert after["review_count"] == before + 1
+    url = "/api/courses/BAPHY105/difficulty"
+    before = client.get(url).json()
+    assert client.post("/api/reviews", json=REVIEW).status_code == 201
+    after = client.get(url).json()
+    assert after["review_count"] == before["review_count"] + 1
+    # Only Module 3, the one reviewed, gains a review.
+    gained = [a["review_count"] - b["review_count"]
+              for a, b in zip(after["modules"], before["modules"])]
+    assert gained == [0, 0, 1, 0, 0]
     assert 1 <= after["difficulty"] <= 5
+
+
+def test_fat_slot_makes_late_modules_harder(client):
+    """An early slot raises Module 5, not Module 1. A made-up slot is refused."""
+    url = "/api/courses/BACSE105/difficulty"
+    early = client.get(url, params={"slot": "A1"}).json()
+    late = client.get(url, params={"slot": "G2"}).json()
+    assert early["modules"][4]["difficulty"] > late["modules"][4]["difficulty"]
+    assert early["modules"][0] == late["modules"][0]
+    assert early["difficulty"] > late["difficulty"]
+    assert client.get(url, params={"slot": "Z9"}).status_code == 422
+    assert client.get("/ui/difficulty?slot=A1").status_code == 200
 
 
 def test_no_reviews_at_all(client, db):
@@ -195,11 +217,51 @@ def test_no_reviews_at_all(client, db):
     assert result["hours_median"] is None
 
 
-@pytest.mark.parametrize("change", [{"difficulty": 6}, {"difficulty": 0}, {"hours_per_week": 41}])
+@pytest.mark.parametrize("change", [
+    {"difficulty": 6}, {"difficulty": 0}, {"hours_per_week": 41}, {"module": 0}, {"module": 6},
+])
 def test_impossible_reviews_are_rejected(client, change):
-    """Ratings outside 1-5 or more than 40 hours are refused."""
-    review = {"course": "BAPHY105", "hours_per_week": 6, "difficulty": 4, **change}
-    assert client.post("/api/reviews", json=review).status_code == 422
+    """Ratings outside 1-5 modules outside 1-5, or more than 40 hours are refused."""
+    assert client.post("/api/reviews", json={**REVIEW, **change}).status_code == 422
+
+
+# --- Marking style ---
+
+def test_marking_reports_change_the_result(client):
+    """Faculty D starts with too few reports, and five more settle it."""
+    url = "/api/faculty/4/marking"
+    assert client.get(url).json()["label"] == "Not enough reports yet"
+    for _ in range(5):
+        report = {"faculty_id": 4, "style": "strict"}
+        assert client.post("/api/marking-reports", json=report).status_code == 201
+    assert client.get(url).json()["style"] == "strict"
+
+
+def test_every_style_can_be_reported(client):
+    """The API's allowed styles must match the ones in marking.py."""
+    for style in STYLES:
+        report = {"faculty_id": 1, "style": style}
+        assert client.post("/api/marking-reports", json=report).status_code == 201
+
+
+def test_bad_marking_reports_are_rejected(client):
+    """Unknown styles and unknown faculty are refused."""
+    bad_style = {"faculty_id": 1, "style": "terrible"}
+    assert client.post("/api/marking-reports", json=bad_style).status_code == 422
+    nobody = {"faculty_id": 999, "style": "strict"}
+    assert client.post("/api/marking-reports", json=nobody).status_code == 404
+    assert client.get("/api/faculty/999/marking").status_code == 404
+
+
+def test_marking_form(client):
+    """The style shows with the prediction, and the form updates it."""
+    faculty_id = first_faculty(client)
+    page = client.get(f"/ui/cutoffs?course=BACSE105&faculty_id={faculty_id}").text
+    assert "Marking style:" in page
+    good = client.post("/ui/marking", data={"faculty_id": faculty_id, "style": "strict"})
+    assert "Your report was added" in good.text
+    bad = client.post("/ui/marking", data={"faculty_id": faculty_id, "style": ""})
+    assert "error-box" in bad.text
 
 
 # --- Unknown courses and faculty ---
@@ -211,7 +273,7 @@ def test_unknown_course_is_404_everywhere(client):
         client.get("/api/courses/NOPE/difficulty"),
         client.get("/api/cutoffs?course=NOPE&faculty_id=1"),
         client.post("/api/standing", json={**MARKS, **CLASS_STATS, "course": "NOPE"}),
-        client.post("/api/reviews", json={"course": "NOPE", "hours_per_week": 5, "difficulty": 3}),
+        client.post("/api/reviews", json={**REVIEW, "course": "NOPE"}),
         client.post("/api/class-stats", json={
             "course": "NOPE", "faculty_id": 1, "semester": "Fall 2022", **CLASS_STATS}),
     ]
@@ -278,7 +340,8 @@ def test_failed_lab_is_explained(client):
 
 def test_review_form(client):
     """A good review triggers a refresh; a bad one shows an error instead."""
-    good = {"course": "BAPHY105", "hours_per_week": "6", "difficulty": "4"}
+    good = {"course": "BAPHY105", "module": "3", "difficulty": "4",
+            "notes_enough": "false", "hours_per_week": "6"}
     response = client.post("/ui/reviews", data=good)
     assert response.headers["HX-Trigger"] == "review-added"
     response = client.post("/ui/reviews", data={**good, "hours_per_week": "99"})

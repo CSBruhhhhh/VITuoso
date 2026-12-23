@@ -1,0 +1,6 @@
+{# Partial: the 0 to 100 numbers above a stave. Used by cutoffs.html and standing.html. #}
+<div class="scale" aria-hidden="true">
+  {% for mark in [0, 20, 40, 60, 80, 100] %}
+    <span style="left: {{ mark }}%">{{ mark }}</span>
+  {% endfor %}
+</div>
