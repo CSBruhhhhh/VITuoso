@@ -1,0 +1,8 @@
+{# Partial: renders faculty dropdown option tags for the selected course. #}
+{% if faculty %}
+  {% for person in faculty %}
+    <option value="{{ person.id }}">{{ person.label }}</option>
+  {% endfor %}
+{% else %}
+  <option value="">No faculty data available</option>
+{% endif %}

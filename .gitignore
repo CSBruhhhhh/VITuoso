@@ -1,0 +1,16 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local data and secrets
+vituoso.db
+.env
+
+# Agent files and planning notes
+CLAUDE.md
+AGENTS.md
+TASKS.md
+.claude/
+VITuoso - Build Spec.md

@@ -1,0 +1,51 @@
+{# Partial: displays current pre-FAT total and the FAT mark needed for each grade. #}
+<div class="stat-banner">
+  <div>
+    <span class="stat-label">Total so far (before FAT)</span>
+    {% if result.lab_percent > 0 %}
+      <div class="field-hint">Theory counts {{ result.theory_percent }}%, lab {{ result.lab_percent }}%</div>
+    {% endif %}
+  </div>
+  <span class="stat-value">{{ result.current_total }}</span>
+</div>
+
+{% if not result.lab_passed %}
+  <div class="error-box" role="alert">
+    <strong>Lab below 50:</strong> this fails the course, whatever you get in the FAT.
+  </div>
+{% endif %}
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Grade</th>
+        <th scope="col">Cutoff</th>
+        <th scope="col">FAT needed</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for grade in ["S", "A", "B", "C", "D", "E"] %}
+        {% if grade in result.cutoffs %}
+          {% set needed = result.fat_needed[grade] %}
+          <tr>
+            <td class="grade-cell">{{ grade }}{% if grade == "E" %} (pass){% endif %}</td>
+            <td>{{ result.cutoffs[grade] }}</td>
+            <td>
+              {% if needed is none %}
+                <span class="status status-unreachable">Out of reach</span>
+              {% else %}
+                <span class="fat-value">{{ needed }} / 100</span>
+                {% if needed == 40 %}<span class="field-hint">pass minimum</span>{% endif %}
+              {% endif %}
+            </td>
+          </tr>
+        {% endif %}
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<p class="note-box">
+  You need at least 40 in the FAT to pass, so no grade shows less than that. Below the E cutoff is an F.
+</p>

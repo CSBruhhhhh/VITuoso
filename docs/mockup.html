@@ -1,0 +1,461 @@
+<!-- Static design mockup of all three VITuoso tabs using simulated sample data. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VITuoso — UI Mockup (Simulated Data)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../app/static/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-row">
+      <div>
+        <h1 class="brand-title">VIT<span>uoso</span></h1>
+        <p class="tagline">Become a VITuoso.</p>
+      </div>
+      <span class="data-pill">Simulated Data</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs" role="tablist" aria-label="VITuoso sections">
+      <button
+        type="button"
+        class="tab-button"
+        role="tab"
+        id="tab-sigma"
+        aria-selected="true"
+        aria-controls="panel-sigma"
+      >
+        Sigma
+      </button>
+      <button
+        type="button"
+        class="tab-button"
+        role="tab"
+        id="tab-standing"
+        aria-selected="false"
+        aria-controls="panel-standing"
+      >
+        Where do I stand
+      </button>
+      <button
+        type="button"
+        class="tab-button"
+        role="tab"
+        id="tab-courses"
+        aria-selected="false"
+        aria-controls="panel-courses"
+      >
+        Courses
+      </button>
+    </nav>
+
+    <!-- Tab 1: Sigma cutoff predictor -->
+    <section
+      id="panel-sigma"
+      class="tab-panel"
+      role="tabpanel"
+      aria-labelledby="tab-sigma"
+    >
+      <div class="card">
+        <h2 class="card-title">Sigma Cutoff Predictor</h2>
+        <p class="card-subtitle">
+          Pick a course and faculty to view predicted grade cutoff ranges from simulated past class aggregates.
+        </p>
+
+        <form class="form-stack" action="#" method="get" onsubmit="return false;">
+          <div class="form-grid">
+            <div class="field">
+              <label for="sigma-course">Course</label>
+              <select id="sigma-course" name="course">
+                <option value="BACSE105" selected>BACSE105 — Data Structures and Algorithms (lab)</option>
+                <option value="BACSE106">BACSE106 — Operating Systems (lab)</option>
+                <option value="BAMAT205">BAMAT205 — Discrete Mathematics</option>
+                <option value="BAPHY105">BAPHY105 — Engineering Physics (lab)</option>
+                <option value="BACSE104">BACSE104 — Object Oriented Programming (lab)</option>
+                <option value="BACSE103">BACSE103 — Computation Structures (lab)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="sigma-faculty">Faculty</label>
+              <select id="sigma-faculty" name="faculty_id">
+                <option value="1" selected>Faculty A</option>
+                <option value="2">Faculty B</option>
+                <option value="3">Faculty C</option>
+                <option value="4">Faculty D</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <button type="submit" class="btn">Predict cutoffs</button>
+          </div>
+        </form>
+
+        <div id="cutoffs-result" class="result-area">
+          <div class="prediction-header">
+            <div>
+              <h3>BACSE105 — Data Structures and Algorithms</h3>
+              <p class="prediction-meta">Faculty A &middot; Shrinkage weight w: 0.82</p>
+            </div>
+            <span class="badge badge-medium">Confidence: medium</span>
+          </div>
+
+          <div class="grade-grid">
+            <article class="grade-card">
+              <span class="grade-letter">S</span>
+              <div class="grade-range-wrap">
+                <span class="grade-range-label">low &ndash; mid &ndash; high</span>
+                <span class="grade-range">86 &ndash; <strong class="range-mid">90</strong> &ndash; 94</span>
+              </div>
+            </article>
+            <article class="grade-card">
+              <span class="grade-letter">A</span>
+              <div class="grade-range-wrap">
+                <span class="grade-range-label">low &ndash; mid &ndash; high</span>
+                <span class="grade-range">78 &ndash; <strong class="range-mid">82</strong> &ndash; 87</span>
+              </div>
+            </article>
+            <article class="grade-card">
+              <span class="grade-letter">B</span>
+              <div class="grade-range-wrap">
+                <span class="grade-range-label">low &ndash; mid &ndash; high</span>
+                <span class="grade-range">71 &ndash; <strong class="range-mid">75</strong> &ndash; 80</span>
+              </div>
+            </article>
+            <article class="grade-card">
+              <span class="grade-letter">C</span>
+              <div class="grade-range-wrap">
+                <span class="grade-range-label">low &ndash; mid &ndash; high</span>
+                <span class="grade-range">67 &ndash; <strong class="range-mid">72</strong> &ndash; 76</span>
+              </div>
+            </article>
+            <article class="grade-card">
+              <span class="grade-letter">D</span>
+              <div class="grade-range-wrap">
+                <span class="grade-range-label">low &ndash; mid &ndash; high</span>
+                <span class="grade-range">64 &ndash; <strong class="range-mid">68</strong> &ndash; 73</span>
+              </div>
+            </article>
+          </div>
+
+          <p class="basis-line">
+            based on 3 past classes + course average from 17 classes
+          </p>
+          <p class="note-box">
+            E is the lowest pass, and its cutoff is likely to be <strong>50</strong>. Passing also needs at least 40 in the FAT, and 50 in the lab if the course has one.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Where do I stand -->
+    <section
+      id="panel-standing"
+      class="tab-panel"
+      role="tabpanel"
+      aria-labelledby="tab-standing"
+      hidden
+    >
+      <div class="card">
+        <h2 class="card-title">Where Do I Stand?</h2>
+        <p class="card-subtitle">
+          Enter your marks so far and choose either a faculty or your current class stats to see the FAT mark needed for each grade.
+        </p>
+
+        <form class="form-stack" action="#" method="post" onsubmit="return false;">
+          <div class="field">
+            <label for="standing-course">Course</label>
+            <select id="standing-course" name="course">
+              <option value="BACSE105" selected>BACSE105 — Data Structures and Algorithms (lab)</option>
+              <option value="BACSE106">BACSE106 — Operating Systems (lab)</option>
+              <option value="BAMAT205">BAMAT205 — Discrete Mathematics</option>
+              <option value="BAPHY105">BAPHY105 — Engineering Physics (lab)</option>
+              <option value="BACSE104">BACSE104 — Object Oriented Programming (lab)</option>
+              <option value="BACSE103">BACSE103 — Computation Structures (lab)</option>
+            </select>
+          </div>
+
+          <fieldset class="fieldset">
+            <legend>Your marks so far</legend>
+            <div class="form-grid">
+              <div class="field">
+                <label for="standing-cat1">CAT-1 (0&ndash;50)</label>
+                <input id="standing-cat1" name="cat1" type="number" min="0" max="50" step="any" value="40" required>
+              </div>
+              <div class="field">
+                <label for="standing-cat2">CAT-2 (0&ndash;50)</label>
+                <input id="standing-cat2" name="cat2" type="number" min="0" max="50" step="any" value="42" required>
+              </div>
+              <div class="field">
+                <label for="standing-da">DA / quizzes (0&ndash;30)</label>
+                <input id="standing-da" name="da" type="number" min="0" max="30" step="any" value="25" required>
+              </div>
+              <div class="field">
+                <label for="standing-lab">Lab mark (0&ndash;100, lab courses only)</label>
+                <input id="standing-lab" name="lab" type="number" min="0" max="100" step="any" value="88">
+                <span class="field-hint">Leave blank for theory-only courses such as BAMAT205.</span>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="fieldset">
+            <legend>Option A: Use Sigma prediction for a faculty</legend>
+            <div class="field">
+              <label for="standing-faculty">Faculty</label>
+              <select id="standing-faculty" name="faculty_id">
+                <option value="">-- Leave blank if entering class stats below --</option>
+                <option value="1" selected>Faculty A</option>
+                <option value="2">Faculty B</option>
+                <option value="3">Faculty C</option>
+              </select>
+            </div>
+          </fieldset>
+
+          <div class="divider-or">Or</div>
+
+          <fieldset class="fieldset">
+            <legend>Option B: Enter your current class stats</legend>
+            <div class="form-grid-3">
+              <div class="field">
+                <label for="standing-mean">Class mean (0&ndash;100)</label>
+                <input id="standing-mean" name="mean" type="number" min="0" max="100" step="any" placeholder="e.g. 79.5">
+              </div>
+              <div class="field">
+                <label for="standing-sd">Class SD (0&ndash;40)</label>
+                <input id="standing-sd" name="sd" type="number" min="0.01" max="40" step="any" placeholder="e.g. 6.2">
+              </div>
+              <div class="field">
+                <label for="standing-n">Class size (n &ge; 5)</label>
+                <input id="standing-n" name="n" type="number" min="5" step="1" placeholder="e.g. 60">
+              </div>
+            </div>
+          </fieldset>
+
+          <div>
+            <button type="submit" class="btn">Calculate FAT needed</button>
+          </div>
+        </form>
+
+        <div id="standing-result" class="result-area">
+          <div class="stat-banner">
+            <span class="stat-label">Total so far (before FAT)</span>
+            <span class="stat-value">57.5</span>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Grade</th>
+                  <th scope="col">Cutoff</th>
+                  <th scope="col">FAT needed</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="grade-cell">S</td>
+                  <td>95</td>
+                  <td><span class="status status-unreachable">Out of reach</span></td>
+                </tr>
+                <tr>
+                  <td class="grade-cell">A</td>
+                  <td>88</td>
+                  <td><span class="fat-value">99 / 100</span></td>
+                </tr>
+                <tr>
+                  <td class="grade-cell">B</td>
+                  <td>80</td>
+                  <td><span class="fat-value">72 / 100</span></td>
+                </tr>
+                <tr>
+                  <td class="grade-cell">C</td>
+                  <td>75</td>
+                  <td><span class="fat-value">56 / 100</span></td>
+                </tr>
+                <tr>
+                  <td class="grade-cell">D</td>
+                  <td>70</td>
+                  <td><span class="fat-value">40 / 100</span> <span class="field-hint">pass minimum</span></td>
+                </tr>
+                <tr>
+                  <td class="grade-cell">E (pass)</td>
+                  <td>50</td>
+                  <td><span class="fat-value">40 / 100</span> <span class="field-hint">pass minimum</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p class="note-box">
+            You need at least 40 in the FAT to pass, so no grade shows less than that. Below the E cutoff is an F.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab 3: Courses and difficulty reviews -->
+    <section
+      id="panel-courses"
+      class="tab-panel"
+      role="tabpanel"
+      aria-labelledby="tab-courses"
+      hidden
+    >
+      <div class="card">
+        <h2 class="card-title">Course Difficulty</h2>
+        <p class="card-subtitle">
+          Bayesian-averaged difficulty ratings (1&ndash;5) and weekly study hours from anonymous simulated reviews.
+        </p>
+
+        <div id="difficulty-results">
+          <div class="course-list">
+            <article class="course-card">
+              <div class="course-card-head">
+                <div>
+                  <span class="course-code">BACSE105</span>
+                  <h3 class="course-name">Data Structures and Algorithms</h3>
+                </div>
+                <span class="difficulty-score" aria-label="Difficulty 3.8 out of 5">3.8 / 5</span>
+              </div>
+              <div class="course-metrics">
+                <span>Hours/week: <strong>6.5 (IQR 2.5)</strong></span>
+                <span><strong>14 reviews</strong></span>
+              </div>
+            </article>
+
+            <article class="course-card">
+              <div class="course-card-head">
+                <div>
+                  <span class="course-code">BACSE106</span>
+                  <h3 class="course-name">Operating Systems</h3>
+                </div>
+                <span class="difficulty-score" aria-label="Difficulty 3.4 out of 5">3.4 / 5</span>
+              </div>
+              <div class="course-metrics">
+                <span>Hours/week: <strong>5.5 (IQR 2.0)</strong></span>
+                <span><strong>9 reviews</strong></span>
+              </div>
+            </article>
+
+            <article class="course-card">
+              <div class="course-card-head">
+                <div>
+                  <span class="course-code">BAMAT205</span>
+                  <h3 class="course-name">Discrete Mathematics</h3>
+                </div>
+                <span class="difficulty-score" aria-label="Difficulty 3.1 out of 5">3.1 / 5</span>
+              </div>
+              <div class="course-metrics">
+                <span>Hours/week: <strong>4.0 (IQR 0.0)</strong></span>
+                <span><strong>1 review</strong></span>
+              </div>
+            </article>
+
+            <article class="course-card">
+              <div class="course-card-head">
+                <div>
+                  <span class="course-code">BAPHY105</span>
+                  <h3 class="course-name">Engineering Physics</h3>
+                </div>
+                <span class="difficulty-score" aria-label="Difficulty 3.0 out of 5">3.0 / 5</span>
+              </div>
+              <div class="course-metrics">
+                <span>Hours/week: <strong>No data yet</strong></span>
+                <span><strong>0 reviews</strong></span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Add Anonymous Review</h2>
+        <p class="card-subtitle">
+          Share how hard a course felt and how many hours a week it took. No names or accounts are collected.
+        </p>
+
+        <form class="form-stack" action="#" method="post" onsubmit="return false;">
+          <div class="form-grid-3">
+            <div class="field">
+              <label for="review-course">Course</label>
+              <select id="review-course" name="course">
+                <option value="BACSE105">BACSE105 — Data Structures and Algorithms</option>
+                <option value="BACSE106">BACSE106 — Operating Systems</option>
+                <option value="BAMAT205">BAMAT205 — Discrete Mathematics</option>
+                <option value="BAPHY105">BAPHY105 — Engineering Physics</option>
+                <option value="BACSE104">BACSE104 — Object Oriented Programming</option>
+                <option value="BACSE103">BACSE103 — Computation Structures</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="review-hours">Hours per week (0&ndash;40)</label>
+              <input id="review-hours" name="hours_per_week" type="number" min="0" max="40" step="0.5" placeholder="e.g. 5.5" required>
+            </div>
+
+            <div class="field">
+              <label for="review-difficulty">Difficulty (1&ndash;5)</label>
+              <select id="review-difficulty" name="difficulty" required>
+                <option value="1">1 &ndash; Very easy</option>
+                <option value="2">2 &ndash; Easy</option>
+                <option value="3" selected>3 &ndash; Moderate</option>
+                <option value="4">4 &ndash; Hard</option>
+                <option value="5">5 &ndash; Very hard</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <button type="submit" class="btn">Submit review</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Mockup-only preview of edge-case badges and error state -->
+    <section class="card" aria-label="Mockup state examples">
+      <h2 class="card-title">State Previews (mockup only)</h2>
+      <p class="card-subtitle">Quick check of confidence badges, out-of-reach status, and the error partial.</p>
+      <div class="course-metrics" style="margin-bottom: 1rem;">
+        <span class="badge badge-high">Confidence: high</span>
+        <span class="badge badge-medium">Confidence: medium</span>
+        <span class="badge badge-low">Confidence: low (mostly course average)</span>
+        <span class="status status-unreachable">Out of reach</span>
+      </div>
+      <div class="error-box" role="alert">
+        <strong>Error:</strong> Please choose a faculty or fill in all three class stats (mean, SD, and class size).
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      Predictions are statistical estimates from crowdsourced/simulated aggregates. Not official. VITuoso never logs into VTOP and stores no individual marks.
+    </div>
+  </footer>
+
+  <script>
+    // Simple tab switcher: shows the selected panel and updates aria-selected.
+    const tabButtons = document.querySelectorAll(".tab-button");
+    const tabPanels = document.querySelectorAll(".tab-panel");
+
+    tabButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const targetId = button.getAttribute("aria-controls");
+        tabButtons.forEach((btn) => btn.setAttribute("aria-selected", "false"));
+        tabPanels.forEach((panel) => {
+          panel.hidden = panel.id !== targetId;
+        });
+        button.setAttribute("aria-selected", "true");
+      });
+    });
+  </script>
+</body>
+</html>

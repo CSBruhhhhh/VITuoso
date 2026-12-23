@@ -1,0 +1,309 @@
+{# Main single-page template with tabs for Sigma, Where do I stand, and Courses. #}
+{% extends "base.html" %}
+
+{% block title %}VITuoso — Grade Cutoff Predictor{% endblock %}
+
+{% block content %}
+<nav class="tabs" role="tablist" aria-label="VITuoso sections">
+  <button
+    type="button"
+    class="tab-button"
+    role="tab"
+    id="tab-sigma"
+    aria-selected="true"
+    aria-controls="panel-sigma"
+  >
+    Sigma
+  </button>
+  <button
+    type="button"
+    class="tab-button"
+    role="tab"
+    id="tab-standing"
+    aria-selected="false"
+    aria-controls="panel-standing"
+  >
+    Where do I stand
+  </button>
+  <button
+    type="button"
+    class="tab-button"
+    role="tab"
+    id="tab-courses"
+    aria-selected="false"
+    aria-controls="panel-courses"
+  >
+    Courses
+  </button>
+</nav>
+
+{# Tab 1: Sigma cutoff predictor #}
+<section
+  id="panel-sigma"
+  class="tab-panel"
+  role="tabpanel"
+  aria-labelledby="tab-sigma"
+>
+  <div class="card">
+    <h2 class="card-title">Sigma Cutoff Predictor</h2>
+    <p class="card-subtitle">
+      Pick a course and faculty to view predicted grade cutoff ranges from simulated past class aggregates.
+    </p>
+
+    <form
+      class="form-stack"
+      hx-get="/ui/cutoffs"
+      hx-target="#cutoffs-result"
+      hx-swap="innerHTML"
+    >
+      <div class="form-grid">
+        <div class="field">
+          <label for="sigma-course">Course</label>
+          <select
+            id="sigma-course"
+            name="course"
+            required
+            {% if courses %}
+            hx-get="/ui/faculty"
+            hx-trigger="load, change"
+            hx-target="#sigma-faculty"
+            hx-swap="innerHTML"
+            {% endif %}
+          >
+            {% if courses %}
+              {% for c in courses %}
+                <option value="{{ c.code }}">{{ c.code }} &mdash; {{ c.name }}{% if c.has_lab %} (lab){% endif %}</option>
+              {% endfor %}
+            {% else %}
+              <option value="">No courses available</option>
+            {% endif %}
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="sigma-faculty">Faculty</label>
+          <select id="sigma-faculty" name="faculty_id" required>
+            <option value="">Loading faculty...</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <button type="submit" class="btn">Predict cutoffs</button>
+      </div>
+    </form>
+
+    <div id="cutoffs-result" class="result-area">
+      <div class="placeholder-box">
+        Choose a course and faculty, then click <strong>Predict cutoffs</strong>.
+      </div>
+    </div>
+  </div>
+</section>
+
+{# Tab 2: Where do I stand #}
+<section
+  id="panel-standing"
+  class="tab-panel"
+  role="tabpanel"
+  aria-labelledby="tab-standing"
+  hidden
+>
+  <div class="card">
+    <h2 class="card-title">Where Do I Stand?</h2>
+    <p class="card-subtitle">
+      Enter your marks so far and choose either a faculty or your current class stats to see the FAT mark needed for each grade.
+    </p>
+
+    <form
+      class="form-stack"
+      hx-post="/ui/standing"
+      hx-target="#standing-result"
+      hx-swap="innerHTML"
+    >
+      <div class="field">
+        <label for="standing-course">Course</label>
+        <select
+          id="standing-course"
+          name="course"
+          required
+          {% if courses %}
+          hx-get="/ui/faculty"
+          hx-trigger="load, change"
+          hx-target="#standing-faculty"
+          hx-swap="innerHTML"
+          {% endif %}
+        >
+          {% if courses %}
+            {% for c in courses %}
+              <option value="{{ c.code }}">{{ c.code }} &mdash; {{ c.name }}{% if c.has_lab %} (lab){% endif %}</option>
+            {% endfor %}
+          {% else %}
+            <option value="">No courses available</option>
+          {% endif %}
+        </select>
+      </div>
+
+      <fieldset class="fieldset">
+        <legend>Your marks so far</legend>
+        <div class="form-grid">
+          <div class="field">
+            <label for="standing-cat1">CAT-1 (0&ndash;50)</label>
+            <input id="standing-cat1" name="cat1" type="number" min="0" max="50" step="any" required>
+          </div>
+          <div class="field">
+            <label for="standing-cat2">CAT-2 (0&ndash;50)</label>
+            <input id="standing-cat2" name="cat2" type="number" min="0" max="50" step="any" required>
+          </div>
+          <div class="field">
+            <label for="standing-da">DA / quizzes (0&ndash;30)</label>
+            <input id="standing-da" name="da" type="number" min="0" max="30" step="any" required>
+          </div>
+          <div class="field">
+            <label for="standing-lab">Lab mark (0&ndash;100, lab courses only)</label>
+            <input id="standing-lab" name="lab" type="number" min="0" max="100" step="any">
+            <span class="field-hint">Only required for courses marked (lab). Leave blank otherwise.</span>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="fieldset">
+        <legend>Option A: Use Sigma prediction for a faculty</legend>
+        <div class="field">
+          <label for="standing-faculty">Faculty</label>
+          <select id="standing-faculty" name="faculty_id">
+            <option value="">Loading faculty...</option>
+          </select>
+        </div>
+      </fieldset>
+
+      <div class="divider-or">Or</div>
+
+      <fieldset class="fieldset">
+        <legend>Option B: Enter your current class stats</legend>
+        <p class="field-hint" style="margin-bottom: 0.75rem;">
+          If you fill in all three values below, those class stats are used instead of the faculty dropdown.
+        </p>
+        <div class="form-grid-3">
+          <div class="field">
+            <label for="standing-mean">Class mean (0&ndash;100)</label>
+            <input id="standing-mean" name="mean" type="number" min="0" max="100" step="any" placeholder="e.g. 79.5">
+          </div>
+          <div class="field">
+            <label for="standing-sd">Class SD (0&ndash;40)</label>
+            <input id="standing-sd" name="sd" type="number" min="0.01" max="40" step="any" placeholder="e.g. 6.2">
+          </div>
+          <div class="field">
+            <label for="standing-n">Class size (n &ge; 5)</label>
+            <input id="standing-n" name="n" type="number" min="5" step="1" placeholder="e.g. 60">
+          </div>
+        </div>
+      </fieldset>
+
+      <div>
+        <button type="submit" class="btn">Calculate FAT needed</button>
+      </div>
+    </form>
+
+    <div id="standing-result" class="result-area">
+      <div class="placeholder-box">
+        Enter your marks and pick a faculty or class stats, then click <strong>Calculate FAT needed</strong>.
+      </div>
+    </div>
+  </div>
+</section>
+
+{# Tab 3: Courses and difficulty reviews #}
+<section
+  id="panel-courses"
+  class="tab-panel"
+  role="tabpanel"
+  aria-labelledby="tab-courses"
+  hidden
+>
+  <div class="card">
+    <h2 class="card-title">Course Difficulty</h2>
+    <p class="card-subtitle">
+      Bayesian-averaged difficulty ratings (1&ndash;5) and weekly study hours from anonymous simulated reviews.
+    </p>
+
+    <div
+      id="difficulty-results"
+      hx-get="/ui/difficulty"
+      hx-trigger="load, review-added from:body"
+      hx-swap="innerHTML"
+    >
+      <p class="loading-note">Loading course difficulty ratings...</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 class="card-title">Add Anonymous Review</h2>
+    <p class="card-subtitle">
+      Share how hard a course felt and how many hours a week it took. No names or accounts are collected.
+    </p>
+
+    <form
+      class="form-stack"
+      hx-post="/ui/reviews"
+      hx-target="#review-message"
+      hx-swap="innerHTML"
+    >
+      <div class="form-grid-3">
+        <div class="field">
+          <label for="review-course">Course</label>
+          <select id="review-course" name="course" required>
+            {% if courses %}
+              {% for c in courses %}
+                <option value="{{ c.code }}">{{ c.code }} &mdash; {{ c.name }}</option>
+              {% endfor %}
+            {% else %}
+              <option value="">No courses available</option>
+            {% endif %}
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="review-hours">Hours per week (0&ndash;40)</label>
+          <input id="review-hours" name="hours_per_week" type="number" min="0" max="40" step="0.5" placeholder="e.g. 5.5" required>
+        </div>
+
+        <div class="field">
+          <label for="review-difficulty">Difficulty (1&ndash;5)</label>
+          <select id="review-difficulty" name="difficulty" required>
+            <option value="1">1 &ndash; Very easy</option>
+            <option value="2">2 &ndash; Easy</option>
+            <option value="3" selected>3 &ndash; Moderate</option>
+            <option value="4">4 &ndash; Hard</option>
+            <option value="5">5 &ndash; Very hard</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <button type="submit" class="btn">Submit review</button>
+      </div>
+    </form>
+    <div id="review-message" class="result-area"></div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Simple tab switcher: shows the selected panel and updates aria-selected.
+  const tabButtons = document.querySelectorAll(".tab-button");
+  const tabPanels = document.querySelectorAll(".tab-panel");
+
+  tabButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      const targetId = button.getAttribute("aria-controls");
+      tabButtons.forEach((btn) => btn.setAttribute("aria-selected", "false"));
+      tabPanels.forEach((panel) => {
+        panel.hidden = panel.id !== targetId;
+      });
+      button.setAttribute("aria-selected", "true");
+    });
+  });
+</script>
+{% endblock %}

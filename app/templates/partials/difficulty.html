@@ -1,0 +1,37 @@
+{# Partial: displays Bayesian-averaged difficulty and weekly study hours for all courses. #}
+{% if courses %}
+  <div class="course-list">
+    {% for course in courses %}
+      <article class="course-card">
+        <div class="course-card-head">
+          <div>
+            <span class="course-code">{{ course.code }}</span>
+            <h3 class="course-name">{{ course.name }}</h3>
+          </div>
+          {% if course.difficulty is none %}
+            <span class="difficulty-score">No rating</span>
+          {% else %}
+            <span class="difficulty-score">{{ course.difficulty }} / 5</span>
+          {% endif %}
+        </div>
+        <div class="course-metrics">
+          <span>
+            Hours/week:
+            {% if course.hours_median is none %}
+              <strong>No data yet</strong>
+            {% elif course.hours_iqr is none %}
+              <strong>{{ course.hours_median }}</strong>
+            {% else %}
+              <strong>{{ course.hours_median }} (IQR {{ course.hours_iqr }})</strong>
+            {% endif %}
+          </span>
+          <span>
+            <strong>{% if course.review_count == 1 %}1 review{% else %}{{ course.review_count }} reviews{% endif %}</strong>
+          </span>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="placeholder-box">No courses found yet.</div>
+{% endif %}

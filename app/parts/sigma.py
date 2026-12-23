@@ -1,0 +1,158 @@
+"""Sigma: predicts grade cutoffs for a course + faculty from past classes.
+
+The idea: a faculty with one past class should not be trusted as much as one
+with six. So each prediction is a weighted average of the faculty's own history
+and the whole course's history, and the faculty's weight grows with more data.
+This is called empirical-Bayes shrinkage.
+
+Every "row" is one past class with the keys: faculty_id, mean, sd, n.
+"""
+
+import math
+from statistics import mean, median, variance
+
+from app.kernel import grading
+
+DEFAULT_VARIANCE = 4.0  # used when there is too little data to measure a variance
+MIN_VARIANCE = 0.01     # stops a division by zero when all past classes are identical
+Z_90 = 1.645            # 90% of a bell curve lies within 1.645 SDs of its centre
+MIN_SD = 1.0            # a class SD below 1 is not realistic
+
+
+def group_by_faculty(rows, column):
+    """Return one list of values per faculty, e.g. {1: [80, 82], 2: [75]}.
+
+    Why: both variances below need to know which classes share a faculty.
+    """
+    groups = {}
+    for row in rows:
+        groups.setdefault(row["faculty_id"], []).append(row[column])
+    return groups
+
+
+def between_faculty_variance(groups):
+    """Return tau2: how much faculty averages differ from each other.
+
+    Why: if faculty differ a lot, knowing the faculty matters more.
+    """
+    if len(groups) < 2:
+        return DEFAULT_VARIANCE
+    averages = [mean(values) for values in groups.values()]
+    return max(MIN_VARIANCE, variance(averages))
+
+
+def within_faculty_variance(groups):
+    """Return s2: how much one faculty's classes vary between semesters.
+
+    Why: if this is large, a single past class is weak evidence. It is pooled,
+    meaning every faculty with 2 or more classes contributes to one estimate.
+    """
+    squared_gaps = 0.0
+    degrees_of_freedom = 0
+    for values in groups.values():
+        if len(values) >= 2:
+            average = mean(values)
+            squared_gaps += sum((value - average) ** 2 for value in values)
+            degrees_of_freedom += len(values) - 1
+    if degrees_of_freedom == 0:
+        return DEFAULT_VARIANCE
+    return max(MIN_VARIANCE, squared_gaps / degrees_of_freedom)
+
+
+def shrink(course_rows, faculty_rows, column):
+    """Predict one column ("mean" or "sd") for the faculty's next class.
+
+    Why it is separate: the class mean and the class SD go through exactly the
+    same steps, so predict() calls this once for each.
+    """
+    groups = group_by_faculty(course_rows, column)
+
+    # Step 1: the course prior, which is our guess before looking at the faculty.
+    m0 = mean([row[column] for row in course_rows])
+    tau2 = between_faculty_variance(groups)
+
+    # Step 2: the faculty's own data.
+    k = len(faculty_rows)
+    s2 = within_faculty_variance(groups)
+
+    # Step 3: the shrinkage weight. No classes gives 0; many classes approach 1.
+    w = k / (k + s2 / tau2)
+
+    # Step 4: blend the faculty's average with the course average.
+    if k == 0:
+        estimate = m0
+    else:
+        mf = mean([row[column] for row in faculty_rows])
+        estimate = w * mf + (1 - w) * m0
+
+    # Step 5: doubt about the faculty + normal semester-to-semester wobble.
+    var_hat = (1 - w) * tau2 + s2
+    margin = Z_90 * math.sqrt(var_hat)
+
+    return {
+        "low": estimate - margin,
+        "mid": estimate,
+        "high": estimate + margin,
+        "w": w,
+    }
+
+
+def confidence_label(k):
+    """Return "high", "medium" or "low" from the number of past classes.
+
+    Why: most students will read a word faster than a weight like 0.83.
+    """
+    if k >= 4:
+        return "high"
+    if k >= 2:
+        return "medium"
+    return "low"
+
+
+def predict(course_rows, faculty_rows):
+    """Predict the cutoff range for each grade, with a confidence label.
+
+    course_rows: every past class of the course, including this faculty's.
+    faculty_rows: only the chosen faculty's past classes (may be empty).
+    """
+    if not course_rows:
+        raise ValueError("This course has no past classes to predict from.")
+
+    # Steps 1-5 for the class mean.
+    mu = shrink(course_rows, faculty_rows, "mean")
+    for key in ("low", "mid", "high"):
+        mu[key] = min(100, max(0, mu[key]))  # a class mean cannot leave 0-100
+
+    # Step 6: the same steps for the class SD, which is kept at 1 or more.
+    sd = shrink(course_rows, faculty_rows, "sd")
+    for key in ("low", "mid", "high"):
+        sd[key] = max(MIN_SD, sd[key])
+
+    # Step 7: turn a low, middle and high class mean into cutoffs.
+    typical_n = round(median([row["n"] for row in course_rows]))
+    low = grading.cutoffs(mu["low"], sd["mid"], typical_n)
+    mid = grading.cutoffs(mu["mid"], sd["mid"], typical_n)
+    high = grading.cutoffs(mu["high"], sd["mid"], typical_n)
+    ranges = {}
+    for grade in grading.GRADES:
+        # min and max are needed for S: when nobody reaches the S line, the top-3
+        # rule takes over, so a higher class mean can give a lower S cutoff.
+        options = [low[grade], mid[grade], high[grade]]
+        ranges[grade] = {
+            "low": min(options),
+            "mid": mid[grade],
+            "high": max(options),
+        }
+
+    # Step 8: say how much data is behind the prediction.
+    k = len(faculty_rows)
+    return {
+        "cutoffs": ranges,
+        "mean": mu,
+        "sd": sd,
+        "typical_n": typical_n,
+        "k": k,
+        "w": mu["w"],
+        "course_classes": len(course_rows),
+        "confidence": confidence_label(k),
+    }

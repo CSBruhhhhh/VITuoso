@@ -1,0 +1,38 @@
+{# Partial: displays Sigma predicted grade cutoff ranges and confidence for one course and faculty. #}
+{% if prediction.confidence == "high" %}
+  {% set badge_class = "badge-high" %}
+{% elif prediction.confidence == "medium" %}
+  {% set badge_class = "badge-medium" %}
+{% else %}
+  {% set badge_class = "badge-low" %}
+{% endif %}
+
+<div class="prediction-header">
+  <div>
+    <h3>{{ course.code }} &mdash; {{ course.name }}</h3>
+    <p class="prediction-meta">{{ faculty.label }} &middot; Shrinkage weight w: {{ prediction.w }}</p>
+  </div>
+  <span class="badge {{ badge_class }}">Confidence: {{ prediction.confidence }}</span>
+</div>
+
+<div class="grade-grid">
+  {% for grade in ["S", "A", "B", "C", "D"] %}
+    {% if grade in prediction.cutoffs %}
+      {% set band = prediction.cutoffs[grade] %}
+      <article class="grade-card">
+        <span class="grade-letter">{{ grade }}</span>
+        <div class="grade-range-wrap">
+          <span class="grade-range-label">low &ndash; mid &ndash; high</span>
+          <span class="grade-range">{{ band.low }} &ndash; <strong class="range-mid">{{ band.mid }}</strong> &ndash; {{ band.high }}</span>
+        </div>
+      </article>
+    {% endif %}
+  {% endfor %}
+</div>
+
+<p class="basis-line">
+  based on {% if prediction.k == 1 %}1 past class{% else %}{{ prediction.k }} past classes{% endif %} + course average from {% if prediction.course_classes == 1 %}1 class{% else %}{{ prediction.course_classes }} classes{% endif %}
+</p>
+<p class="note-box">
+  E is the lowest pass, and its cutoff is likely to be <strong>{{ prediction.cutoffs.E.mid }}</strong>. Passing also needs at least 40 in the FAT, and 50 in the lab if the course has one.
+</p>
