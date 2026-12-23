@@ -48,13 +48,17 @@ range      = prediction ± 1.645 * sqrt((1 - w) * tau2 + s2)
 
 | Symbol | Meaning |
 |---|---|
-| `k` | how many past classes this faculty has for the course |
+| `k` | how many past classes this faculty has for the course, with older ones counting less |
 | `tau2` | how much faculty averages differ from each other |
 | `s2` | how much one faculty's classes vary between semesters |
 | `w` | trust in the faculty's own history, from 0 to 1 |
 
+Recent semesters count more, because a faculty's marking can change over time. The newest
+semester counts as 1, the one before it as 0.9, then 0.81, and so on. Both averages use
+these weights.
+
 For example, in the demo data for Object Oriented Programming, a faculty with 1 past
-class gets `w = 0.36`, and one with 6 gets `w = 0.77`.
+class gets `w = 0.36`, and one with 6 gets `w = 0.73`.
 
 Sigma does this for the class mean and again for the class SD. It then applies VIT's
 grading rules to the low, middle and high class mean. The range aims to cover 90% of
@@ -128,6 +132,9 @@ database, API and calculations first and the page last.
 - Only class averages are known, so the app assumes marks follow a bell curve. It has to
   estimate the top scores, which affects the S cutoff most, especially in small classes.
 - With few past classes, the amount of variation is itself a rough estimate.
+- The 0.9 for older semesters is a choice, not something measured from real classes. In a
+  simulation it made almost no difference when marking stayed steady, and cut the error by
+  2–4% when marking drifted.
 
 ## Privacy
 
@@ -139,6 +146,7 @@ database, API and calculations first and the page last.
 
 - **Me:** the problem, the idea of a kernel with plug-in parts, and the decisions on the
   grading rules. I checked the totals against my own semester 1 marks and questioned the
-  S and pass rules until they matched VIT's regulations.
+  S and pass rules until they matched VIT's regulations. I also noticed that a faculty's
+  marking can drift, and chose to count recent semesters more.
 - **Claude Code:** wrote the back end and tests from a written spec, and this README.
 - **Antigravity:** drafted the page design, templates and architecture diagram.

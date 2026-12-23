@@ -71,15 +71,16 @@ def test_impossible_class_stats_are_rejected(client, change):
     assert client.post("/api/class-stats", json={**body, **change}).status_code == 422
 
 
-def test_blank_semester_is_rejected(client):
-    """Spaces alone are not a semester."""
-    body = {"course": "BACSE105", "faculty_id": 1, "semester": "   ", **CLASS_STATS}
+@pytest.mark.parametrize("semester", ["   ", "2025", "Fall", "Summer 2025", "Fall 25"])
+def test_unreadable_semesters_are_rejected(client, semester):
+    """Sigma has to know how old a class is, so only "Fall 2025" style is allowed."""
+    body = {"course": "BACSE105", "faculty_id": 1, "semester": semester, **CLASS_STATS}
     assert client.post("/api/class-stats", json=body).status_code == 422
 
 
 def test_nan_is_rejected_cleanly(client):
     """NaN ("not a number") must give a 422, not crash the error message."""
-    body = '{"course": "BACSE105", "faculty_id": 1, "semester": "F", "mean": NaN, "sd": 7, "n": 60}'
+    body = '{"course": "BACSE105", "faculty_id": 1, "semester": "Fall 2022", "mean": NaN, "sd": 7, "n": 60}'
     response = client.post(
         "/api/class-stats", content=body, headers={"Content-Type": "application/json"}
     )

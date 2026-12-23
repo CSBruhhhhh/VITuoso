@@ -5,9 +5,15 @@ import pytest
 from app.parts import sigma
 
 
-def make_rows(faculty_id, means, sd=7.0, n=60):
-    """Build past classes for one faculty, so each test only lists the means."""
-    return [{"faculty_id": faculty_id, "mean": m, "sd": sd, "n": n} for m in means]
+def make_rows(faculty_id, means, sd=7.0, n=60, semester="Fall 2025"):
+    """Build past classes for one faculty, so each test only lists the means.
+
+    They share one semester by default, so recency only matters in tests about it.
+    """
+    return [
+        {"faculty_id": faculty_id, "mean": m, "sd": sd, "n": n, "semester": semester}
+        for m in means
+    ]
 
 
 # Three ordinary faculty who all average 75 but vary between semesters.
@@ -58,6 +64,43 @@ def test_interval_narrows_with_more_classes():
         widths.append(interval["high"] - interval["low"])
     assert widths == sorted(widths, reverse=True)
     assert widths[-1] < widths[0]
+
+
+def test_semesters_are_numbered_in_order():
+    """Fall 2025 is followed by Winter 2026, then Fall 2026."""
+    order = ["Winter 2025", "Fall 2025", "Winter 2026", "Fall 2026"]
+    numbers = [sigma.semester_number(semester) for semester in order]
+    assert numbers == list(range(numbers[0], numbers[0] + 4))
+
+
+def test_older_classes_count_less():
+    """The weights are 1 for the newest semester, then 0.9, then 0.81."""
+    rows = [
+        {"semester": "Fall 2025"}, {"semester": "Winter 2025"}, {"semester": "Fall 2024"},
+    ]
+    newest = sigma.semester_number("Fall 2025")
+    assert sigma.recency_weights(rows, newest) == pytest.approx([1, 0.9, 0.81])
+
+
+def test_prediction_leans_towards_recent_marking():
+    """Falling from 84 to 78 must predict lower than rising from 78 to 84."""
+    def predicted(old, new):
+        """Predict for a faculty whose class mean moved from old to new."""
+        faculty = (make_rows(4, [old], semester="Fall 2023")
+                   + make_rows(4, [81], semester="Fall 2024")
+                   + make_rows(4, [new], semester="Fall 2025"))
+        return sigma.predict(OTHER_FACULTY + faculty, faculty)["mean"]["mid"]
+
+    assert predicted(old=84, new=78) < predicted(old=78, new=84)
+
+
+def test_old_history_is_trusted_less():
+    """One class from years ago earns a lower w than one from last semester."""
+    old = make_rows(4, [80], semester="Fall 2022")
+    recent = make_rows(4, [80], semester="Fall 2025")
+    w_old = sigma.predict(OTHER_FACULTY + old, old)["w"]
+    w_recent = sigma.predict(OTHER_FACULTY + recent, recent)["w"]
+    assert w_old < w_recent
 
 
 def test_confidence_labels():

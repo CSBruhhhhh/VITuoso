@@ -5,11 +5,13 @@ with six. So each prediction is a weighted average of the faculty's own history
 and the whole course's history, and the faculty's weight grows with more data.
 This is called empirical-Bayes shrinkage.
 
-Every "row" is one past class with the keys: faculty_id, mean, sd, n.
+Recent semesters count more than old ones, because a faculty's marking can change.
+
+Every "row" is one past class with the keys: faculty_id, semester, mean, sd, n.
 """
 
 import math
-from statistics import mean, median, variance
+from statistics import fmean, mean, median, variance
 
 from app.kernel import grading
 
@@ -17,6 +19,26 @@ DEFAULT_VARIANCE = 4.0  # used when there is too little data to measure a varian
 MIN_VARIANCE = 0.01     # stops a division by zero when all past classes are identical
 Z_90 = 1.645            # 90% of a bell curve lies within 1.645 SDs of its centre
 MIN_SD = 1.0            # a class SD below 1 is not realistic
+RECENCY = 0.9           # each semester back counts 0.9 times as much as the next one
+
+
+def semester_number(semester):
+    """Turn "Fall 2025" into a number that goes up by 1 each semester.
+
+    Why: we need to know how many semesters apart two classes are. In one year,
+    Winter (January) comes before Fall (July).
+    """
+    season, year = semester.split()
+    return 2 * int(year) + (1 if season == "Fall" else 0)
+
+
+def recency_weights(rows, newest):
+    """Return how much each class counts: 1 for the newest semester, then 0.9, 0.81...
+
+    Why multiply instead of subtracting 0.1: the weight keeps shrinking but never
+    reaches 0, so an old class always counts for something.
+    """
+    return [RECENCY ** (newest - semester_number(row["semester"])) for row in rows]
 
 
 def group_by_faculty(rows, column):
@@ -59,7 +81,7 @@ def within_faculty_variance(groups):
     return max(MIN_VARIANCE, squared_gaps / degrees_of_freedom)
 
 
-def shrink(course_rows, faculty_rows, column):
+def shrink(course_rows, faculty_rows, column, newest):
     """Predict one column ("mean" or "sd") for the faculty's next class.
 
     Why it is separate: the class mean and the class SD go through exactly the
@@ -68,11 +90,14 @@ def shrink(course_rows, faculty_rows, column):
     groups = group_by_faculty(course_rows, column)
 
     # Step 1: the course prior, which is our guess before looking at the faculty.
-    m0 = mean([row[column] for row in course_rows])
+    # fmean is an average where some values can count more than others.
+    m0 = fmean([row[column] for row in course_rows], recency_weights(course_rows, newest))
     tau2 = between_faculty_variance(groups)
 
-    # Step 2: the faculty's own data.
-    k = len(faculty_rows)
+    # Step 2: the faculty's own data. An old class counts as less than one class,
+    # so k is the sum of the weights, e.g. 1 + 0.9 + 0.81 = 2.71 for three classes.
+    faculty_weights = recency_weights(faculty_rows, newest)
+    k = sum(faculty_weights)
     s2 = within_faculty_variance(groups)
 
     # Step 3: the shrinkage weight. No classes gives 0; many classes approach 1.
@@ -82,7 +107,7 @@ def shrink(course_rows, faculty_rows, column):
     if k == 0:
         estimate = m0
     else:
-        mf = mean([row[column] for row in faculty_rows])
+        mf = fmean([row[column] for row in faculty_rows], faculty_weights)
         estimate = w * mf + (1 - w) * m0
 
     # Step 5: doubt about the faculty + normal semester-to-semester wobble.
@@ -118,13 +143,15 @@ def predict(course_rows, faculty_rows):
     if not course_rows:
         raise ValueError("This course has no past classes to predict from.")
 
+    newest = max(semester_number(row["semester"]) for row in course_rows)
+
     # Steps 1-5 for the class mean.
-    mu = shrink(course_rows, faculty_rows, "mean")
+    mu = shrink(course_rows, faculty_rows, "mean", newest)
     for key in ("low", "mid", "high"):
         mu[key] = min(100, max(0, mu[key]))  # a class mean cannot leave 0-100
 
     # Step 6: the same steps for the class SD, which is kept at 1 or more.
-    sd = shrink(course_rows, faculty_rows, "sd")
+    sd = shrink(course_rows, faculty_rows, "sd", newest)
     for key in ("low", "mid", "high"):
         sd[key] = max(MIN_SD, sd[key])
 
@@ -152,6 +179,7 @@ def predict(course_rows, faculty_rows):
         "sd": sd,
         "typical_n": typical_n,
         "k": k,
+        "effective_k": sum(recency_weights(faculty_rows, newest)),
         "w": mu["w"],
         "course_classes": len(course_rows),
         "confidence": confidence_label(k),

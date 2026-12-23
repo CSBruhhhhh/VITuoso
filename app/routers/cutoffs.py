@@ -26,6 +26,7 @@ def predict_cutoffs(db, course, faculty_id):
 
     # Round only at the end, so the maths itself stays exact.
     prediction["w"] = round(prediction["w"], 2)
+    prediction["effective_k"] = round(prediction["effective_k"], 2)
     for name in ("mean", "sd"):
         prediction[name] = {key: round(value, 2) for key, value in prediction[name].items()}
     return prediction

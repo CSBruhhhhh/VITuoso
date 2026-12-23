@@ -12,12 +12,12 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 class ClassStatsIn(BaseModel):
     """One past class to add."""
 
-    # Trim spaces first, so a semester of "   " counts as empty and is rejected.
+    # Trim spaces first, so "Fall 2025 " and "Fall 2025" are the same semester.
     model_config = ConfigDict(str_strip_whitespace=True)
 
     course: str
     faculty_id: int
-    semester: str = Field(min_length=1, max_length=30, examples=["Fall 2025"])
+    semester: str = Field(pattern=r"^(Fall|Winter) 20[0-9]{2}$", examples=["Fall 2025"])
     mean: float = Field(ge=0, le=100)
     sd: float = Field(gt=0, le=40)
     n: int = Field(ge=5, le=1000)
@@ -111,6 +111,7 @@ class PredictionOut(BaseModel):
     sd: Estimate
     typical_n: int
     k: int = Field(description="How many past classes this faculty has for the course")
+    effective_k: float = Field(description="The same count, with older classes counting less")
     w: float = Field(description="Trust in the faculty's own history, from 0 to 1")
     course_classes: int = Field(description="How many past classes the course has in total")
     confidence: str

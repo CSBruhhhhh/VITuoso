@@ -58,7 +58,8 @@ def test_failed_lab_puts_every_grade_out_of_reach():
 def test_sigma_and_difficulty_through_the_kernel():
     """The other two parts should accept their inputs through the kernel."""
     kernel = build_kernel()
-    rows = [{"faculty_id": 1, "mean": 75, "sd": 7, "n": 60}]
+    rows = [{"faculty_id": 1, "mean": 75, "sd": 7, "n": 60,
+             "semester": "Fall 2025"}]
     assert kernel.run("sigma", course_rows=rows, faculty_rows=rows)["k"] == 1
     review = kernel.run("difficulty", difficulties=[4], hours=[6], global_mean=3)
     assert review["review_count"] == 1
