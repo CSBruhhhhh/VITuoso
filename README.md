@@ -64,6 +64,15 @@ longer key means you need more marks. It works for every course if you know your
 
 ![Piano keys whose lengths show the FAT mark needed for each grade](docs/standing.png)
 
+### GPA: what this semester could end with
+Type each course's total, or a range like 78 to 88 if you are not sure. VITuoso plays out the
+semester 10,000 times, each time with totals from your ranges and cutoffs from Sigma's, and counts how
+often your GPA is 9 or more. It also finds the course where 5 more marks would help most, and shows
+how many FAT marks each course is from its next grade. Each course is a note, and a higher note is a
+better grade.
+
+![A likely GPA with its chances, and one note per course for its grade](docs/gpa.png)
+
 ### Courses: difficulty by module
 Anonymous reviews give each module a difficulty score, and say whether good notes were
 enough. The course score is a weighted average of its modules. Each module is a note, and a
@@ -152,7 +161,7 @@ Module 4's: the full amount for A1, down to nothing for G2.
 
 These come from VIT's
 [FFCS Academic Regulations 5.0](https://vit.ac.in/sites/default/files/academic/FFCS-Academic-Regulations-5.0.pdf),
-sections 9.1, 9.4, 9.5 and 9.7.
+sections 9.1, 9.4, 9.5, 9.7, 9.9 and 9.10.
 
 | Grade | Minimum total |
 |---|---|
@@ -171,6 +180,10 @@ sections 9.1, 9.4, 9.5 and 9.7.
   counts 75% theory and 25% lab, while OOP has 2 of each, so it counts 50/50. The credits
   come from VIT's [2026–27 CSE curriculum](https://vit.ac.in/wp-content/uploads/2026/08/BAI-2026-2027.pdf).
 - Passing also needs 40 in the FAT, and 50 in the lab if there is one.
+- One FAT mark is worth 0.4 of the total in a theory-only course, and 0.3 in most courses with a lab
+  (75% theory x 0.4). Totals are rounded up, so a course at 95.70 needs 2 more to show 97: 96.30.
+- The GPA is the average grade point (S 10, A 9, B 8, C 7, D 6, E 5, F 0), weighted by credits.
+- Reval grades use the existing grade band, with no recalculation of the mean or SD (section 9.9).
 - Lab-only courses, like Problem Solving Using Python, always use the fixed cutoffs above. So there
   is nothing to predict, and "Where do I stand" and the module reviews leave them out.
 
@@ -185,6 +198,9 @@ learned from real data later.
 | Module weights | Module 1: 1.0, CAT-2 modules: 0.8 to 1.1, Module 5: 1.3 | `difficulty.py` |
 | Extra difficulty for an early FAT slot | up to 0.25 for Module 4 and 0.5 for Module 5 | `difficulty.py` |
 | Which exams test each module | the table above | `difficulty.py` |
+| Totals inside the range you type | every one is equally likely | `gpa.py` |
+| Cutoffs inside Sigma's range | a bell curve, with all of a class's cutoffs moving together | `gpa.py` |
+| Theory's share if you call a theory-only course embedded | 75% | `routers/gpa.py` |
 | Pull towards the average difficulty | counts as 5 extra reviews | `difficulty.py` |
 | Difficulty before any reviews exist | 3 out of 5 | `routers/reviews.py` |
 | Courses each branch takes in its first semester | based on CSE (Data Science), with each school's own chemistry course | `branches.py` |
@@ -201,24 +217,25 @@ learned from real data later.
 
 ## How it is built
 
-![Browser to FastAPI routers to the kernel and its three parts, with SQLite connected only to the routers](docs/architecture.png)
+![Browser to FastAPI routers to the kernel and its four parts, with SQLite connected only to the routers](docs/architecture.png)
 
 - **Kernel** (`app/kernel/`): the grading rules, and the place where features plug in.
-- **Parts** (`app/parts/`): Sigma, standing and difficulty. They never call each other.
+- **Parts** (`app/parts/`): Sigma, standing, GPA and difficulty. They never call each other.
   `marking.py` is a small helper that only Sigma uses.
 - **Routers** (`app/routers/`): check the input, read the database and run a part.
 
 The kernel and parts never touch the database, so the maths can be tested on its own.
 
-The page is made of HTML templates that HTMX updates, plain CSS, and five small JavaScript files
-in `app/static/`: the scroll wheel, the tabs, the sounds, your pinned courses and the FAT slots.
+The page is made of HTML templates that HTMX updates, plain CSS, and six small JavaScript files
+in `app/static/`: the scroll wheel, the tabs, the sounds, your pinned courses, the GPA rows and the
+FAT slots.
 
 **The grade letters are my own font.** `tools/make_font.py` draws S and A to F out of note heads, stems
 and beams, so F really is a sixteenth note. The other fonts are free ones (see
 `app/static/fonts/LICENSES.txt`).
 
 **Sound** is optional and off until you turn it on. Then a piano plays when you change tab, pick a
-subject, click a course or calculate your FAT marks, and a higher mark is a higher note. There are
+subject, click a course, or work out your FAT marks or GPA, and a higher mark is a higher note. There are
 no audio files: `sound.js` builds each note by adding sine waves together.
 
 **Tech:** Python, FastAPI, Pydantic, SQLite (`sqlite3`, no ORM), Jinja2, HTMX, pytest.
@@ -257,6 +274,8 @@ database, API and calculations first and the page last.
 - The data is simulated, so the predictions say nothing about real faculty.
 - Only class averages are known, so the app assumes marks follow a bell curve. It has to
   estimate the top scores, which affects the S cutoff most, especially in small classes.
+- The GPA tab is only as good as its cutoffs, and Sigma's come from simulated classes. Type the real
+  ones if you know them. It also treats courses as separate, though a bad week can hurt all of them.
 - With few past classes, the amount of variation is itself a rough estimate.
 - Which module is in which exam varies by course and faculty, so the usual pattern is used.
 - The spam limit is basic. People on the same Wi-Fi can share one IP address, so they share the
@@ -294,8 +313,8 @@ database, API and calculations first and the page last.
   grading rules. I checked the totals against my own semester 1 marks and questioned the
   S and pass rules until they matched VIT's regulations. I also noticed that a faculty's
   marking can drift, and chose to count recent semesters more. The marking styles and the
-  way modules are weighted were my ideas too, and so were the music and physics look, the sound-wave
-  slot picker and the idea of a font made of notes.
+  way modules are weighted were my ideas too, and so were the GPA tab, the music and physics
+  look, the sound-wave slot picker and the idea of a font made of notes.
 - **Claude Code:** wrote the back end, the backtest, the font script and the tests, the final page
   design, and this README.
 - **Antigravity:** made the first version of the pages and the architecture diagram.
