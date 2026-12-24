@@ -38,18 +38,38 @@ function pickCourse(select, code) {
   return true;
 }
 
+// Scroll smoothly to a course, and make it glow three times when it gets there.
+// The observer calls us once half of the course is on the screen. That can be straight away.
+let arrival;
+function goTo(element, onArrival = () => {}) {
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (arrival) arrival.disconnect(); // still on the way to another course
+  arrival = new IntersectionObserver((entries, observer) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    observer.disconnect();
+    element.classList.add("arrived"); // the glow is in style.css
+    onArrival();
+  }, { threshold: 0.5 });
+  element.classList.remove("arrived");
+  element.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" });
+  arrival.observe(element);
+}
+
+document.addEventListener("animationend", (event) => {
+  if (event.animationName === "arrive") event.target.classList.remove("arrived");
+});
+
 // Clicking a pinned course opens it in the tab the visitor is looking at.
 function openCourse(code) {
   const [sigma, standing] = courseSelects;
   const tab = document.querySelector('.tab-button[aria-selected="true"]').id;
   const card = document.getElementById("course-" + code);
-  if (tab === "tab-gpa") return document.getElementById("gpa-" + code).scrollIntoView({ block: "center" });
+  if (tab === "tab-gpa") return goTo(document.getElementById("gpa-" + code));
 
   pickCourse(sigma, code);
   const inStanding = pickCourse(standing, code);
   if (tab === "tab-courses" && card) {
-    card.scrollIntoView({ block: "center" });
-    card.click(); // plays its notes, if sound is on
+    goTo(card, () => card.click()); // the click plays its notes, if sound is on
   } else if (tab === "tab-courses" || !inStanding) {
     openTab(document.getElementById("tab-sigma")); // in page.js
   }

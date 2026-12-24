@@ -751,6 +751,23 @@ main.container {
   color: var(--text);
 }
 
+/* A course you just jumped to from the pins glows three times. */
+.arrived {
+  animation: arrive 0.6s ease-in-out 3;
+}
+
+.gpa-row.arrived {
+  border-radius: var(--radius-medium);
+}
+
+@keyframes arrive {
+  50% {
+    border-color: var(--accent);
+    background-color: #17233f;
+    box-shadow: 0 0 0 2px var(--accent), 0 0 38px 6px rgb(59 130 246 / 0.6);
+  }
+}
+
 .show-all,
 .no-reviews {
   margin-top: var(--space-3);
@@ -1749,13 +1766,15 @@ body:has(.sound-switch[aria-pressed="true"]) .course:hover {
 .gpa-row {
   display: grid;
   gap: 12px;
-  padding: var(--space-4) 0;
+  margin: 0 -12px;          /* room at the sides for the glow, without moving the text */
+  padding: var(--space-4) 12px;
   border-bottom: 1px solid var(--border);
   scroll-margin: var(--space-4);
 }
 
 .gpa-row:first-child {
-  padding-top: 0;
+  margin-top: -12px;
+  padding-top: 12px;
 }
 
 .gpa-row-head {
