@@ -5,7 +5,7 @@ helper that only Sigma uses.
 """
 
 from app.kernel.core import Kernel
-from app.parts import difficulty, sigma, standing
+from app.parts import difficulty, gpa, sigma, standing
 
 
 def build_kernel():
@@ -18,4 +18,5 @@ def build_kernel():
     kernel.plug_in("sigma", sigma.predict)
     kernel.plug_in("standing", standing.where_do_i_stand)
     kernel.plug_in("difficulty", difficulty.summarise)
+    kernel.plug_in("gpa", gpa.predict)
     return kernel

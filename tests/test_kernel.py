@@ -9,8 +9,8 @@ CUTOFFS = {"S": 95, "A": 88, "B": 80, "C": 75, "D": 70, "E": 50}
 
 
 def test_all_parts_are_plugged_in():
-    """The app should offer exactly these three features."""
-    assert set(build_kernel().parts) == {"sigma", "standing", "difficulty"}
+    """The app should offer exactly these four features."""
+    assert set(build_kernel().parts) == {"sigma", "standing", "difficulty", "gpa"}
 
 
 def test_unknown_part_is_an_error():
