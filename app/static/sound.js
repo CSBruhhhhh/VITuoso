@@ -98,7 +98,7 @@ let soundOn = localStorage.getItem("vituoso-sound") === "on"; // remembered on t
 function showSwitch() {
   soundSwitch.setAttribute("aria-pressed", soundOn);
   soundSwitch.querySelector("span").textContent = soundOn ? "Sound: on" : "Sound: off";
-  soundSwitch.querySelector("use").setAttribute("href", `/static/icons.svg?v=2#sound-${soundOn ? "on" : "off"}`);
+  soundSwitch.querySelector("use").setAttribute("href", `/static/icons.svg?v=3#sound-${soundOn ? "on" : "off"}`);
 }
 
 soundSwitch.addEventListener("click", () => {
@@ -149,7 +149,7 @@ async function playWithPicture(result, selector, gap) {
 
 // Sigma: the cutoffs from E up to S, while the bell curve rises. The first prediction loads
 // with the page, before the visitor has done anything, so it stays quiet.
-// Where do I stand: one note for each key as it drops.
+// Where do I stand: one note for each key as it drops. GPA: one note for each course.
 let firstPrediction = true;
 document.body.addEventListener("htmx:afterSwap", (event) => {
   const result = event.detail.target;
@@ -158,6 +158,8 @@ document.body.addEventListener("htmx:afterSwap", (event) => {
     firstPrediction = false;
   } else if (result.id === "standing-result") {
     playWithPicture(result, ".key[data-mark]", 0.18);
+  } else if (result.id === "gpa-result") {
+    playWithPicture(result, ".tune-note", 0.2);
   }
 });
 

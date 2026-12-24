@@ -4,21 +4,23 @@ These routes reuse the same functions as the JSON API, so both always agree.
 """
 
 from pathlib import Path
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.templating import Jinja2Templates
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 
 from app import db as database
 from app.branches import get_branches, usual_semester
-from app.kernel.grading import ABSOLUTE_CUTOFFS, s_goes_by_rank
+from app.kernel.grading import ABSOLUTE_CUTOFFS, GRADES, s_goes_by_rank
 from app.parts.difficulty import SLOTS
 from app.real_classes import get_real_class
 from app.routers.courses import require_course, require_faculty, save_class_stats
 from app.routers.cutoffs import predict_cutoffs
+from app.routers.gpa import calculate_gpa, usual_type
 from app.routers.reviews import course_difficulty, save_review
 from app.routers.standing import calculate_standing
-from app.schemas import ClassStatsIn, ReviewIn, StandingIn
+from app.schemas import ClassStatsIn, GpaCourseIn, GpaIn, ReviewIn, StandingIn
 from app.semesters import recent_semesters
 
 router = APIRouter(include_in_schema=False)  # keeps /docs to the JSON API only
@@ -30,6 +32,8 @@ FIELD_NAMES = {
     "hours_per_week": "Hours per week", "difficulty": "Difficulty",
     "module": "Module", "notes_enough": "Were notes enough",
     "faculty_id": "Faculty", "course": "Course", "semester": "Semester",
+    "credits": "Credits", "low": "Total", "high": "Highest total", "cutoffs": "Cutoffs",
+    "prev_cgpa": "Previous CGPA", "prev_credits": "Previous credits", "courses": "Courses",
 }
 
 
@@ -64,7 +68,7 @@ def show_error(request, error):
 
 @router.get("/")
 def home(request: Request, db=Depends(database.get_db)):
-    """Show the page with all three tabs."""
+    """Show the page with all four tabs."""
     return templates.TemplateResponse(
         request,
         "index.html",
@@ -152,6 +156,111 @@ def standing_table(
     except (HTTPException, ValidationError) as error:
         return show_error(request, error)
     return templates.TemplateResponse(request, "partials/standing.html", {"result": result})
+
+
+def shown_cutoffs(db, course, faculty_id):
+    """Return the cutoffs to write in a course's boxes on the GPA tab, or {} if unknown."""
+    if course["lab_only"]:
+        return ABSOLUTE_CUTOFFS
+    if not faculty_id:
+        return {}
+    bands = predict_cutoffs(db, course["code"], int(faculty_id))["cutoffs"]
+    return {grade: band["mid"] for grade, band in bands.items()}
+
+
+@router.get("/ui/gpa/row")
+def gpa_row(request: Request, course: str = "", db=Depends(database.get_db)):
+    """Show one course's boxes on the GPA tab, starting with its first faculty."""
+    try:
+        row = require_course(db, course)
+    except HTTPException as error:
+        return show_error(request, error)
+    faculty = database.get_course_faculty(db, course)
+    first = faculty[0]["id"] if faculty else None
+    return templates.TemplateResponse(
+        request,
+        "partials/gpa_row.html",
+        {
+            "course": row,
+            "type": usual_type(row),
+            "faculty": faculty,
+            "lab_only": row["lab_only"],
+            "cutoffs": shown_cutoffs(db, row, first),
+        },
+    )
+
+
+@router.get("/ui/gpa/cutoffs")
+def gpa_cutoffs(
+    request: Request, course: str = "", faculty_id: str = "", db=Depends(database.get_db)
+):
+    """Show Sigma's cutoffs again after another faculty is chosen."""
+    try:
+        row = require_course(db, course)
+        if not faculty_id.isdecimal():
+            raise HTTPException(422, "Choose a faculty first.")
+        cutoffs = shown_cutoffs(db, row, faculty_id)
+    except HTTPException as error:
+        return show_error(request, error)
+    return templates.TemplateResponse(
+        request,
+        "partials/gpa_cutoffs.html",
+        {"course": row, "type": usual_type(row), "cutoffs": cutoffs},
+    )
+
+
+class GpaForm(BaseModel):
+    """The GPA form. Each list has one item per course, in the same order."""
+
+    prev_cgpa: str = ""
+    prev_credits: str = ""
+    course: list[str] = []
+    faculty_id: list[str] = []
+    type: list[str] = []
+    credits: list[str] = []
+    low: list[str] = []
+    high: list[str] = []
+    S: list[str] = []
+    A: list[str] = []
+    B: list[str] = []
+    C: list[str] = []
+    D: list[str] = []
+    E: list[str] = []
+
+
+def read_gpa_form(form):
+    """Turn the form's lists into one GpaCourseIn per course.
+
+    Why each course is checked on its own: the message can then say which one is wrong.
+    """
+    if not form.course:
+        raise HTTPException(422, "Pin a course at the top of the page first.")
+    names = ["faculty_id", "type", "credits", "low", "high", *GRADES]
+    columns = [getattr(form, name) for name in names]
+    if any(len(column) != len(form.course) for column in columns):
+        raise HTTPException(422, "Part of the form is missing. Reload the page and try again.")
+
+    courses = []
+    for code, *values in zip(form.course, *columns):
+        fields = blank_to_none({"course": code, **dict(zip(names, values))})
+        typed = {grade: fields.pop(grade) for grade in GRADES}
+        fields["cutoffs"] = {grade: mark for grade, mark in typed.items() if mark is not None}
+        try:
+            courses.append(GpaCourseIn(**fields))
+        except ValidationError as error:
+            raise HTTPException(422, f"{code}: {error_message(error)}")
+    before = blank_to_none({"prev_cgpa": form.prev_cgpa, "prev_credits": form.prev_credits})
+    return GpaIn(courses=courses, **before)
+
+
+@router.post("/ui/gpa")
+def gpa_result(request: Request, form: Annotated[GpaForm, Form()], db=Depends(database.get_db)):
+    """Show the likely GPA and how far each course is from its next grade."""
+    try:
+        result = calculate_gpa(db, read_gpa_form(form))
+    except (HTTPException, ValidationError) as error:
+        return show_error(request, error)
+    return templates.TemplateResponse(request, "partials/gpa.html", {"result": result})
 
 
 def read_slots(text):

@@ -647,6 +647,57 @@ def test_review_form(client):
     assert "HX-Trigger" not in response.headers
 
 
+def gpa_form(**changes):
+    """The GPA form for two courses, as a browser sends it: one list per box."""
+    form = {name: ["", ""] for name in ["faculty_id", "high", *CHEMISTRY_CUTOFFS]}
+    form.update(course=["BACHY105", "BACSE101"], type=["embedded", "lab"], credits=["4", "2"],
+                low=["95.7", "91"], prev_cgpa="", prev_credits="")
+    for grade, mark in CHEMISTRY_CUTOFFS.items():
+        form[grade] = [str(mark), ""]
+    return {**form, **changes}
+
+
+def test_gpa_page_shows_the_gap_in_neutral_words(client):
+    """It says how far the next grade is, and never tells anyone to apply for re-evaluation."""
+    page = " ".join(client.post("/ui/gpa", data=gpa_form()).text.split())
+    assert "9.33" in page  # (4 x 9 + 2 x 10) / 6
+    assert "<strong>2 FAT marks</strong> from the next grade (S)" in page
+    assert "This is the top grade" in page
+    for word in ("reval", "re-eval", "apply"):
+        assert word not in page.lower()
+
+
+def test_gpa_row_fills_in_sigmas_cutoffs(client):
+    """The grey numbers in the boxes are the middle of Sigma's prediction."""
+    cutoffs = client.get("/api/cutoffs?course=BAMAT101&faculty_id=3").json()["cutoffs"]
+    boxes = client.get("/ui/gpa/cutoffs?course=BAMAT101&faculty_id=3").text
+    assert re.findall(r'placeholder="(\d+)"', boxes) == [str(band["mid"]) for band in cutoffs.values()]
+    assert 'value="4"' in client.get("/ui/gpa/row?course=BAMAT101").text  # its credits
+
+
+def test_gpa_row_without_past_classes(client):
+    """The boxes are empty, and the page says to type the cutoffs."""
+    page = client.get("/ui/gpa/row?course=BAARB101").text
+    assert "Nobody has added a past class yet" in page
+    assert 'placeholder=""' in page
+
+
+@pytest.mark.parametrize("changes, message", [
+    ({"low": ["95.7", "abc"]}, "BACSE101: Total:"),
+    ({"high": ["90", ""]}, "BACHY105: The highest total should not be below"),
+    ({"low": ["", ""]}, "Type a total for at least one course"),
+    ({"credits": ["4"]}, "Part of the form is missing"),
+    ({"course": []}, "Pin a course"),
+    ({"prev_cgpa": "8.5"}, "or neither"),
+    ({"prev_cgpa": "85", "prev_credits": "20"}, "Previous CGPA:"),
+])
+def test_gpa_page_names_the_mistake(client, changes, message):
+    """The message says which course and which box to fix."""
+    page = client.post("/ui/gpa", data=gpa_form(**changes))
+    assert page.status_code == 200
+    assert "error-box" in page.text and message in page.text
+
+
 # --- Seed data ---
 
 def test_seed_is_reproducible(db):

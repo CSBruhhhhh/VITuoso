@@ -1,0 +1,76 @@
+{# Partial: the likely GPA, the chance of a high one, and how far each course is from its next grade. #}
+{# A simulation can never be completely sure, so 0% and 100% are only shown when it is certain. #}
+{% macro percent(chance) %}{% if chance in (0, 1) %}{{ (chance * 100)|int }}%{% elif chance < 0.01 %}under 1%{% elif chance > 0.99 %}over 99%{% else %}{{ (chance * 100)|round|int }}%{% endif %}{% endmacro %}
+
+<div class="total">
+  <span class="total-value">{{ "%.2f"|format(result.median_gpa) }}</span>
+  <div>
+    <h3 class="total-label">likely GPA this semester</h3>
+    {% if result.low != result.high %}
+      <p class="muted">9 times out of 10, between {{ "%.2f"|format(result.low) }} and {{ "%.2f"|format(result.high) }}</p>
+    {% endif %}
+    {% if result.cgpa is not none %}
+      <p class="new-cgpa"><strong>{{ "%.2f"|format(result.cgpa) }}</strong> CGPA after it</p>
+    {% endif %}
+  </div>
+</div>
+
+{# In sheet music, a wedge that opens up means "get louder". Here it fills up with the chance. #}
+<dl class="chances">
+  {% for name, chance in [("GPA of 9 or more", result.chance_9), ("GPA of 8.5 or more", result.chance_8_5)] %}
+    <div style="--chance: {{ chance }}">
+      <dt>{{ name }}</dt>
+      <dd>{{ percent(chance) }}</dd>
+      <dd class="hairpin" aria-hidden="true"></dd>
+    </div>
+  {% endfor %}
+</dl>
+
+{% if result.lever %}
+  <p class="lever">
+    <strong>Biggest lever:</strong> 5 more marks in {{ result.lever.name }} would raise your expected GPA by {{ "%.2f"|format(result.lever.gain) if result.lever.gain >= 0.01 else "less than 0.01" }}.
+  </p>
+{% endif %}
+
+<h3 class="piano-title">Your semester as a tune</h3>
+<p class="muted">One note per course. The higher the note, the better the grade.</p>
+{% set height = {"S": 5, "A": 4, "B": 3, "C": 2, "D": 1, "E": 0, "F": -1} %}
+<div class="gpa-tune" style="--n: {{ result.courses|length }}" aria-hidden="true">
+  {% for grade in "SABCDE" %}<span class="grade-letter" style="--score: {{ height[grade] }}">{{ grade }}</span>{% endfor %}
+  <div class="tune-stave">
+    {% for line in range(1, 6) %}<span class="tune-line" style="--score: {{ line }}"></span>{% endfor %}
+    {# data-mark is for the sound: better grades are higher notes. #}
+    {% for course in result.courses %}
+      <span class="tune-note" data-mark="{{ 48 + height[course.grade] * 9 }}" style="--i: {{ loop.index0 }}; --score: {{ height[course.grade] }}"></span>
+    {% endfor %}
+  </div>
+</div>
+
+<ol class="gpa-list">
+  {% for course in result.courses %}
+    <li>
+      <span class="grade-letter{% if course.grade == "F" %} is-fail{% endif %}">{{ course.grade }}</span>
+      <div>
+        <h4>{{ course.name }}</h4>
+        <p class="muted">
+          {{ "Total" if course.exact else "Around" }} {{ "%g"|format(course.total) }}.
+          {% if course.next %}
+            {% set gap = course.next.fat_marks or course.next.marks %}
+            <strong>{{ gap }}{% if course.next.fat_marks %} FAT{% endif %} mark{% if gap != 1 %}s{% endif %}</strong> from the next grade ({{ course.next.grade }}).
+          {% elif course.grade == "S" %}
+            This is the top grade.
+          {% else %}
+            No higher grade is possible in this class.
+          {% endif %}
+        </p>
+      </div>
+    </li>
+  {% endfor %}
+</ol>
+
+{% if result.left_out %}
+  <p class="note-box"><strong>Not counted</strong>, because they have no total: {{ result.left_out|join(", ") }}.</p>
+{% endif %}
+<p class="note-box">
+  <span class="estimate-tag">Estimate</span> From playing out your semester 10,000 times. It assumes you get the 40 in the FAT and 50 in the lab that you need to pass.
+</p>

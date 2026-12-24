@@ -152,6 +152,7 @@ def course_line(course):
     cutoffs = {grade: band["mid"] for grade, band in course["cutoffs"].items()}
     return {
         "total": round(total, 2),
+        "exact": course["low"] == course["high"],
         "grade": grading.grade_for(grading.shown_total(total), cutoffs),
         "next": gap_to_next_grade(total, cutoffs, course["theory_share"]),
     }

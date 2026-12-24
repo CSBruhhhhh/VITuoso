@@ -1,0 +1,16 @@
+{# Partial: six boxes with a course's cutoffs. Sigma's prediction is the grey text in an empty
+   box. Typing over it means "I know this one", so it is used without any doubt. #}
+<div class="cutoff-boxes" role="group" aria-label="Cutoffs of {{ course.code }}">
+  {% for grade in ["S", "A", "B", "C", "D", "E"] %}
+    <label>
+      <span class="grade-letter">{{ grade }}</span>
+      <input name="{{ grade }}" type="number" min="0" max="150" step="1" aria-label="{{ grade }} cutoff"
+             placeholder="{{ cutoffs[grade] }}"{% if type == "lab" %} readonly{% endif %}>
+    </label>
+  {% endfor %}
+</div>
+{% if not cutoffs %}
+  <p class="field-hint">Nobody has added a past class yet, so type the cutoffs if you know them.</p>
+{% elif type == "lab" %}
+  <p class="field-hint">Lab-only courses always use these cutoffs.</p>
+{% endif %}

@@ -12,6 +12,13 @@
     <path d="M1.5 5.2C1.5 4 2.4 3 3.6 3h2.9v9.4h1.1v8.6h-4a2.1 2.1 0 0 1-2.1-2.1ZM9.2 12.4h1.2V3h3.2v9.4h1.2v8.6H9.2ZM17.5 3h2.9c1.2 0 2.1 1 2.1 2.2v13.7c0 1.2-.9 2.1-2.1 2.1h-4v-8.6h1.1Z"/>
     <path style="fill:var(--spark)" d="M7.4 3h2.1v7.6H7.4ZM14.5 3h2.1v7.6h-2.1Z"/>
   </symbol>
+  <!-- A chord: three notes on one stem, like courses that make one GPA. -->
+  <symbol id="chord" viewBox="0 0 24 24">
+    <path d="M14.6 2h2.2v16.500h-2.200Z"/>
+    <ellipse cx="11.400" cy="18.800" rx="5.300" ry="3" transform="rotate(-18 11.400 18.800)"/>
+    <ellipse cx="11.400" cy="12.600" rx="5.300" ry="3" transform="rotate(-18 11.400 12.600)"/>
+    <path style="fill:var(--spark)" d="M16.800 2c.5 3.600 5.400 4 4.600 9.600-1-2.700-2.700-3.700-4.600-4Z"/>
+  </symbol>
   <!-- Two notes joined by a beam. -->
   <symbol id="notes" viewBox="0 0 24 24">
     <path d="M8 8.6h2.1v9.2H8ZM19.4 5.6h2.1v9.3h-2.1Z"/>
@@ -59,6 +66,12 @@
     <path style="fill:none;stroke:var(--stave);stroke-width:1" d="M0 12H400M0 24H400M0 36H400M0 48H400M0 60H400"/>
     <path style="fill:none;stroke:var(--muted);stroke-width:1.8" d="M36 60V32M85 54V26M134 48V20M183 42V14M232 36V8M281 30V2M330 24V-4M379 18V-10"/>
     <ellipse style="fill:var(--text);stroke:none" cx="30" cy="60" rx="6.4" ry="4.6" transform="rotate(-22 30 60)"/><ellipse style="fill:var(--text);stroke:none" cx="79" cy="54" rx="6.4" ry="4.6" transform="rotate(-22 79 54)"/><ellipse style="fill:var(--text);stroke:none" cx="128" cy="48" rx="6.4" ry="4.6" transform="rotate(-22 128 48)"/><ellipse style="fill:var(--text);stroke:none" cx="177" cy="42" rx="6.4" ry="4.6" transform="rotate(-22 177 42)"/><ellipse style="fill:var(--text);stroke:none" cx="226" cy="36" rx="6.4" ry="4.6" transform="rotate(-22 226 36)"/><ellipse style="fill:var(--text);stroke:none" cx="275" cy="30" rx="6.4" ry="4.6" transform="rotate(-22 275 30)"/><ellipse style="fill:var(--text);stroke:none" cx="324" cy="24" rx="6.4" ry="4.6" transform="rotate(-22 324 24)"/><ellipse style="fill:var(--text);stroke:none" cx="373" cy="18" rx="6.4" ry="4.6" transform="rotate(-22 373 18)"/>
+  </symbol>
+  <!-- GPA: chords that climb. -->
+  <symbol id="riff-gpa" viewBox="0 -14 400 86">
+    <path style="fill:none;stroke:var(--stave);stroke-width:1" d="M0 12H400M0 24H400M0 36H400M0 48H400M0 60H400"/>
+    <path style="fill:none;stroke:var(--accent);stroke-width:2" d="M46 60V12M126 54V6M206 48V0M286 42V-6M366 36V-12"/>
+    <ellipse style="fill:var(--text);stroke:none" cx="40" cy="60" rx="6.4" ry="4.6" transform="rotate(-22 40 60)"/><ellipse style="fill:var(--text);stroke:none" cx="40" cy="48" rx="6.4" ry="4.6" transform="rotate(-22 40 48)"/><ellipse style="fill:var(--text);stroke:none" cx="40" cy="36" rx="6.4" ry="4.6" transform="rotate(-22 40 36)"/><ellipse style="fill:var(--text);stroke:none" cx="120" cy="54" rx="6.4" ry="4.6" transform="rotate(-22 120 54)"/><ellipse style="fill:var(--text);stroke:none" cx="120" cy="42" rx="6.4" ry="4.6" transform="rotate(-22 120 42)"/><ellipse style="fill:var(--text);stroke:none" cx="120" cy="30" rx="6.4" ry="4.6" transform="rotate(-22 120 30)"/><ellipse style="fill:var(--text);stroke:none" cx="200" cy="48" rx="6.4" ry="4.6" transform="rotate(-22 200 48)"/><ellipse style="fill:var(--text);stroke:none" cx="200" cy="36" rx="6.4" ry="4.6" transform="rotate(-22 200 36)"/><ellipse style="fill:var(--text);stroke:none" cx="200" cy="24" rx="6.4" ry="4.6" transform="rotate(-22 200 24)"/><ellipse style="fill:var(--text);stroke:none" cx="280" cy="42" rx="6.4" ry="4.6" transform="rotate(-22 280 42)"/><ellipse style="fill:var(--text);stroke:none" cx="280" cy="30" rx="6.4" ry="4.6" transform="rotate(-22 280 30)"/><ellipse style="fill:var(--text);stroke:none" cx="280" cy="18" rx="6.4" ry="4.6" transform="rotate(-22 280 18)"/><ellipse style="fill:var(--text);stroke:none" cx="360" cy="36" rx="6.4" ry="4.6" transform="rotate(-22 360 36)"/><ellipse style="fill:var(--text);stroke:none" cx="360" cy="24" rx="6.4" ry="4.6" transform="rotate(-22 360 24)"/><ellipse style="fill:var(--text);stroke:none" cx="360" cy="12" rx="6.4" ry="4.6" transform="rotate(-22 360 12)"/>
   </symbol>
   <!-- Courses: two groups of joined notes, like the course cards. -->
   <symbol id="riff-courses" viewBox="0 -14 400 86">

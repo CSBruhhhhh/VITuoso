@@ -71,10 +71,10 @@
         <div class="course-tools">
           {# slots.js opens the sound waves from this button. The id lets HTMX keep the focus here. #}
           <button type="button" class="slot-button" id="slot-{{ course.code }}" data-course="{{ course.code }}" aria-expanded="false">
-            <svg class="icon" aria-hidden="true"><use href="/static/icons.svg?v=2#waves"/></svg><span>FAT slot: <strong>{{ course.slot or "not sure" }}</strong></span>
+            <svg class="icon" aria-hidden="true"><use href="/static/icons.svg?v=3#waves"/></svg><span>FAT slot: <strong>{{ course.slot or "not sure" }}</strong></span>
           </button>
           {# pins.js changes the text and aria-pressed when the course is pinned. #}
-          <button type="button" class="pin-toggle" data-pin="{{ course.code }}" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg?v=2#pin"/></svg><span>Pin</span></button>
+          <button type="button" class="pin-toggle" data-pin="{{ course.code }}" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg?v=3#pin"/></svg><span>Pin</span></button>
         </div>
       </article>
     {% endfor %}

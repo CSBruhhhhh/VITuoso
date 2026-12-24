@@ -43,6 +43,7 @@ function openCourse(code) {
   const [sigma, standing] = courseSelects;
   const tab = document.querySelector('.tab-button[aria-selected="true"]').id;
   const card = document.getElementById("course-" + code);
+  if (tab === "tab-gpa") return document.getElementById("gpa-" + code).scrollIntoView({ block: "center" });
 
   pickCourse(sigma, code);
   const inStanding = pickCourse(standing, code);
@@ -141,6 +142,7 @@ function setPins(codes) {
   sortOptions();
   sortCards();
   drawPins();
+  syncGpaRows(); // in gpa.js
 }
 
 branchSelect.addEventListener("change", () => {

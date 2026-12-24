@@ -322,7 +322,7 @@ main.container {
   to { transform: translateX(var(--wavelength)); }
 }
 
-/* ---------- 4. Tabs: three piano keys ---------- */
+/* ---------- 4. Tabs: four piano keys ---------- */
 .tabs {
   display: flex;
   margin-bottom: var(--space-5);
@@ -470,11 +470,16 @@ main.container {
   gap: 20px;
 }
 
+.form-grid-2,
 .form-grid-3 {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: var(--space-3) 12px;
   align-items: end;         /* keeps the boxes level when a label wraps */
+}
+
+.form-grid-2 {
+  grid-template-columns: 1fr 1fr;
 }
 
 .field {
@@ -1740,6 +1745,204 @@ body:has(.sound-switch[aria-pressed="true"]) .course:hover {
   align-items: end;
 }
 
+/* ---------- GPA: one row per course, one note per grade ---------- */
+.gpa-row {
+  display: grid;
+  gap: 12px;
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--border);
+  scroll-margin: var(--space-4);
+}
+
+.gpa-row:first-child {
+  padding-top: 0;
+}
+
+.gpa-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--space-3);
+  font-size: var(--size-14);
+}
+
+/* Six columns on a phone: faculty and type share the first line, the numbers the second. */
+.gpa-fields {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px 10px;
+}
+
+.gpa-fields .field {
+  grid-column: span 2;
+}
+
+.gpa-fields .gpa-faculty,
+.gpa-fields .gpa-type {
+  grid-column: span 3;
+}
+
+.cutoff-boxes {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+
+.cutoff-boxes label {
+  position: relative;
+}
+
+.cutoff-boxes .grade-letter {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--accent);
+  font-size: var(--size-20);
+  text-align: center;
+}
+
+.cutoff-boxes input {
+  width: 100%;
+  height: 38px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  background: var(--raised);
+  color: var(--text);
+  font: 600 var(--size-16) var(--font-number);
+  text-align: center;
+  appearance: textfield;
+}
+
+.cutoff-boxes input::-webkit-inner-spin-button {
+  appearance: none;
+}
+
+/* Sigma's guess is grey. A cutoff that was typed in is white, with a blue border. */
+.cutoff-boxes input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+.cutoff-boxes input:hover,
+.cutoff-boxes input:not(:placeholder-shown) {
+  border-color: var(--accent);
+}
+
+.cutoff-boxes + .field-hint {
+  margin-top: var(--space-2);
+}
+
+.new-cgpa strong {
+  font: 600 var(--size-20) var(--font-number);
+}
+
+.chances {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-4) 0;
+}
+
+.chances div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 2px var(--space-3);
+}
+
+.chances dt {
+  font-weight: 600;
+}
+
+.chances dd {
+  margin: 0;
+  font: 600 var(--size-28)/1 var(--font-number);
+}
+
+.hairpin {
+  grid-column: 1 / -1;
+  height: 22px;
+  background: linear-gradient(90deg, var(--accent) calc(var(--chance) * 100%), var(--border) 0);
+  clip-path: polygon(0 50%, 100% 0, 100% 100%);
+  animation: swell 0.9s ease-out backwards;
+}
+
+@keyframes swell {
+  from { clip-path: polygon(0 50%, 0 50%, 0 50%); }
+  to { clip-path: polygon(0 50%, 100% 0, 100% 100%); }
+}
+
+.lever {
+  padding: 12px var(--space-3);
+  border-left: 3px solid var(--accent);
+  background: rgb(59 130 246 / 0.1);
+}
+
+/* The five lines are S, A, B, C and D. An E sits just below them. */
+.gpa-tune {
+  --step: 24px;
+  position: relative;
+  margin: 58px 0 calc(var(--step) * 2.4);
+  padding-left: 40px;
+}
+
+.gpa-tune .grade-letter {
+  position: absolute;
+  left: 4px;
+  bottom: calc((var(--score) - 1) * var(--step));
+  color: var(--muted);
+  font-size: var(--size-20);
+  translate: 0 50%;
+}
+
+.gpa-tune .tune-note {
+  left: calc((var(--i) + 0.5) * 100% / var(--n) + 8px);
+  height: 46px;
+  animation: note-in 0.5s calc(var(--i) * 0.2s) ease-out backwards;
+}
+
+.gpa-tune .tune-note::before {
+  background: var(--accent);
+}
+
+@keyframes note-in {
+  from { opacity: 0; translate: 0 24px; }
+}
+
+.gpa-list {
+  display: grid;
+  gap: 14px;
+}
+
+.gpa-list li {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 6px;
+}
+
+.gpa-list .grade-letter {
+  color: var(--accent);
+}
+
+.gpa-list .is-fail {
+  color: var(--danger);
+}
+
+.gpa-list h4 {
+  margin: 0;
+  font-size: var(--size-16);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.gpa-list strong {
+  color: var(--text);
+}
+
+.gpa-list + .note-box {
+  margin-top: var(--space-4);
+}
+
 /* ---------- 10. Messages, loading and footer ---------- */
 .result-area {
   scroll-margin: var(--space-3);         /* a small gap when the page scrolls to a result */
@@ -1983,6 +2186,19 @@ body:has(.sound-switch[aria-pressed="true"]) .course:hover {
 
   .split > .card {
     align-self: start;
+  }
+
+  .gpa-split {
+    grid-template-columns: 1fr 25rem;
+  }
+
+  /* The whole course on one line. */
+  .gpa-fields {
+    grid-template-columns: 1.5fr 1.35fr 0.7fr 0.8fr 0.8fr;
+  }
+
+  .gpa-fields .field.field {
+    grid-column: auto;
   }
 
   .course-list {

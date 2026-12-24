@@ -1,4 +1,4 @@
-{# Main single-page template with tabs for Sigma, Where do I stand, and Courses. #}
+{# Main single-page template with tabs for Sigma, Where do I stand, GPA and Courses. #}
 {% extends "base.html" %}
 
 {% block title %}VITuoso: VIT grade cutoff predictor{% endblock %}
@@ -15,8 +15,8 @@
 {# A tab's title with its icon, and a small score to the right of it. #}
 {% macro panel_head(name, icon, title) %}
   <div class="panel-head">
-    <h2 class="panel-title"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg?v=2#{{ icon }}"/></svg>{{ title }}</h2>
-    <svg class="riff" aria-hidden="true"><use href="/static/icons.svg?v=2#riff-{{ name }}"/></svg>
+    <h2 class="panel-title"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg?v=3#{{ icon }}"/></svg>{{ title }}</h2>
+    <svg class="riff" aria-hidden="true"><use href="/static/icons.svg?v=3#riff-{{ name }}"/></svg>
   </div>
 {% endmacro %}
 
@@ -56,16 +56,19 @@
   </p>
 </section>
 
-{# The tabs are three piano keys. The spans are the black keys between them. #}
+{# The tabs are four piano keys. The spans are the black keys between them. #}
 <nav class="tabs" role="tablist" aria-label="VITuoso sections">
   <button type="button" class="tab-button" role="tab" id="tab-sigma"
-          aria-selected="true" aria-controls="panel-sigma"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg?v=2#sigma"/></svg><span>Sigma</span></button>
+          aria-selected="true" aria-controls="panel-sigma"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg?v=3#sigma"/></svg><span>Sigma</span></button>
   <span class="tab-black-key" aria-hidden="true"></span>
   <button type="button" class="tab-button" role="tab" id="tab-standing"
-          aria-selected="false" aria-controls="panel-standing" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg?v=2#keys"/></svg><span>Where do I stand</span></button>
+          aria-selected="false" aria-controls="panel-standing" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg?v=3#keys"/></svg><span>Where do I stand</span></button>
+  <span class="tab-black-key" aria-hidden="true"></span>
+  <button type="button" class="tab-button" role="tab" id="tab-gpa"
+          aria-selected="false" aria-controls="panel-gpa" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg?v=3#chord"/></svg><span>GPA</span></button>
   <span class="tab-black-key" aria-hidden="true"></span>
   <button type="button" class="tab-button" role="tab" id="tab-courses"
-          aria-selected="false" aria-controls="panel-courses" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg?v=2#notes"/></svg><span>Courses</span></button>
+          aria-selected="false" aria-controls="panel-courses" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg?v=3#notes"/></svg><span>Courses</span></button>
 </nav>
 
 <div class="panels">
@@ -118,7 +121,7 @@
     </div>
 
     <div class="stave-divider" aria-hidden="true"></div>
-    <h2 class="panel-title review-title"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg?v=2#add"/></svg>Add a class's stats</h2>
+    <h2 class="panel-title review-title"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg?v=3#add"/></svg>Add a class's stats</h2>
     <p class="panel-intro">
       Know a class's average and SD? Sigma uses it straight away. Whole classes only, and faculty are letters in this demo.
     </p>
@@ -258,7 +261,58 @@
     </div>
   </section>
 
-  {# Tab 3: Courses and difficulty reviews #}
+  {# Tab 3: GPA #}
+  <section id="panel-gpa" class="tab-panel" role="tabpanel" aria-labelledby="tab-gpa" hidden>
+    {{ panel_head("gpa", "chord", "What will my GPA be?") }}
+    <p class="panel-intro">
+      Type each course's final total, or a range like 78 up to 88 if you're not sure. The cutoffs are Sigma's guess from simulated classes, so type over them if you know the real ones.
+    </p>
+
+    <div class="split gpa-split">
+      {# hx-disinherit: normally everything inside a form copies its hx- settings. The rows
+         load themselves, so they must not send their answer to the result box. #}
+      <form
+        class="card form-stack"
+        hx-post="/ui/gpa"
+        hx-target="#gpa-result"
+        hx-indicator="#gpa-result"
+        hx-sync="this:drop"
+        hx-disinherit="*"
+      >
+        {# gpa.js puts one row here for each pinned course. #}
+        <div id="gpa-rows"></div>
+        <p class="muted" id="gpa-empty" hidden>Choose your branch at the top of the page, or pin some courses, and they appear here.</p>
+
+        <fieldset class="fieldset">
+          <legend>Before this semester</legend>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="gpa-prev">CGPA so far</label>
+              <input id="gpa-prev" name="prev_cgpa" type="number" min="0" max="10" step="any" placeholder="8.6">
+            </div>
+            <div class="field">
+              <label for="gpa-prev-credits">Credits so far</label>
+              <input id="gpa-prev-credits" name="prev_credits" type="number" min="0.5" max="300" step="0.5" placeholder="20">
+            </div>
+          </div>
+          <p class="field-hint">Leave these empty in your first semester.</p>
+        </fieldset>
+
+        <button type="submit" class="btn">Work out my GPA</button>
+      </form>
+
+      <div id="gpa-result" class="card result-area" aria-live="polite">
+        {# An empty stave until the first result. #}
+        <div class="gpa-tune" aria-hidden="true">
+          {% for grade in "SABCDE" %}<span class="grade-letter" style="--score: {{ 5 - loop.index0 }}">{{ grade }}</span>{% endfor %}
+          <div class="tune-stave">{% for line in range(1, 6) %}<span class="tune-line" style="--score: {{ line }}"></span>{% endfor %}</div>
+        </div>
+        <p class="muted">Press <strong>Work out my GPA</strong> and each course becomes a note.</p>
+      </div>
+    </div>
+  </section>
+
+  {# Tab 4: Courses and difficulty reviews #}
   <section id="panel-courses" class="tab-panel" role="tabpanel" aria-labelledby="tab-courses" hidden>
     {{ panel_head("courses", "notes", "Course difficulty") }}
     <p class="panel-intro">
@@ -315,7 +369,7 @@
     <p class="field-hint no-reviews" id="no-reviews" hidden></p>
 
     <div class="stave-divider" aria-hidden="true"></div>
-    <h2 class="panel-title review-title"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg?v=2#write"/></svg>Add an anonymous review</h2>
+    <h2 class="panel-title review-title"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg?v=3#write"/></svg>Add an anonymous review</h2>
     <p class="panel-intro">
       How hard was one module? No name or account needed.
     </p>
@@ -380,10 +434,11 @@
 {% endblock %}
 
 {% block scripts %}
-{# pins.js: my courses. slots.js: FAT slots. wheel.js: dropdowns marked data-wheel become scroll wheels. sound.js: the piano. page.js: tabs. #}
-<script src="/static/pins.js?v=6"></script>
+{# pins.js: my courses. gpa.js: the GPA rows. slots.js: FAT slots. wheel.js: dropdowns marked data-wheel become scroll wheels. sound.js: the piano. page.js: tabs. #}
+<script src="/static/pins.js?v=7"></script>
+<script src="/static/gpa.js?v=1"></script>
 <script src="/static/slots.js?v=4"></script>
 <script src="/static/wheel.js?v=6"></script>
-<script src="/static/sound.js?v=8"></script>
+<script src="/static/sound.js?v=9"></script>
 <script src="/static/page.js?v=5"></script>
 {% endblock %}
