@@ -118,11 +118,11 @@ def test_real_classes_are_shown_but_not_learned_from(client, db):
     for item in real:
         faculty_id = first_faculty(client, item["course"])
         page = client.get(f"/ui/cutoffs?course={item['course']}&faculty_id={faculty_id}").text
-        assert "Real class" in page and str(item["mean"]) in page
+        assert "Rule check on a past class" in page and str(item["mean"]) in page
         rows = database.get_class_stats(db, item["course"])
         assert item["mean"] not in [row["mean"] for row in rows]
     other = client.get(f"/ui/cutoffs?course=BACSE105&faculty_id={first_faculty(client)}").text
-    assert "Real class" not in other
+    assert "Rule check on a past class" not in other
 
 
 def test_courses_can_be_filtered_by_semester(client):

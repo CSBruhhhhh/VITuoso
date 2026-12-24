@@ -1049,12 +1049,22 @@ main.container {
 
 /* The only real numbers on the page, so they look different from the predictions. */
 .real-class {
-  margin-top: var(--space-3);
-  padding: 12px var(--space-3);
+  margin-top: 40px;          /* a clear gap, because it is not part of the prediction */
+  padding: var(--space-3);
   border: 1px solid var(--success);
   border-radius: var(--radius-medium);
   background: rgb(74 222 128 / 0.07);
   font-size: var(--size-14);
+}
+
+.real-class h4 {
+  margin: 0 0 var(--space-1);
+  font-size: var(--size-16);
+}
+
+.real-class .muted {
+  max-width: 44rem;
+  margin-bottom: var(--space-2);
 }
 
 .real-table {

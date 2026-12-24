@@ -91,7 +91,9 @@
 
 {% if real_class %}
   <div class="real-class">
-    <p><span class="real-tag">Real class</span> {{ real_class.semester }}: average <strong>{{ real_class.mean }}</strong>, SD <strong>{{ real_class.sd }}</strong>, {{ real_class.n }} students</p>
+    <h4><span class="real-tag">Real</span> Rule check on a past class</h4>
+    <p class="muted">Not part of the prediction above, which comes from simulated classes. We put this real class's average and SD into the grading rules, to see if we get the cutoffs VIT published.</p>
+    <p>{{ real_class.semester }}: average <strong>{{ real_class.mean }}</strong>, SD <strong>{{ real_class.sd }}</strong>, {{ real_class.n }} students</p>
     <table class="real-table">
       <thead>
         <tr><th scope="col">Cutoffs</th>{% for grade in grades|reverse %}<th scope="col">{{ grade }}</th>{% endfor %}</tr>
@@ -101,6 +103,5 @@
         <tr><th scope="row">Worked out by VITuoso</th>{% for grade in grades|reverse %}<td>{{ real_class.calculated[grade] }}</td>{% endfor %}</tr>
       </tbody>
     </table>
-    <p class="muted">This checks our grading rules on a class that really happened. The prediction above is from simulated ones.</p>
   </div>
 {% endif %}
