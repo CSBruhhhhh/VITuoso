@@ -4,7 +4,7 @@ FastAPI checks requests against these models before our code runs, and uses them
 to build the /docs page.
 """
 
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -82,6 +82,51 @@ class StandingIn(BaseModel):
             raise ValueError("Fill in all three class stats (mean, SD and size), or none.")
         if not any(filled) and self.faculty_id is None:
             raise ValueError("Choose a faculty or fill in the class stats.")
+        return self
+
+
+class GpaCourseIn(BaseModel):
+    """One course of the semester. Leave out "low" and the course is not counted."""
+
+    course: str = Field(examples=["BACHY105"])
+    credits: float | None = Field(
+        default=None, gt=0, le=20, description="null = the course's usual credits", examples=[4]
+    )
+    type: Literal["theory", "embedded", "lab"] | None = Field(
+        default=None, description="null = what the course usually is", examples=["embedded"]
+    )
+    faculty_id: int | None = Field(default=None, description="For Sigma's cutoffs", examples=[3])
+    low: float | None = Field(
+        default=None, ge=0, le=100, description="The total, or the lowest you expect", examples=[82]
+    )
+    high: float | None = Field(
+        default=None, ge=0, le=100, description="The highest you expect", examples=[92]
+    )
+    # A cutoff can be above 100, which means nobody can get that grade.
+    cutoffs: dict[Literal["S", "A", "B", "C", "D", "E"], Annotated[int, Field(ge=0, le=150)]] = Field(
+        default={}, description="Cutoffs you already know, instead of Sigma's", examples=[{"S": 95}]
+    )
+
+    @model_validator(mode="after")
+    def check_range(self):
+        """Reject a range that is backwards or has no start."""
+        if self.high is not None and (self.low is None or self.high < self.low):
+            raise ValueError("The highest total should not be below the lowest one.")
+        return self
+
+
+class GpaIn(BaseModel):
+    """A semester's courses, and the CGPA before it if there is one."""
+
+    prev_cgpa: float | None = Field(default=None, ge=0, le=10, examples=[8.6])
+    prev_credits: float | None = Field(default=None, gt=0, le=300, examples=[20])
+    courses: list[GpaCourseIn] = Field(min_length=1, max_length=12)
+
+    @model_validator(mode="after")
+    def check_previous(self):
+        """Reject half of the old CGPA, because neither number means anything alone."""
+        if (self.prev_cgpa is None) != (self.prev_credits is None):
+            raise ValueError("Fill in both the previous CGPA and its credits, or neither.")
         return self
 
 
@@ -170,6 +215,47 @@ class StandingOut(BaseModel):
     )
     theory_percent: int = Field(description="How much of the total comes from theory")
     lab_percent: int
+
+
+class NextGrade(BaseModel):
+    """How far a total is from the next grade up."""
+
+    grade: str
+    marks: int = Field(description="Marks on the total that VIT shows, which is rounded up")
+    fat_marks: int | None = Field(description="The same gap in FAT marks, null = no FAT")
+
+
+class GpaCourseOut(BaseModel):
+    """Where one course is heading."""
+
+    code: str
+    name: str
+    total: float = Field(description="The total, or the middle of the range")
+    grade: str
+    next: NextGrade | None = Field(description="null = already the top grade")
+
+
+class LeverOut(BaseModel):
+    """The course where 5 more marks help the GPA the most."""
+
+    code: str
+    name: str
+    gain: float = Field(description="How much the expected GPA goes up")
+
+
+class GpaOut(BaseModel):
+    """The likely GPA after playing out the semester 10,000 times."""
+
+    median_gpa: float
+    low: float = Field(description="90% of the runs are between low and high")
+    high: float
+    chance_9: float = Field(description="Share of runs with a GPA of 9 or more, from 0 to 1")
+    chance_8_5: float = Field(description="Share of runs with a GPA of 8.5 or more")
+    credits: float
+    cgpa: float | None = Field(description="With this semester added, null = no old CGPA given")
+    lever: LeverOut | None = Field(description="null = 5 more marks would not change anything")
+    courses: list[GpaCourseOut]
+    left_out: list[str] = Field(description="Courses without a total, which are not counted")
 
 
 class ModuleOut(BaseModel):

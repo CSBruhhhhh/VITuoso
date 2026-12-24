@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from app import db as database
-from app.routers import courses, cutoffs, marking, pages, reviews, standing
+from app.routers import courses, cutoffs, gpa, marking, pages, reviews, standing
 
 
 @asynccontextmanager
@@ -28,6 +28,7 @@ async def lifespan(app):
 TAGS = [
     {"name": "Sigma", "description": "Predict the grade cutoffs for a course and faculty."},
     {"name": "Where do I stand", "description": "The FAT mark you need for each grade."},
+    {"name": "GPA", "description": "Your likely GPA, and the gap to each next grade."},
     {"name": "Course difficulty", "description": "Module scores from anonymous reviews."},
     {"name": "Courses", "description": "Courses, their faculty and past classes."},
     {"name": "Marking style", "description": "Report how a faculty marks. Never shown, only counted."},
@@ -65,6 +66,7 @@ app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), na
 app.include_router(courses.router)
 app.include_router(cutoffs.router)
 app.include_router(standing.router)
+app.include_router(gpa.router)
 app.include_router(reviews.router)
 app.include_router(marking.router)
 app.include_router(pages.router)

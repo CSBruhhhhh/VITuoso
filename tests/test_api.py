@@ -304,6 +304,86 @@ def test_bad_standing_requests_explain_themselves(client, change, message):
     assert message in response.text
 
 
+# --- GPA ---
+
+CHEMISTRY_CUTOFFS = {"S": 97, "A": 93, "B": 87, "C": 84, "D": 81, "E": 50}
+
+
+def gpa_of(client, *courses, **before):
+    """Send these courses to the GPA endpoint and return its answer."""
+    response = client.post("/api/gpa", json={"courses": list(courses), **before})
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+def test_gpa_with_known_cutoffs(client):
+    """An embedded Chemistry course at 95.70 is 2 FAT marks from an S at 97."""
+    chemistry = {"course": "BACHY105", "low": 95.7, "cutoffs": CHEMISTRY_CUTOFFS}
+    result = gpa_of(client, chemistry, prev_cgpa=8, prev_credits=4)
+    assert result["median_gpa"] == 9
+    assert result["cgpa"] == 8.5
+    assert result["courses"][0]["next"] == {"grade": "S", "marks": 1, "fat_marks": 2}
+
+
+def test_gpa_uses_sigmas_cutoffs(client):
+    """The middle of Sigma's range decides the grade, and its width makes the GPA uncertain."""
+    cutoffs = client.get("/api/cutoffs?course=BAMAT101&faculty_id=3").json()["cutoffs"]
+    course = {"course": "BAMAT101", "faculty_id": 3, "low": cutoffs["A"]["mid"]}
+    result = gpa_of(client, course)
+    assert result["courses"][0]["grade"] == "A"
+    assert 0 < result["chance_9"] < 1
+
+    known = gpa_of(client, {**course, "cutoffs": {"A": cutoffs["A"]["mid"]}})
+    assert known["chance_9"] == 1  # a typed cutoff has no doubt in it
+
+
+def test_gpa_uses_each_courses_own_credits(client):
+    """One FAT mark is 0.3 of the total with 3 + 1 credits, but 0.2 in OOP with 2 + 2."""
+    three_one, two_two = gpa_of(
+        client,
+        {"course": "BACHY105", "low": 90, "cutoffs": CHEMISTRY_CUTOFFS},
+        {"course": "BACSE104", "low": 90, "cutoffs": CHEMISTRY_CUTOFFS},
+    )["courses"]
+    assert three_one["next"]["fat_marks"] == 7   # more than 2 marks: 7 x 0.3 = 2.1
+    assert two_two["next"]["fat_marks"] == 11    # more than 2 marks: 11 x 0.2 = 2.2
+
+
+def test_gpa_of_a_lab_only_course(client):
+    """Its cutoffs are fixed, and it has no FAT."""
+    course = gpa_of(client, {"course": "BACSE101", "low": 88})["courses"][0]
+    assert (course["grade"], course["next"]) == ("A", {"grade": "S", "marks": 2, "fat_marks": None})
+
+
+def test_gpa_leaves_out_courses_without_a_total(client):
+    """They are named, so nobody thinks they were counted."""
+    result = gpa_of(client, {"course": "BACSE101", "low": 95}, {"course": "BAENG101"})
+    assert result["left_out"] == ["Technical English Communication"]
+    assert (result["median_gpa"], result["credits"]) == (10, 2)
+
+
+@pytest.mark.parametrize("change, message", [
+    ({"low": None}, "Type a total"),
+    ({"high": 60}, "should not be below"),
+    ({"faculty_id": None}, "choose a faculty, or type all six"),
+    ({"cutoffs": {"A": 120}}, "go down from S to E"),
+    ({"low": 101}, "less than or equal to 100"),
+    ({"course": "NOPE101"}, "Unknown course"),
+])
+def test_bad_gpa_requests_explain_themselves(client, change, message):
+    """Each mistake gets its own clear message."""
+    course = {"course": "BAMAT101", "faculty_id": 3, "low": 80, **change}
+    response = client.post("/api/gpa", json={"courses": [course]})
+    assert response.status_code in (404, 422)
+    assert message in response.text
+
+
+def test_half_an_old_cgpa_is_rejected(client):
+    """A CGPA without its credits cannot be combined with anything."""
+    response = client.post("/api/gpa", json={"prev_cgpa": 8, "courses": [{"course": "BACSE101", "low": 90}]})
+    assert response.status_code == 422
+    assert "or neither" in response.text
+
+
 # --- Difficulty ---
 
 def test_adding_a_review_is_counted(client):
