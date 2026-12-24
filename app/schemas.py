@@ -230,6 +230,7 @@ class GpaCourseOut(BaseModel):
 
     code: str
     name: str
+    credits: float
     total: float = Field(description="The total, or the middle of the range")
     exact: bool = Field(description="False if it is the middle of a range")
     grade: str

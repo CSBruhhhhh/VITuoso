@@ -675,6 +675,23 @@ def test_gpa_row_fills_in_sigmas_cutoffs(client):
     assert 'value="4"' in client.get("/ui/gpa/row?course=BAMAT101").text  # its credits
 
 
+def test_gpa_starts_with_a_real_class_if_there_is_one(client):
+    """Applied Chemistry has one, so its row starts with the cutoffs VIT published."""
+    row = client.get("/ui/gpa/row?course=BACHY105").text
+    assert re.findall(r'placeholder="(\d+)"', row) == [str(mark) for mark in CHEMISTRY_CUTOFFS.values()]
+    assert row.index("Real class") < row.index("Faculty A")
+    assert "Real class" not in client.get("/ui/gpa/row?course=BACSE105").text
+
+
+def test_gpa_with_a_real_class(client):
+    """The published cutoffs are used as they are, and a typed one still comes first."""
+    empty = {grade: ["", ""] for grade in CHEMISTRY_CUTOFFS}
+    form = gpa_form(faculty_id=["real", ""], low=["96.5", "91"], **empty)
+    assert ">10.00<" in client.post("/ui/gpa", data=form).text  # 97 is exactly the S cutoff
+    form["S"] = ["98", ""]
+    assert ">9.33<" in client.post("/ui/gpa", data=form).text
+
+
 def test_gpa_row_without_past_classes(client):
     """The boxes are empty, and the page says to type the cutoffs."""
     page = client.get("/ui/gpa/row?course=BAARB101").text

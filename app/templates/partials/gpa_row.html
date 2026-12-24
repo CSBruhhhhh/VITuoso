@@ -9,9 +9,10 @@
 <div class="gpa-fields">
   <div class="field gpa-faculty">
     <label for="gpa-faculty-{{ course.code }}">Faculty</label>
-    {# Choosing a faculty fetches Sigma's cutoffs for them. #}
+    {# Choosing a faculty fetches Sigma's cutoffs for them. "real" fetches VIT's own. #}
     <select id="gpa-faculty-{{ course.code }}" name="faculty_id" hx-get="/ui/gpa/cutoffs"
             hx-vals='{"course": "{{ course.code }}"}' hx-target="#gpa-cutoffs-{{ course.code }}" hx-trigger="change">
+      {% if real_class %}<option value="real">Real class</option>{% endif %}
       {% include "partials/faculty_options.html" %}
     </select>
   </div>

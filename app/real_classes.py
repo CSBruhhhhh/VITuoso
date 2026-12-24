@@ -2,8 +2,8 @@
 
 Everything else in this project is simulated. These are only class totals and VIT's
 published cutoffs, with no faculty and no student's marks. They are used to check the
-grading rules and are shown for comparison. They are never mixed into the simulated
-data, so Sigma does not learn from them.
+grading rules, and the GPA tab offers their cutoffs. They are never mixed into the
+simulated data, so Sigma does not learn from them.
 """
 
 from app.kernel import grading

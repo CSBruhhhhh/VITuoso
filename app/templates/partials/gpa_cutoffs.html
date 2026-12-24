@@ -11,6 +11,8 @@
 </div>
 {% if not cutoffs %}
   <p class="field-hint">Nobody has added a past class yet, so type the cutoffs if you know them.</p>
+{% elif chosen == "real" %}
+  <p class="field-hint"><span class="real-tag">Real</span>VIT published these for one Fall 2026 class. Other classes had their own.</p>
 {% elif type == "lab" %}
   <p class="field-hint">Lab-only courses always use these cutoffs.</p>
 {% endif %}

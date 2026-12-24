@@ -33,23 +33,21 @@
 {% endif %}
 
 <h3 class="piano-title">Your semester as a tune</h3>
-<p class="muted">One note per course. The higher the note, the better the grade.</p>
+<p class="muted">Every grade is a note. Higher is better, and bigger means more credits.</p>
 {% set height = {"S": 5, "A": 4, "B": 3, "C": 2, "D": 1, "E": 0, "F": -1} %}
 <div class="gpa-tune" style="--n: {{ result.courses|length }}" aria-hidden="true">
-  {% for grade in "SABCDE" %}<span class="grade-letter" style="--score: {{ height[grade] }}">{{ grade }}</span>{% endfor %}
-  <div class="tune-stave">
-    {% for line in range(1, 6) %}<span class="tune-line" style="--score: {{ line }}"></span>{% endfor %}
-    {# data-mark is for the sound: better grades are higher notes. #}
-    {% for course in result.courses %}
-      <span class="tune-note" data-mark="{{ 48 + height[course.grade] * 9 }}" style="--i: {{ loop.index0 }}; --score: {{ height[course.grade] }}"></span>
-    {% endfor %}
-  </div>
+  {% for line in range(1, 6) %}<span class="tune-line" style="--score: {{ line }}"></span>{% endfor %}
+  {# data-mark is for the sound: better grades are higher notes. #}
+  {% for course in result.courses %}
+    <span class="grade-letter grade-note note-{{ course.grade }}" data-mark="{{ 48 + height[course.grade] * 9 }}"
+          style="--i: {{ loop.index0 }}; --score: {{ height[course.grade] }}; --credits: {{ [course.credits, 5]|min }}">{{ course.grade }}</span>
+  {% endfor %}
 </div>
 
 <ol class="gpa-list">
   {% for course in result.courses %}
     <li>
-      <span class="grade-letter{% if course.grade == "F" %} is-fail{% endif %}">{{ course.grade }}</span>
+      <span class="grade-letter note-{{ course.grade }}">{{ course.grade }}</span>
       <div>
         <h4>{{ course.name }}</h4>
         <p class="muted">

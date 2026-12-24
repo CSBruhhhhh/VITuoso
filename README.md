@@ -12,7 +12,8 @@
 VITuoso predicts VIT grade cutoffs for a course and faculty, and shows how sure it is.
 
 > The classes and reviews Sigma learns from are **simulated**, and faculty appear only as "Faculty A" to
-> "Faculty H". The only real data is four of my own classes, used to check the grading rules.
+> "Faculty H". The only real data is four of my own classes, used to check the grading
+> rules and offered as cutoffs on the GPA tab.
 
 ## Does it work?
 
@@ -68,8 +69,9 @@ longer key means you need more marks. It works for every course if you know your
 Type each course's total, or a range like 78 to 88 if you are not sure. VITuoso plays out the
 semester 10,000 times, each time with totals from your ranges and cutoffs from Sigma's, and counts how
 often your GPA is 9 or more. It also finds the course where 5 more marks would help most, and shows
-how many FAT marks each course is from its next grade. Each course is a note, and a higher note is a
-better grade.
+how many FAT marks each course is from its next grade. Four courses start with the cutoffs VIT
+published for a real class, and you can type your own. Each grade is a note from my own font: higher
+is better, and bigger means more credits.
 
 ![A likely GPA with its chances, and one note per course for its grade](docs/gpa.png)
 
@@ -274,8 +276,9 @@ database, API and calculations first and the page last.
 - The data is simulated, so the predictions say nothing about real faculty.
 - Only class averages are known, so the app assumes marks follow a bell curve. It has to
   estimate the top scores, which affects the S cutoff most, especially in small classes.
-- The GPA tab is only as good as its cutoffs, and Sigma's come from simulated classes. Type the real
-  ones if you know them. It also treats courses as separate, though a bad week can hurt all of them.
+- The GPA tab is only as good as its cutoffs. Sigma's come from simulated classes with lower averages
+  than my real ones, so they make a GPA look too high. Type your real cutoffs if you know them. It
+  also treats courses as separate, though a bad week can hurt all of them.
 - With few past classes, the amount of variation is itself a rough estimate.
 - Which module is in which exam varies by course and faculty, so the usual pattern is used.
 - The spam limit is basic. People on the same Wi-Fi can share one IP address, so they share the

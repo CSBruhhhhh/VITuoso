@@ -158,10 +158,16 @@ def standing_table(
     return templates.TemplateResponse(request, "partials/standing.html", {"result": result})
 
 
+REAL = "real"  # chosen instead of a faculty: use the cutoffs VIT published for a real class
+
+
 def shown_cutoffs(db, course, faculty_id):
     """Return the cutoffs to write in a course's boxes on the GPA tab, or {} if unknown."""
     if course["lab_only"]:
         return ABSOLUTE_CUTOFFS
+    if faculty_id == REAL:
+        real_class = get_real_class(course["code"])
+        return real_class["published"] if real_class else {}
     if not faculty_id:
         return {}
     bands = predict_cutoffs(db, course["code"], int(faculty_id))["cutoffs"]
@@ -170,13 +176,18 @@ def shown_cutoffs(db, course, faculty_id):
 
 @router.get("/ui/gpa/row")
 def gpa_row(request: Request, course: str = "", db=Depends(database.get_db)):
-    """Show one course's boxes on the GPA tab, starting with its first faculty."""
+    """Show one course's boxes on the GPA tab.
+
+    Why a real class comes first: cutoffs that VIT really used are better than a prediction
+    from simulated classes. Only four courses have one, so the rest start with a faculty.
+    """
     try:
         row = require_course(db, course)
     except HTTPException as error:
         return show_error(request, error)
     faculty = database.get_course_faculty(db, course)
-    first = faculty[0]["id"] if faculty else None
+    real_class = get_real_class(course)
+    chosen = REAL if real_class else faculty[0]["id"] if faculty else None
     return templates.TemplateResponse(
         request,
         "partials/gpa_row.html",
@@ -185,7 +196,9 @@ def gpa_row(request: Request, course: str = "", db=Depends(database.get_db)):
             "type": usual_type(row),
             "faculty": faculty,
             "lab_only": row["lab_only"],
-            "cutoffs": shown_cutoffs(db, row, first),
+            "real_class": real_class,
+            "chosen": chosen,
+            "cutoffs": shown_cutoffs(db, row, chosen),
         },
     )
 
@@ -197,7 +210,7 @@ def gpa_cutoffs(
     """Show Sigma's cutoffs again after another faculty is chosen."""
     try:
         row = require_course(db, course)
-        if not faculty_id.isdecimal():
+        if faculty_id != REAL and not faculty_id.isdecimal():
             raise HTTPException(422, "Choose a faculty first.")
         cutoffs = shown_cutoffs(db, row, faculty_id)
     except HTTPException as error:
@@ -205,7 +218,7 @@ def gpa_cutoffs(
     return templates.TemplateResponse(
         request,
         "partials/gpa_cutoffs.html",
-        {"course": row, "type": usual_type(row), "cutoffs": cutoffs},
+        {"course": row, "type": usual_type(row), "cutoffs": cutoffs, "chosen": faculty_id},
     )
 
 
@@ -245,6 +258,10 @@ def read_gpa_form(form):
         fields = blank_to_none({"course": code, **dict(zip(names, values))})
         typed = {grade: fields.pop(grade) for grade in GRADES}
         fields["cutoffs"] = {grade: mark for grade, mark in typed.items() if mark is not None}
+        if fields["faculty_id"] == REAL:
+            fields["faculty_id"] = None
+            real_class = get_real_class(code) or {"published": {}}
+            fields["cutoffs"] = {**real_class["published"], **fields["cutoffs"]}
         try:
             courses.append(GpaCourseIn(**fields))
         except ValidationError as error:

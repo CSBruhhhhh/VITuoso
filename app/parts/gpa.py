@@ -151,6 +151,7 @@ def course_line(course):
     total = (course["low"] + course["high"]) / 2
     cutoffs = {grade: band["mid"] for grade, band in course["cutoffs"].items()}
     return {
+        "credits": course["credits"],
         "total": round(total, 2),
         "exact": course["low"] == course["high"],
         "grade": grading.grade_for(grading.shown_total(total), cutoffs),

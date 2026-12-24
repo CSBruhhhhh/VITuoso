@@ -159,7 +159,7 @@ document.body.addEventListener("htmx:afterSwap", (event) => {
   } else if (result.id === "standing-result") {
     playWithPicture(result, ".key[data-mark]", 0.18);
   } else if (result.id === "gpa-result") {
-    playWithPicture(result, ".tune-note", 0.2);
+    playWithPicture(result, ".grade-note", 0.2);
   }
 });
 
