@@ -84,12 +84,15 @@ its own FAT slot, because FATs run in slot order.
 ![Five notes per course, one for each module's difficulty](docs/courses.png)
 
 ### My courses
-Pick your school and branch once, like SCOPE: CSE (Data Science), and its usual first-semester
-courses are pinned for quick access. You can add or remove any course. For four schools we could not
-find the list, and the page says so.
+Pick your school and branch, like SCOPE: CSE (Data Science), then press your semester on an octave of
+piano keys, and its usual courses are pinned for quick access. You can add or remove any course. All
+19 branches are there. For four of them only part of the list could be found, and the page says so.
 
-There are 313 real courses, with their codes, names and credits taken from VIT's public curriculum
-PDFs for 2025-26 and 2026-27 (`data/courses.csv`). 14 of them have demo data. The rest say "no past
+There are 407 real courses (`data/courses.csv`), with codes, names and credits from VIT's public
+curricula and Academic Council minutes. **Which semester they are in is an estimate**
+(`data/semester_courses.csv`), because VIT does not publish it. It follows the rules VIT does publish:
+a code's first digit is its level, prerequisites come first, and a semester has at most 27 credits.
+The codes are for students who joined in 2025-26 or later. 14 courses have demo data. The rest say "no past
 classes yet" until someone adds one.
 
 ## How Sigma works
@@ -186,7 +189,7 @@ sections 9.1, 9.4, 9.5, 9.7, 9.9 and 9.10.
   (75% theory x 0.4). Totals are rounded up, so a course at 95.70 needs 2 more to show 97: 96.30.
 - The GPA is the average grade point (S 10, A 9, B 8, C 7, D 6, E 5, F 0), weighted by credits.
 - Reval grades use the existing grade band, with no recalculation of the mean or SD (section 9.9).
-- Lab-only courses, like Problem Solving Using Python, always use the fixed cutoffs above. So there
+- Labs, projects and soft skills courses always use the fixed cutoffs above. So there
   is nothing to predict, and "Where do I stand" and the module reviews leave them out.
 
 ## Assumptions
@@ -205,8 +208,7 @@ learned from real data later.
 | Theory's share if you call a theory-only course embedded | 75% | `routers/gpa.py` |
 | Pull towards the average difficulty | counts as 5 extra reviews | `difficulty.py` |
 | Difficulty before any reviews exist | 3 out of 5 | `routers/reviews.py` |
-| Courses each branch takes in its first semester | based on CSE (Data Science), with each school's own chemistry course | `branches.py` |
-| Which courses are in semester 1 or 2 | based on CSE (Data Science) | `branches.py` |
+| Which semester each branch takes a course in | from VIT's rules on levels, prerequisites and credits | `semester_courses.csv` |
 | Reviews, and class stats, allowed from one IP address | 5 of each an hour, and no exact repeats | `spam.py` |
 | Class stats that are believable | average 30 to 100, SD 1 to 25, size 5 to 200 | `schemas.py` |
 | When a course counts as "too easy" | below 1.5 out of 5 | `difficulty.html` |
