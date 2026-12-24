@@ -3,26 +3,69 @@
 
 {% block title %}VITuoso: VIT grade cutoff predictor{% endblock %}
 
-{# The course options, shared by all three forms. #}
-{% macro course_options() %}
-  {% for c in courses %}
-    <option value="{{ c.code }}">{{ c.code }}, {{ c.name }}{% if c.has_lab %} (lab){% endif %}</option>
+{# The course options. Lab-only courses have no CATs or modules, so some forms leave them out. #}
+{% macro course_options(with_lab_only=False) %}
+  {% for c in courses if with_lab_only or not c.lab_only %}
+    <option value="{{ c.code }}" data-name="{{ c.name }}">{{ c.code }}, {{ c.name }}{% if c.lab_only %} (lab only){% elif c.has_lab %} (lab){% endif %}</option>
   {% else %}
     <option value="">No courses available</option>
   {% endfor %}
 {% endmacro %}
 
+{# A tab's title with its icon, and a small score to the right of it. #}
+{% macro panel_head(name, icon, title) %}
+  <div class="panel-head">
+    <h2 class="panel-title"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg?v=2#{{ icon }}"/></svg>{{ title }}</h2>
+    <svg class="riff" aria-hidden="true"><use href="/static/icons.svg?v=2#riff-{{ name }}"/></svg>
+  </div>
+{% endmacro %}
+
 {% block content %}
+{# My courses: pick a branch once to pin its usual first-semester courses. pins.js runs this.
+   data-state is "new" (never asked), "ready" or "editing", and style.css shows the right parts. #}
+<section class="card my-courses" id="my-courses" data-state="new" aria-labelledby="my-title">
+  <div class="my-head">
+    <h2 id="my-title">Start with your branch</h2>
+    <button type="button" class="text-button" id="edit-pins">Edit</button>
+  </div>
+  <p class="muted my-intro">Its usual first-semester courses get pinned here. You can change them any time.</p>
+
+  <ul class="pins" id="pins"></ul>
+
+  <div class="my-fields">
+    <div class="field">
+      <label for="branch">Your school and branch</label>
+      <select id="branch" data-wheel="on-close">
+        <option value="">Choose your branch</option>
+        {% for b in branches %}
+          <option value="{{ b.name }}" data-courses="{{ b.courses|join(' ') }}" data-checked="{{ 'yes' if b.checked else 'no' }}">{{ b.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field my-add">
+      <label for="add-course">Pin another course</label>
+      <select id="add-course" data-wheel="on-close">
+        <option value="">Choose a course</option>
+        {{ course_options(with_lab_only=True) }}
+      </select>
+    </div>
+    <button type="button" class="text-button" id="skip-branch">Skip for now</button>
+  </div>
+  <p class="field-hint" id="branch-warning" hidden>
+    <span class="estimate-tag">Not checked</span> We could not find this school's list. Use Edit to add your chemistry or physics course.
+  </p>
+</section>
+
 {# The tabs are three piano keys. The spans are the black keys between them. #}
 <nav class="tabs" role="tablist" aria-label="VITuoso sections">
   <button type="button" class="tab-button" role="tab" id="tab-sigma"
-          aria-selected="true" aria-controls="panel-sigma">Sigma</button>
+          aria-selected="true" aria-controls="panel-sigma"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg?v=2#sigma"/></svg><span>Sigma</span></button>
   <span class="tab-black-key" aria-hidden="true"></span>
   <button type="button" class="tab-button" role="tab" id="tab-standing"
-          aria-selected="false" aria-controls="panel-standing" tabindex="-1">Where do I stand</button>
+          aria-selected="false" aria-controls="panel-standing" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg?v=2#keys"/></svg><span>Where do I stand</span></button>
   <span class="tab-black-key" aria-hidden="true"></span>
   <button type="button" class="tab-button" role="tab" id="tab-courses"
-          aria-selected="false" aria-controls="panel-courses" tabindex="-1">Courses</button>
+          aria-selected="false" aria-controls="panel-courses" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg?v=2#notes"/></svg><span>Courses</span></button>
 </nav>
 
 <div class="panels">
@@ -33,11 +76,11 @@
 
   {# Tab 1: Sigma cutoff predictor #}
   <section id="panel-sigma" class="tab-panel" role="tabpanel" aria-labelledby="tab-sigma">
-    <h2 class="panel-title">Sigma cutoff predictor</h2>
-    <p class="panel-intro">Pick a course and faculty to see the likely cutoff for each grade.</p>
+    {{ panel_head("sigma", "sigma", "Sigma cutoff predictor") }}
+    <p class="panel-intro">Pick a course and faculty to see the likely cutoffs.</p>
 
     {# There is no submit button: a new prediction is fetched when the faculty changes,
-       and when HTMX has just filled the faculty list for a new course. #}
+       and when HTMX has just filled the faculty list, for a new course or a new class. #}
     <form
       class="card controls"
       hx-get="/ui/cutoffs"
@@ -54,34 +97,82 @@
           name="course"
           required
           hx-get="/ui/faculty"
-          hx-trigger="load, change"
+          hx-trigger="load, change, stats-added from:body"
           hx-target="#sigma-faculty"
+          hx-include="#sigma-faculty"
         >
-          {{ course_options() }}
+          {{ course_options(with_lab_only=True) }}
         </select>
       </div>
 
       <div class="field">
         <label for="sigma-faculty">Faculty</label>
-        <select id="sigma-faculty" data-wheel name="faculty_id" required>
+        <select id="sigma-faculty" data-wheel name="faculty_id">
           <option value="">Loading faculty...</option>
         </select>
       </div>
-
-      <button type="button" class="btn btn-quiet" id="play-notes">Play the notes</button>
     </form>
 
     <div id="cutoffs-result" class="card result-area" aria-live="polite">
-      {# Every line starts at 70. When the first prediction arrives they glide to their marks. #}
-      <div class="bell" id="bell" style="--from: 40; --mean: 70; --sd: 20; --mark-d: 70; --mark-c: 70; --mark-b: 70; --mark-a: 70; --mark-s: 70"></div>
-      <p class="muted">Predicting the cutoffs...</p>
+      <p class="muted first-load">Predicting the cutoffs...</p>
     </div>
+
+    <div class="stave-divider" aria-hidden="true"></div>
+    <h2 class="panel-title review-title"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg?v=2#add"/></svg>Add a class's stats</h2>
+    <p class="panel-intro">
+      Know a class's average and SD? Sigma uses it straight away. Whole classes only, and faculty are letters in this demo.
+    </p>
+
+    {# As in the review form, the number boxes are emptied after saving, so that holding down
+       Enter cannot send the same class again. #}
+    <form
+      class="card form-stack"
+      hx-post="/ui/class-stats"
+      hx-target="#stats-message"
+      hx-sync="this:drop"
+      hx-on:stats-added="this.mean.value = this.sd.value = this.n.value = ''"
+    >
+      <div class="review-fields">
+        <div class="field">
+          <label for="stats-course">Course</label>
+          <select id="stats-course" data-wheel name="course" required>
+            {{ course_options() }}
+          </select>
+        </div>
+        <div class="field">
+          <label for="stats-faculty">Faculty</label>
+          <select id="stats-faculty" name="faculty_id" required>
+            {% for person in all_faculty %}<option value="{{ person.id }}">{{ person.label }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="stats-semester">Semester</label>
+          <select id="stats-semester" name="semester" required>
+            {% for name in semesters %}<option>{{ name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="field">
+          <label for="stats-mean">Class average <span class="nowrap">(30 to 100)</span></label>
+          <input id="stats-mean" name="mean" type="number" min="30" max="100" step="any" placeholder="79.5" required>
+        </div>
+        <div class="field">
+          <label for="stats-sd">Class SD <span class="nowrap">(1 to 25)</span></label>
+          <input id="stats-sd" name="sd" type="number" min="1" max="25" step="any" placeholder="6.2" required>
+        </div>
+        <div class="field">
+          <label for="stats-n">Class size <span class="nowrap">(5 to 200)</span></label>
+          <input id="stats-n" name="n" type="number" min="5" max="200" step="1" placeholder="60" required>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-short">Add this class</button>
+      <div id="stats-message" class="result-area" aria-live="polite"></div>
+    </form>
   </section>
 
   {# Tab 2: Where do I stand #}
   <section id="panel-standing" class="tab-panel" role="tabpanel" aria-labelledby="tab-standing" hidden>
-    <h2 class="panel-title">Where do I stand?</h2>
-    <p class="panel-intro">Enter your marks so far to see the FAT mark you need for each grade.</p>
+    {{ panel_head("standing", "keys", "Where do I stand?") }}
+    <p class="panel-intro">Enter your marks to see the FAT mark each grade needs.</p>
 
     <div class="split">
       <form
@@ -98,8 +189,9 @@
             name="course"
             required
             hx-get="/ui/faculty"
-            hx-trigger="load, change"
+            hx-trigger="load, change, stats-added from:body"
             hx-target="#standing-faculty"
+            hx-include="#standing-faculty"
           >
             {{ course_options() }}
           </select>
@@ -134,7 +226,7 @@
               <option value="">Loading faculty...</option>
             </select>
           </div>
-          <p class="field-hint">Or fill in all three numbers for your own class. They are used instead.</p>
+          <p class="field-hint">Or your own class, if you know all three:</p>
           <div class="form-grid-3">
             <div class="field">
               <label for="standing-mean">Class average</label>
@@ -161,47 +253,71 @@
             <li><span class="grade-letter">{{ grade }}</span><div class="key-slot"><div class="key key-empty"></div></div></li>
           {% endfor %}
         </ol>
-        <p class="muted">Fill in your marks, then press <strong>Calculate FAT needed</strong>. Each key will drop to the mark you need.</p>
+        <p class="muted">Press <strong>Calculate FAT needed</strong> and each key drops to the mark you need.</p>
       </div>
     </div>
   </section>
 
   {# Tab 3: Courses and difficulty reviews #}
   <section id="panel-courses" class="tab-panel" role="tabpanel" aria-labelledby="tab-courses" hidden>
-    <h2 class="panel-title">Course difficulty</h2>
+    {{ panel_head("courses", "notes", "Course difficulty") }}
     <p class="panel-intro">
-      Five modules, five notes. A higher note means a harder module. The overall score is an average where Modules 4 and 5 count most, because they are taught closest to the FAT.
+      Five modules, five notes. The higher the note, the harder the module. With sound on, click a course to hear it.
     </p>
 
-    <div class="field slot-picker">
-      <label for="fat-slot">Your FAT slot</label>
-      <select
-        id="fat-slot"
-        name="slot"
-        hx-get="/ui/difficulty"
-        hx-target="#difficulty-results"
-        hx-trigger="change"
-      >
-        <option value="">Not sure</option>
-        {% for slot in slots %}
-          <option value="{{ slot }}">{{ slot }}</option>
-        {% endfor %}
-      </select>
-      <span class="field-hint"><span class="estimate-tag">Estimate</span> An early slot raises Modules 4 and 5: most for A1, not at all for G2. The amounts are our own guess, not measured.</span>
+    <div class="course-filters">
+      <div class="field">
+        <label for="semester">Semester</label>
+        <select id="semester" name="semester" hx-get="/ui/difficulty" hx-target="#difficulty-results" hx-trigger="change" hx-include="#slots">
+          <option value="">All semesters</option>
+          <option value="1">Semester 1</option>
+          <option value="2">Semester 2</option>
+        </select>
+      </div>
+      {# Each card has its own FAT slot. slots.js keeps all of them here. #}
+      <input type="hidden" id="slots" name="slots">
+      <p class="field-hint"><span class="estimate-tag">Estimate</span> Semesters follow CSE (Data Science). Set a course's FAT slot on its card: the earlier it is, the harder Modules 4 and 5 get.</p>
     </div>
 
     <div
       id="difficulty-results"
       hx-get="/ui/difficulty"
       hx-trigger="load, review-added from:body"
-      hx-include="#fat-slot"
+      hx-include="#slots, #semester"
     >
       <p class="muted">Loading course difficulty ratings...</p>
     </div>
+    <button type="button" class="text-button show-all" id="show-all" hidden>Show all courses</button>
 
-    <h2 class="panel-title review-title">Add an anonymous review</h2>
+    {# The FAT slot picker: sound waves spreading out from a button, with the slots on them.
+       The nearest wave holds the first FATs. Each line is one wave: how far out it is, the
+       angle of its last dot, where its line ends, and its slots. #}
+    {% set waves = [
+      (96, 24, "92 -26", slots[:3]),
+      (158, 14, "156 -22", slots[3:8]),
+      (218, 10, "217 -19", slots[8:]),
+    ] %}
+    <div class="slot-fan" id="slot-fan" role="group" aria-label="Choose a FAT slot" hidden>
+      <svg aria-hidden="true">
+        {% for radius, last_angle, end, group in waves %}
+          <path style="--i: {{ loop.index0 }}" d="M0 -{{ radius }}A{{ radius }} {{ radius }} 0 0 1 {{ end }}"/>
+        {% endfor %}
+      </svg>
+      {% for radius, last_angle, end, group in waves %}
+        {% set wave = loop.index0 %}
+        {% for slot in group %}
+          <button type="button" class="slot-dot" data-slot="{{ slot }}"
+                  style="--i: {{ wave }}; --radius: {{ radius }}px; --angle: {{ (88 - (88 - last_angle) * loop.index0 / (group|length - 1))|round(1) }}deg">{{ slot }}</button>
+        {% endfor %}
+      {% endfor %}
+      <button type="button" class="slot-clear" data-slot="">Not sure</button>
+    </div>
+    <p class="field-hint no-reviews" id="no-reviews" hidden></p>
+
+    <div class="stave-divider" aria-hidden="true"></div>
+    <h2 class="panel-title review-title"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg?v=2#write"/></svg>Add an anonymous review</h2>
     <p class="panel-intro">
-      Share how hard one module felt and how many hours a week it took. No names or accounts are collected.
+      How hard was one module? No name or account needed.
     </p>
 
     {# After a review is saved the hours box is emptied. It is required, so holding down
@@ -240,8 +356,8 @@
         </div>
 
         <div class="field">
-          <label for="review-hours">Hours per week <span class="nowrap">(0 to 40)</span></label>
-          <input id="review-hours" name="hours_per_week" type="number" min="0" max="40" step="0.5" placeholder="5.5" required>
+          <label for="review-hours">Hours per week <span class="nowrap">(0 to 25)</span></label>
+          <input id="review-hours" name="hours_per_week" type="number" min="0" max="25" step="0.5" placeholder="5.5" required>
         </div>
 
         <div class="field">
@@ -264,8 +380,10 @@
 {% endblock %}
 
 {% block scripts %}
-{# wheel.js: dropdowns marked data-wheel become scroll wheels. page.js: tabs. play.js: sound. #}
-<script src="/static/wheel.js?v=2"></script>
-<script src="/static/page.js?v=2"></script>
-<script src="/static/play.js?v=2"></script>
+{# pins.js: my courses. slots.js: FAT slots. wheel.js: dropdowns marked data-wheel become scroll wheels. sound.js: the piano. page.js: tabs. #}
+<script src="/static/pins.js?v=6"></script>
+<script src="/static/slots.js?v=4"></script>
+<script src="/static/wheel.js?v=6"></script>
+<script src="/static/sound.js?v=8"></script>
+<script src="/static/page.js?v=5"></script>
 {% endblock %}

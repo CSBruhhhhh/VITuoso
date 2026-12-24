@@ -1,0 +1,299 @@
+code,name,theory_credits,lab_credits
+BAARB101,Arabic Level I,1,1
+BABIT101,Biochemistry,3,1
+BABIT103,Cell and Molecular Biology,3,1
+BABIT202,Fundamentals of Bioinformatics,3,1
+BABIT304,Structural Bioinformatics,3,1
+BABIT306,Systems Biology,4,0
+BABMH404,Digital Manufacturing,4,0
+BACHE101,Chemical Engineering Thermodynamics,4,0
+BACHE102,Chemical Process Calculations,4,0
+BACHE103,Momentum Transfer,3,1
+BACHE201,Mass Transfer I,4,0
+BACHE202,Heat Transfer,3,1
+BACHE301,AI and ML for Chemical Engineers,3,1
+BACHE302,Computational Methods in Chemical Engineering,3,1
+BACHE303,Process Equipment Design and Visualization,3,1
+BACHE304,Process Modelling and Simulation,3,1
+BACHE305,Mechanical Operations,3,1
+BACHE306,Membrane Separation Processes,4,0
+BACHE307,Decarbonization and Energy Transition,4,0
+BACHE308,"Hydrogen Production, Storage and Utilization",4,0
+BACHE309,Electrochemical Engineering,4,0
+BACHE310,Green and Sustainable Engineering,4,0
+BACHE311,Chemical Process Technology and Economics,4,0
+BACHE312,Polymer Technology,4,0
+BACHE313,Bioprocess Technology,4,0
+BACHE314,Natural Gas Engineering,4,0
+BACHE315,Petroleum Technology,4,0
+BACHE316,Utilities and Piping Design,4,0
+BACHE319,Chemical Process Optimization,4,0
+BACHE320,Chemical Product Design,4,0
+BACHE321,Colloids and Interfacial Science,4,0
+BACHE322,Pharmaceutical Technology,4,0
+BACHE323,Fermentation Technology,4,0
+BACHE325,Fluidization Engineering,4,0
+BACHE326,Fuels and Combustion,4,0
+BACHE327,Fundamentals of Nanotechnology,4,0
+BACHE328,Start-ups in Chemical Engineering,4,0
+BACHE329,Computational Fluid Dynamics for Chemical Engineers,4,0
+BACHE330,Petrochemical Technology,4,0
+BACHE331,Process Intensification,4,0
+BACHE334,Chemical Sensors for Industrial Applications,4,0
+BACHE401,Process Plant Design and Simulation,3,1
+BACHE402,Molecular Dynamics and Simulation,3,1
+BACHE403,Nano Science and Separations,4,0
+BACHE404,Downstream Processing,4,0
+BACHE405,Environmental Pollution Control,4,0
+BACHE406,Renewable Energy Policies and Economics,4,0
+BACHE407,Food Process Engineering,4,0
+BACHE408,Agrochemical Synthesis and Applications,4,0
+BACHE409,Digital Oil Field and Smart Technology,4,0
+BACHE410,Petroleum Economics and Risk Management,4,0
+BACHI101,Chinese Level I,1,1
+BACLE101,Digital Surveying,3,1
+BACLE102,Environmental Engineering,3,1
+BACLE103,Mechanics of Solids,4,0
+BACLE201,Fluid Mechanics and Hydraulic Machines,3,1
+BACLE202,Soil Mechanics and Foundation Engineering,3,1
+BACLE203,Structural Analysis,4,0
+BACLE204,Transportation Engineering,3,1
+BACLE205,Design of Steel and Reinforced Concrete Structures,3,1
+BACLE206,"Estimation, Costing and Drawing",3,1
+BACLE207,Artificial Intelligence and Machine Learning in Civil Engineering,3,1
+BACLE301,Construction Materials and Techniques,3,1
+BACLE302,Concrete Technology,4,0
+BACLE303,Digital Management and Practices in Construction,3,1
+BACLE304,Introduction to Civil Engineering and Built Environment,3,0
+BACLE305,Water and Environmental System,3,0
+BACLE306,Transportation Systems and Urban Mobility,3,0
+BACLE307,Environmental Sustainability and Smart Cities,3,0
+BACLE308,Prefabricated Structures,4,0
+BACLE309,Pre-Stressed Concrete and Industrial Structures,4,0
+BACLE310,Additive Manufacturing for Construction,4,0
+BACLE311,Construction Quality and Safety,4,0
+BACLE312,Groundwater Engineering,4,0
+BACLE313,Environmental Impact Assessment,4,0
+BACLE314,Industrial Waste Management,4,0
+BACLE315,Air and Noise Pollution Control,4,0
+BACLE316,Solid Waste Management,4,0
+BACLE319,Essentials of Data Science and AI for Civil Engineers,2,0
+BACLE401,Hydrology and Water Resources Engineering,4,0
+BACLE402,Engineering Geology,4,0
+BACLE403,Infrastructure Management and Disaster Resilience,3,0
+BACLE404,Climate Change and Urban Resilience,3,0
+BACLE405,Geo-Informatics and Remote Sensing Applications,3,0
+BACLE406,Resource Management and Circular Economy,4,0
+BACLE407,Traffic Engineering,4,0
+BACLE408,Ground Improvement Techniques,4,0
+BACLE409,Geotechnical Earthquake Engineering,4,0
+BACLE410,AI in Climate-Resilient Infrastructure,3,0
+BACLE411,Unmanned Aerial Systems in Transportation Systems,4,0
+BACLE412,Digital Project Management,4,0
+BACLE413,Smart Buildings and Energy Performance,4,0
+BACLE414,Structural Health Monitoring,3,1
+BACLE415,Digital Twins in Built Environment,4,0
+BACLE416,Building Information Modelling in Construction,4,0
+BACLE417,Sustainability Practices in Design of Buildings,3,1
+BACLE418,Concrete Building System Design,3,1
+BACLE419,Structural Steel Buildings: Design and Practices,3,1
+BACLE420,Precast Concrete: Members and Systems,3,1
+BACLE421,Foundation Engineering Practices,2,0
+BACLE423,Career Readiness in Digital Era,2,0
+BACLE424,Project Management for Professionals,2,0
+BACSE102,Problem Solving Using Java,0,2
+BACSE201,Models of Computation,4,0
+BACSE202,Database Systems,3,1
+BACSE203,Computer Networks,3,1
+BACSE204,Software Engineering,3,1
+BACSE205,Fundamentals of Artificial Intelligence and Machine Learning,3,1
+BACSE206,Foundations of Artificial Intelligence,4,0
+BACSE209,Database Management Systems,3,1
+BACSE210,Computer Networks and Security,4,0
+BACSE301,Exploratory Data Analysis,3,1
+BACSE302,Machine Learning and Optimization,3,1
+BACSE303,Deep Learning,3,1
+BACSE304,Reinforcement Learning,3,1
+BACSE305,Foundations of Data Science,3,1
+BACSE306,MLOps,3,1
+BACSE307,Mining Massive Data,3,1
+BACSE319,Cryptography and Network Security,3,1
+BACSE324,Embedded Systems Architecture,3,1
+BACSE325,Full Stack Development,2,2
+BACSE326,Distributed System Design,3,1
+BACSE401,Generative AI,3,1
+BACSE402,Data Security,4,0
+BAECE101,Signals and Systems,4,0
+BAECE102,Digital Logic Design,3,1
+BAECE103,Network Theory,4,0
+BAECE104,Digital Logic and Computer Architecture,3,1
+BAECE201,Probability Theory and Random Processes,4,0
+BAECE202,Engineering Electromagnetics,4,0
+BAECE203,Analog Electronics,3,1
+BAECE204,Microcontrollers and Embedded C Programming,3,1
+BAECE205,Control Systems,4,0
+BAECE206,Digital Signal Processing,3,1
+BAECE207,Analog and Digital Communication Systems,3,1
+BAECE301,Antenna and Microwave Engineering,3,1
+BAECE302,VLSI System Design,3,1
+BAECE303,Data Communications and Networking,3,1
+BAECE304,Wireless and Mobile Communications,3,1
+BAECE305,Optical Communications and Networks,3,1
+BAECE318,Cloud-assisted Communication Networks,3,0
+BAECE319,Foundations of Wireless Technologies,3,0
+BAECE320,IT Networking Essentials,3,0
+BAECE321,Network Planning and Orchestration,4,0
+BAECE322,Networks for Disaster Management,3,0
+BAECE323,Intelligent Transportation Systems,4,0
+BAECE324,Enterprise and Private Networks,4,0
+BAECE325,Wireless and Mobile Networks,3,0
+BAECE326,Foundations of 5G New Radio,3,0
+BAECE327,Sensor Networks and IoT,3,1
+BAECE328,Advanced Satellite Communication,4,0
+BAECE329,Quantum Communication and Networks,4,0
+BAECE330,Signal Estimation and Detection,4,0
+BAECE331,Video Processing,3,0
+BAECE332,Graph Signal Processing,4,0
+BAECE333,Medical Image Processing,4,0
+BAECE334,Convex Optimization Techniques,4,0
+BAECE335,Automotive Networks and Software,3,1
+BAECE336,Computer Vision for Robotics and Autonomous Systems,4,0
+BAECE337,Parallel Computing using Graphical Processing Units,4,0
+BAECE338,Radar System,3,0
+BAECE339,Fundamentals of Robotics and Automation,3,0
+BAECE350,Artificial Intelligence and Data Science,3,1
+BAECE352,PCB Design for Electronic System,0,2
+BAEEE102,Circuit Theory,3,1
+BAEEE103,Analog Electronics,3,1
+BAEEE201,Digital Electronics,3,1
+BAEEE202,Control Systems,3,1
+BAEEE203,Microcontrollers and Embedded C Programming,3,1
+BAEEE204,Electromagnetic Field Theory,4,0
+BAEEE205,Power Systems Engineering,4,0
+BAEEE206,Electrical Machines,3,1
+BAEEE207,Measurements and Instrumentation,3,1
+BAEEE208,Probability and Stochastic Processes,4,0
+BAEEE301,Power Electronics,3,1
+BAEEE302,Digital Signal Processing,3,1
+BAEEE303,Electric Drives,3,1
+BAEEE304,Power Electronics and Drives,3,1
+BAEEE305,Modern Power Systems,3,1
+BAEEE306,Artificial Intelligence and Machine Learning for Electrical Applications,3,1
+BAEEE401,Power System Analysis,3,1
+BAEIE101,Signals and Systems,4,0
+BAEIE102,Sensors and Signal Conditioning,3,1
+BAEIE201,Electrical and Electronics Measurement,3,1
+BAEIE202,Process Control and Automation,3,1
+BAEIE301,Industrial Instrumentation,3,1
+BAEIE302,Embedded Systems,3,1
+BAEIE303,VLSI Design,3,1
+BAEIE304,Machine Learning,3,1
+BAEIE401,Artificial Intelligence and Machine Learning,3,1
+BAESP201,Spanish Level II,2,1
+BAEVD101,Electronic Devices,3,1
+BAEVD102,Digital System Design,3,1
+BAEVD201,Electronic Circuits,3,1
+BAEVD202,Computer Architecture,4,0
+BAEVD203,Communication Systems,4,0
+BAEVD204,Signal Processing,3,1
+BAEVD205,VLSI Circuit Design,3,1
+BAEVD301,Verification Methodologies,3,1
+BAEVD302,CMOS Analog IC Design,3,1
+BAEVD303,ASIC Design,3,1
+BAEVD304,VLSI Technology,3,1
+BAEVD305,CAD for IC Design,4,0
+BAEVD306,Testing of VLSI Circuits,3,1
+BAEVD307,Low Power VLSI Design,4,0
+BAEVD308,Memory Devices and Circuits,4,0
+BAEVD309,IC Packaging and Testing,4,0
+BAEVD310,Quantum Mechanics for Electronics Engineers,4,0
+BAEVD311,VLSI Architectures for Signal Processing,4,0
+BAEVD312,Semiconductor Optoelectronic Devices,3,1
+BAEVD313,Hardware Accelerators for ML Applications,4,0
+BAEVD402,Mixed Signal VLSI Design,4,0
+BAEVD403,Device Modeling and Characterization Techniques,3,1
+BAEVD404,Electronic Materials and Emerging Devices,4,0
+BAFRE101,French Level I,1,1
+BAFRE201,French for Engineers: Language and Communication,2,1
+BAGER201,German Level II,2,1
+BAHIN101,Prathamik Hindi,3,0
+BAHIN102,Prayojanmulak Hindi,2,1
+BAHUM102,Ethics in Engineering,2,0
+BAHUM103,Ethics and Values,2,0
+BAJAP101,Japanese Level I,1,1
+BAJAP201,Japanese Level II,2,1
+BAMAT201,Complex Variables and Linear Algebra,4,0
+BAMAT202,Linear Algebra,3,1
+BAMAT206,Linear Algebra and Integral Transforms,4,0
+BAMAT207,Probability and Statistics,3,1
+BAMAT208,Operations Research,3,1
+BAMAT209,Mathematical Foundations for Computation,4,0
+BAMEE101,Manufacturing Processes,3,1
+BAMEE201,Mechanics of Materials,3,1
+BAMEE202,Metallurgy and Mechanical Behaviour of Materials,3,1
+BAMEE203,Fluid Mechanics and Machinery,3,1
+BAMEE204,Engineering Innovation and Modelling,3,1
+BAMEE205,Computer Aided Design and Manufacturing,2,2
+BAMEE206,Human-Centered Design and Innovation,3,1
+BAMEE207,Materials Selection in Design,3,1
+BAMEE208,Additive Manufacturing: Processes and Design,3,1
+BAMEE301,Machine Design,3,1
+BAMEE302,Control Systems,4,0
+BAMEE303,Computational Engineering,3,1
+BAMEE305,Design for Excellence,3,1
+BAMEE306,Product Lifecycle Management,4,0
+BAMEE307,Artificial Intelligence in Manufacturing,4,0
+BAMEE308,Industrial Internet of Things,3,1
+BAMEE309,Industrial Automation and Robotics,3,1
+BAMEE310,Fundamentals of Mechatronics Systems,3,1
+BAMEE311,Electronics and Embedded Systems,3,1
+BAMEE312,Machine Vision and AI,4,0
+BAMEE313,Robot Mechanics and Control,3,1
+BAMEE314,Energy Audit and Conservation,3,1
+BAMEE315,Energy Policy and Economics,4,0
+BAMEE316,Climate Change and Sustainable Development,4,0
+BAMEE317,Sustainable Energy Technologies,3,1
+BAMEE318,Vehicle Systems Engineering,3,1
+BAMEE319,Autonomous Vehicles,3,1
+BAMEE320,Vehicle Dynamics,3,1
+BAMEE321,Powertrain for Electric Vehicles,3,1
+BAMEE322,Industrial Engineering,4,0
+BAMEE323,Operations Research and Decision Analytics,4,0
+BAMEE324,Production Planning and Control,4,0
+BAMEE325,Sustainable Manufacturing and Circular Economy,4,0
+BAMEE326,Advanced Engineering Materials,4,0
+BAMEE329,Advanced Machining and Forming,4,0
+BAMEE330,Advanced Welding and Casting,3,1
+BAMEE331,Precision Engineering and Metrology,3,1
+BAMEE332,Kinematics and Dynamics of Machines,3,1
+BAMEE333,Mechanical Vibrations,3,1
+BAMEE334,Finite Element Analysis,3,1
+BAMEE335,Energy Conversion and Power Generation Systems,4,0
+BAMEE336,Heat and Mass Transfer,3,1
+BAMEE337,Heating Ventilation Air Conditioning and Refrigeration,3,1
+BAMEE338,Introduction to Aeronautics,4,0
+BAMEE340,Propulsion Systems,4,0
+BAMEE341,Global Supply Chain Management,4,0
+BAMEE342,Production and Operations Management,4,0
+BAMEE401,Intellectual Property and Technology Commercialization,4,0
+BAMEE402,Energy System Modelling and Analysis,4,0
+BAMEE403,Cyber Physical Systems in Manufacturing,3,1
+BAMEE405,Automotive Electrical and Electronic Systems,3,1
+BAMEE406,Quality Control and Reliability,4,0
+BAMEE407,Polymers and Composite Materials,4,0
+BAMEE410,Semiconductor Manufacturing and Microfabrication Technology,4,0
+BAMEE411,AI Driven Engineering Design,4,0
+BAMEE412,Digital Twin in Engineering Design,4,0
+BAMEE413,Computational Fluid Dynamics,3,1
+BAMEE414,Thermal Management in Engineering Systems,3,1
+BAMEE416,Flight Mechanics,4,0
+BAMGT101,Entrepreneurship,3,0
+BAMGT301,Financial and Cost Accounting,4,0
+BAMGT302,Marketing Management,4,0
+BAMGT303,Financial Management,4,0
+BAMGT304,Services Science and Services Operations Management,4,0
+BAPHY101,Applied Physics for Engineers,3,1
+BAPHY103,Physics and Mechanics for Engineers,3,1
+BAPHY106,Foundations of Quantum Mechanics,3,1
+BAPHY107,Physics of Semiconductor Devices,3,1
+BAPHY108,Semiconductor Physics,3,1

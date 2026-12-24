@@ -16,7 +16,7 @@
 {% endif %}
 
 <h3 class="piano-title">FAT mark needed for each grade</h3>
-<p class="muted">A longer key means you need more marks. The small number under each grade is its cutoff.</p>
+<p class="muted">The longer the key, the more FAT marks you need.</p>
 
 <div class="piano-frame">
   <div class="piano-scale" aria-hidden="true">
@@ -27,12 +27,12 @@
       {% set needed = result.fat_needed[grade] %}
       <li style="--i: {{ loop.index0 }}"{% if needed is none %} class="unreachable"{% endif %}>
         <span class="grade-letter">{{ grade }}</span>
-        <span class="key-cutoff">{{ result.cutoffs[grade] }}</span>
+        <span class="key-cutoff"><strong>{{ result.cutoffs[grade] }}</strong> total</span>
         <div class="key-slot">
           {% if needed is none %}
             <div class="key key-empty"><span class="key-cross" aria-hidden="true">&times;</span><span>Out of reach</span></div>
           {% else %}
-            <div class="key{% if needed == 40 %} key-secured{% endif %}" style="--needed: {{ needed }}">
+            <div class="key{% if needed == 40 %} key-secured{% endif %}" data-mark="{{ needed }}" style="--needed: {{ needed }}">
               <strong>{{ needed }}</strong>
               {% if needed == 40 %}<span>just pass</span>{% endif %}
             </div>
@@ -45,5 +45,10 @@
 </div>
 
 <p class="note-box">
-  The dashed line is 40, the lowest FAT mark that passes, so no key is shorter than that. A total below the E cutoff is an F.
+  <strong>Total</strong> is the final mark the grade needs. <strong>On the key</strong> is the FAT mark that gets you there. The dashed line is 40, the FAT pass mark.
 </p>
+{% if result.s_by_rank %}
+  <p class="note-box">
+    <strong>Why S is {{ result.cutoffs.S }}:</strong> nobody is likely to reach the usual line (average + 1.5 SD), so S goes to the top 3 students or top 5%. This is our estimate of the lowest score that makes it.
+  </p>
+{% endif %}

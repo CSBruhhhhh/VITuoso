@@ -1,0 +1,69 @@
+<!-- Every icon on the page, drawn as one family of solid shapes: tilted note heads, straight
+     stems and slanted beams. Shapes take the text's colour, and some parts take a second one,
+     which style.css calls "spark". (Two dashes in a row are not allowed inside an SVG comment.) -->
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- Sigma, the symbol for a standard deviation, drawn as an open note head with a beam. -->
+  <symbol id="sigma" viewBox="0 0 24 24">
+    <path fill-rule="evenodd" transform="rotate(-18 10 14.2)" d="M10 7.4c4.7 0 8.3 3 8.3 6.8s-3.6 6.8-8.3 6.8-8.3-3-8.3-6.8 3.6-6.8 8.3-6.8Zm0 3.7c-2.4 0-4.2 1.3-4.2 3.1s1.8 3.1 4.2 3.1 4.2-1.3 4.2-3.1-1.8-3.1-4.2-3.1Z"/>
+    <path style="fill:var(--spark)" d="M8.6 6.6 23 2.8v4.3L11.2 10.2Z"/>
+  </symbol>
+  <!-- Four piano keys. -->
+  <symbol id="keys" viewBox="0 0 24 24">
+    <path d="M1.5 5.2C1.5 4 2.4 3 3.6 3h2.9v9.4h1.1v8.6h-4a2.1 2.1 0 0 1-2.1-2.1ZM9.2 12.4h1.2V3h3.2v9.4h1.2v8.6H9.2ZM17.5 3h2.9c1.2 0 2.1 1 2.1 2.2v13.7c0 1.2-.9 2.1-2.1 2.1h-4v-8.6h1.1Z"/>
+    <path style="fill:var(--spark)" d="M7.4 3h2.1v7.6H7.4ZM14.5 3h2.1v7.6h-2.1Z"/>
+  </symbol>
+  <!-- Two notes joined by a beam. -->
+  <symbol id="notes" viewBox="0 0 24 24">
+    <path d="M8 8.6h2.1v9.2H8ZM19.4 5.6h2.1v9.3h-2.1Z"/>
+    <ellipse cx="6.1" cy="18.3" rx="4.3" ry="3.1" transform="rotate(-22 6.1 18.3)"/>
+    <ellipse cx="17.5" cy="15.4" rx="4.3" ry="3.1" transform="rotate(-22 17.5 15.4)"/>
+    <path style="fill:var(--spark)" d="M8 5.3 21.5 1.8v5L8 10.3Z"/>
+  </symbol>
+  <!-- Sound waves spreading out from a corner. -->
+  <symbol id="waves" viewBox="0 0 24 24">
+    <circle cx="5.6" cy="18.4" r="3"/>
+    <path d="M4 9.2v3.4a7.4 7.4 0 0 1 7.4 7.4h3.4A10.8 10.8 0 0 0 4 9.2Z"/>
+    <path style="fill:var(--spark)" d="M4 2.6V6a14 14 0 0 1 14 14h3.4A17.4 17.4 0 0 0 4 2.6Z"/>
+  </symbol>
+  <!-- A pin, with a note head on top. -->
+  <symbol id="pin" viewBox="0 0 24 24">
+    <path d="M10.9 11.5h2.2L12.6 22h-1.2Z"/>
+    <ellipse cx="12" cy="7.8" rx="7.2" ry="5.4" transform="rotate(-20 12 7.8)"/>
+  </symbol>
+  <!-- A plus cut out of a note head. -->
+  <symbol id="add" viewBox="0 0 24 24">
+    <path fill-rule="evenodd" d="M12 3.5c5.9 0 10.5 3.7 10.5 8.5s-4.6 8.5-10.5 8.5S1.5 16.8 1.5 12 6.1 3.5 12 3.5Zm-1.3 4v3.2H7.5v2.6h3.2v3.2h2.6v-3.2h3.2v-2.6h-3.2V7.500Z" transform="rotate(0)"/>
+  </symbol>
+  <!-- A quill, for writing music. -->
+  <symbol id="write" viewBox="0 0 24 24">
+    <path d="M21.5 2C12 2.500 6.200 7.600 5.300 16.500l6.800-7.600-5 8.600c7.500-.6 12.400-4.500 13-9.300l-3 .3c2.100-1.500 3.600-3.700 4.400-6.500Z"/>
+    <path style="fill:var(--spark)" d="M4.600 17 2.500 22h2.300l1.800-4.300Z"/>
+  </symbol>
+  <symbol id="sound-on" viewBox="0 0 24 24">
+    <path d="M2 9.200c0-.7.5-1.200 1.200-1.200h3.500l5-4.200c.8-.6 1.800-.1 1.800.9v14.600c0 1-1 1.500-1.800.9l-5-4.200H3.200c-.7 0-1.200-.5-1.200-1.200Z"/>
+    <path style="fill:var(--spark)" d="M15.700 8.100v2.300a2 2 0 0 1 0 3.200v2.300a4.200 4.200 0 0 0 0-7.800ZM15.700 3.800v2.300a6.200 6.200 0 0 1 0 11.800v2.300a8.400 8.400 0 0 0 0-16.400Z"/>
+  </symbol>
+  <symbol id="sound-off" viewBox="0 0 24 24">
+    <path d="M2 9.200c0-.7.5-1.200 1.200-1.200h3.500l5-4.200c.8-.6 1.800-.1 1.800.9v14.600c0 1-1 1.500-1.800.9l-5-4.200H3.200c-.7 0-1.200-.5-1.200-1.200Z"/>
+    <path style="fill:var(--spark)" d="m16.900 8.200 2 2 2-2 1.500 1.500-2 2 2 2-1.500 1.500-2-2-2 2-1.500-1.500 2-2-2-2Z"/>
+  </symbol>
+
+  <!-- A small score beside each tab's title. Sigma: notes on a bell curve. -->
+  <symbol id="riff-sigma" viewBox="0 0 400 72">
+    <path style="fill:none;stroke:var(--stave);stroke-width:1" d="M0 12H400M0 24H400M0 36H400M0 48H400M0 60H400"/>
+    <path style="fill:none;stroke:var(--accent);stroke-width:2" d="M6 58.7L12 58.4L18 58.0L24 57.6L30 57.0L36 56.4L42 55.7L48 54.8L54 53.9L60 52.8L66 51.5L72 50.1L78 48.6L84 46.9L90 45.1L96 43.1L102 41.0L108 38.8L114 36.5L120 34.1L126 31.7L132 29.3L138 26.9L144 24.5L150 22.3L156 20.2L162 18.2L168 16.5L174 15.0L180 13.8L186 12.9L192 12.3L198 12.0L204 12.1L210 12.5L216 13.2L222 14.2L228 15.5L234 17.1L240 18.9L246 20.9L252 23.0L258 25.3L264 27.7L270 30.1L276 32.5L282 34.9L288 37.3L294 39.5L300 41.7L306 43.8L312 45.7L318 47.5L324 49.1L330 50.6L336 51.9L342 53.1L348 54.2L354 55.1L360 55.9L366 56.6L372 57.2L378 57.7L384 58.2L390 58.5"/>
+    <ellipse style="fill:var(--text);stroke:none" cx="28" cy="57.2329" rx="6.4" ry="4.6" transform="rotate(-22 28 57.2329)"/><ellipse style="fill:var(--text);stroke:none" cx="71" cy="50.3576" rx="6.4" ry="4.6" transform="rotate(-22 71 50.3576)"/><ellipse style="fill:var(--text);stroke:none" cx="114" cy="36.48" rx="6.4" ry="4.6" transform="rotate(-22 114 36.48)"/><ellipse style="fill:var(--text);stroke:none" cx="157" cy="19.8403" rx="6.4" ry="4.6" transform="rotate(-22 157 19.8403)"/><ellipse style="fill:var(--text);stroke:none" cx="200" cy="12" rx="6.4" ry="4.6" transform="rotate(-22 200 12)"/><ellipse style="fill:var(--text);stroke:none" cx="243" cy="19.8403" rx="6.4" ry="4.6" transform="rotate(-22 243 19.8403)"/><ellipse style="fill:var(--text);stroke:none" cx="286" cy="36.48" rx="6.4" ry="4.6" transform="rotate(-22 286 36.48)"/><ellipse style="fill:var(--text);stroke:none" cx="329" cy="50.3576" rx="6.4" ry="4.6" transform="rotate(-22 329 50.3576)"/><ellipse style="fill:var(--text);stroke:none" cx="372" cy="57.2329" rx="6.4" ry="4.6" transform="rotate(-22 372 57.2329)"/>
+  </symbol>
+  <!-- Where do I stand: a scale going up, one step at a time. -->
+  <symbol id="riff-standing" viewBox="0 -14 400 86">
+    <path style="fill:none;stroke:var(--stave);stroke-width:1" d="M0 12H400M0 24H400M0 36H400M0 48H400M0 60H400"/>
+    <path style="fill:none;stroke:var(--muted);stroke-width:1.8" d="M36 60V32M85 54V26M134 48V20M183 42V14M232 36V8M281 30V2M330 24V-4M379 18V-10"/>
+    <ellipse style="fill:var(--text);stroke:none" cx="30" cy="60" rx="6.4" ry="4.6" transform="rotate(-22 30 60)"/><ellipse style="fill:var(--text);stroke:none" cx="79" cy="54" rx="6.4" ry="4.6" transform="rotate(-22 79 54)"/><ellipse style="fill:var(--text);stroke:none" cx="128" cy="48" rx="6.4" ry="4.6" transform="rotate(-22 128 48)"/><ellipse style="fill:var(--text);stroke:none" cx="177" cy="42" rx="6.4" ry="4.6" transform="rotate(-22 177 42)"/><ellipse style="fill:var(--text);stroke:none" cx="226" cy="36" rx="6.4" ry="4.6" transform="rotate(-22 226 36)"/><ellipse style="fill:var(--text);stroke:none" cx="275" cy="30" rx="6.4" ry="4.6" transform="rotate(-22 275 30)"/><ellipse style="fill:var(--text);stroke:none" cx="324" cy="24" rx="6.4" ry="4.6" transform="rotate(-22 324 24)"/><ellipse style="fill:var(--text);stroke:none" cx="373" cy="18" rx="6.4" ry="4.6" transform="rotate(-22 373 18)"/>
+  </symbol>
+  <!-- Courses: two groups of joined notes, like the course cards. -->
+  <symbol id="riff-courses" viewBox="0 -14 400 86">
+    <path style="fill:none;stroke:var(--stave);stroke-width:1" d="M0 12H400M0 24H400M0 36H400M0 48H400M0 60H400"/>
+    <path style="fill:none;stroke:var(--muted);stroke-width:1.8" d="M40 54V6.0M82 42V3.9M124 48V1.8M166 36V-0.3"/><path style="fill:none;stroke:var(--accent);stroke-width:6" d="M40 6.0L166 -0.3"/><ellipse style="fill:var(--text);stroke:none" cx="34" cy="54" rx="6.4" ry="4.6" transform="rotate(-22 34 54)"/><ellipse style="fill:var(--text);stroke:none" cx="76" cy="42" rx="6.4" ry="4.6" transform="rotate(-22 76 42)"/><ellipse style="fill:var(--text);stroke:none" cx="118" cy="48" rx="6.4" ry="4.6" transform="rotate(-22 118 48)"/><ellipse style="fill:var(--text);stroke:none" cx="160" cy="36" rx="6.4" ry="4.6" transform="rotate(-22 160 36)"/>
+    <path style="fill:none;stroke:var(--muted);stroke-width:1.8" d="M236 42V-6.0M278 30V-8.1M320 36V-10.2M362 24V-12.3"/><path style="fill:none;stroke:var(--accent);stroke-width:6" d="M236 -6.0L362 -12.3"/><ellipse style="fill:var(--text);stroke:none" cx="230" cy="42" rx="6.4" ry="4.6" transform="rotate(-22 230 42)"/><ellipse style="fill:var(--text);stroke:none" cx="272" cy="30" rx="6.4" ry="4.6" transform="rotate(-22 272 30)"/><ellipse style="fill:var(--text);stroke:none" cx="314" cy="36" rx="6.4" ry="4.6" transform="rotate(-22 314 36)"/><ellipse style="fill:var(--text);stroke:none" cx="356" cy="24" rx="6.4" ry="4.6" transform="rotate(-22 356 24)"/>
+  </symbol>
+</svg>

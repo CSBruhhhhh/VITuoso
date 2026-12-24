@@ -1,17 +1,26 @@
 {# Partial: one card per course. Its five modules are five notes: higher = harder. #}
+{# The colour of a score. Very low is red too: in a course that easy everyone scores high, so
+   the average, and every cutoff with it, goes up. The scale starts at 1, so "too easy" ends
+   at 1.5. style.css has one rule per name, and the words say the same as the colours. #}
+{% set bands = [
+  (1.5, "too-easy", "Too easy: expect high averages"), (2, "easy", "Easy"), (3, "fair", "Manageable"),
+  (4, "tough", "Tough"), (6, "brutal", "Very hard"),
+] %}
+{% macro band(score, part) %}{% for limit, name, words in bands if score < limit %}{% if loop.first %}{{ name if part == "name" else words }}{% endif %}{% endfor %}{% endmacro %}
+
 {% if courses %}
   <div class="course-list">
     {% for course in courses %}
-      <article class="card course">
+      <article class="card course" id="course-{{ course.code }}" tabindex="0">
         <div class="course-head">
           <div>
             <h3 class="course-name">{{ course.name }}</h3>
             <p class="muted">
-              {{ course.code }}{% if course.hours_median is not none %}, {{ "%g"|format(course.hours_median) }} hours a week{% endif %},
+              {{ course.code }}{% if course.hours_median is not none %}, {{ "%g"|format(course.hours_median) }} hour{% if course.hours_median != 1 %}s{% endif %} a week{% endif %},
               {% if course.review_count == 1 %}1 review{% else %}{{ course.review_count }} reviews{% endif %}
             </p>
           </div>
-          <p class="score"><strong>{{ course.difficulty }}</strong> <span class="muted">out of 5</span></p>
+          <p class="score band-{{ band(course.difficulty, "name") }}"><strong>{{ course.difficulty }}</strong> <span class="score-words">{{ band(course.difficulty, "words") }}</span></p>
         </div>
 
         {# The beam slants the same way as the notes, but less steeply, as in printed music.
@@ -29,8 +38,9 @@
           <div class="tune-stave">
             {% for line in range(1, 6) %}<span class="tune-line" style="--score: {{ line }}"></span>{% endfor %}
             <span class="tune-beam" id="beam-{{ course.code }}"></span>
+            {# data-mark is for the sound: scores 1 to 5 are spread over marks 40 to 100. #}
             {% for m in course.modules %}
-              <span class="tune-note" id="note-{{ course.code }}-{{ m.module }}" style="--i: {{ loop.index0 }}; --score: {{ m.difficulty }}"></span>
+              <span class="tune-note band-{{ band(m.difficulty, "name") }}" id="note-{{ course.code }}-{{ m.module }}" data-mark="{{ (40 + (m.difficulty - 1) * 15)|round(1) }}" style="--i: {{ loop.index0 }}; --score: {{ m.difficulty }}"></span>
             {% endfor %}
           </div>
         </div>
@@ -44,8 +54,8 @@
           </thead>
           <tbody>
             <tr class="module-scores">
-              <th scope="row">Difficulty</th>
-              {% for m in course.modules %}<td>{{ m.difficulty }}</td>{% endfor %}
+              <th scope="row">Out of 5</th>
+              {% for m in course.modules %}<td class="band-{{ band(m.difficulty, "name") }}">{{ m.difficulty }}</td>{% endfor %}
             </tr>
             <tr>
               <th scope="row">Tested in</th>
@@ -57,6 +67,15 @@
             </tr>
           </tbody>
         </table>
+
+        <div class="course-tools">
+          {# slots.js opens the sound waves from this button. The id lets HTMX keep the focus here. #}
+          <button type="button" class="slot-button" id="slot-{{ course.code }}" data-course="{{ course.code }}" aria-expanded="false">
+            <svg class="icon" aria-hidden="true"><use href="/static/icons.svg?v=2#waves"/></svg><span>FAT slot: <strong>{{ course.slot or "not sure" }}</strong></span>
+          </button>
+          {# pins.js changes the text and aria-pressed when the course is pinned. #}
+          <button type="button" class="pin-toggle" data-pin="{{ course.code }}" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg?v=2#pin"/></svg><span>Pin</span></button>
+        </div>
       </article>
     {% endfor %}
   </div>

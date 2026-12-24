@@ -5,11 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}VITuoso{% endblock %}</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=Instrument+Sans:wght@400..700&family=Libre+Bodoni:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/static/style.css?v=10">
+  <link rel="stylesheet" href="/static/style.css?v=29">
   <script src="https://unpkg.com/htmx.org@2.0.4"></script>
 </head>
 <body>
@@ -26,6 +23,7 @@
         <path d="M0 14 L100 0 V40 H93 V19 L7 31 V40 H0 Z"/>
       </svg></span></h1>
       <p class="tagline">Become a VITuoso.</p>
+      <button type="button" class="sound-switch" id="sound-switch" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg?v=2#sound-off"/></svg><span>Sound: off</span></button>
       <span class="data-pill">Simulated data</span>
     </div>
   </header>
@@ -36,7 +34,8 @@
 
   <footer class="site-footer">
     <div class="container">
-      Predictions are statistical estimates from crowdsourced/simulated aggregates. Not official. VITuoso never logs into VTOP and stores no individual marks.
+      Estimates from simulated data, not official. VITuoso never logs in to VTOP and never stores your marks.
+      <a href="/docs">API docs</a>
     </div>
   </footer>
 

@@ -9,7 +9,7 @@ TABLES = """
 CREATE TABLE IF NOT EXISTS courses (
   code TEXT PRIMARY KEY,
   name TEXT NOT NULL,
-  theory_credits REAL NOT NULL,   -- lectures + tutorials
+  theory_credits REAL NOT NULL,   -- lectures + tutorials, 0 = lab-only course
   lab_credits REAL NOT NULL       -- 0 = theory-only course
 );
 
@@ -86,27 +86,42 @@ def get_db():
 
 # --- Reading. The ? marks keep user input as data, so it can never run as SQL. ---
 
-def get_courses(db):
-    """Return every course, sorted by code.
+# Why these two are worked out here: storing them as well as the credits would mean columns
+# that could disagree.
+COURSE_COLUMNS = "*, lab_credits > 0 AS has_lab, theory_credits = 0 AS lab_only"
 
-    Why has_lab is worked out here: storing it as well as the credits would mean
-    two columns that could disagree.
+
+def get_courses(db):
+    """Return every course, sorted by code."""
+    return db.execute(f"SELECT {COURSE_COLUMNS} FROM courses ORDER BY code").fetchall()
+
+
+def get_reviewed_courses(db):
+    """Return the courses that have at least one review, sorted by code.
+
+    Why: most of the 300 or so courses have none, and a page of empty cards helps nobody.
     """
     return db.execute(
-        "SELECT *, lab_credits > 0 AS has_lab FROM courses ORDER BY code"
+        f"""SELECT {COURSE_COLUMNS} FROM courses
+            WHERE code IN (SELECT course_code FROM reviews) ORDER BY code"""
     ).fetchall()
 
 
 def get_course(db, code):
     """Return one course, or None if the code is unknown."""
     return db.execute(
-        "SELECT *, lab_credits > 0 AS has_lab FROM courses WHERE code = ?", (code,)
+        f"SELECT {COURSE_COLUMNS} FROM courses WHERE code = ?", (code,)
     ).fetchone()
 
 
 def get_faculty(db, faculty_id):
     """Return one faculty member, or None if the id is unknown."""
     return db.execute("SELECT * FROM faculty WHERE id = ?", (faculty_id,)).fetchone()
+
+
+def get_all_faculty(db):
+    """Return every faculty label, for the form that adds a class."""
+    return db.execute("SELECT * FROM faculty ORDER BY label").fetchall()
 
 
 def get_course_faculty(db, code):

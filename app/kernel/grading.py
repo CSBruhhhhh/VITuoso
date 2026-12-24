@@ -107,6 +107,22 @@ def score_at_rank(rank, mean, sd, n):
     return mean + sd * z
 
 
+def s_line(mean, sd):
+    """Return the normal S cutoff: mean + 1.5 SD, but never below 90."""
+    return rounded_cutoff(max(S_MINIMUM, mean + S_OFFSET * sd))
+
+
+def s_goes_by_rank(mean, sd, n):
+    """Return whether S goes to the top 3 or top 5% instead of everyone above the S line.
+
+    Why: that happens when nobody reaches the line, because it is above 100 or because
+    the best student is expected to fall short.
+    """
+    if n <= SMALL_CLASS:
+        return False
+    return rounded_cutoff(score_at_rank(1, mean, sd, n)) < s_line(mean, sd)
+
+
 def s_cutoff(mean, sd, n):
     """Return the S cutoff as a whole number.
 
@@ -115,10 +131,8 @@ def s_cutoff(mean, sd, n):
     student is expected to fall short), S goes to the top 3 students or top 5%,
     as long as they scored at least 80.
     """
-    line = rounded_cutoff(max(S_MINIMUM, mean + S_OFFSET * sd))
-    best_score = rounded_cutoff(score_at_rank(1, mean, sd, n))
-    if best_score >= line:
-        return line
+    if not s_goes_by_rank(mean, sd, n):
+        return s_line(mean, sd)
     last_rank = max(S_TOP_STUDENTS, math.ceil(S_TOP_FRACTION * n))
     return rounded_cutoff(max(S_TOP_MINIMUM, score_at_rank(last_rank, mean, sd, n)))
 

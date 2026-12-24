@@ -1,0 +1,20 @@
+{# Partial: shown instead of a prediction for lab-only courses, which use the same marks everywhere. #}
+<h3 class="result-title">{{ course.name }}</h3>
+<p class="muted">Lab-only course, so there is nothing to predict</p>
+<p class="fixed-intro">
+  VIT grades lab-only courses with fixed marks, the same for every class and faculty.
+</p>
+<ul class="readouts">
+  <li class="readout-fail">
+    <span class="grade-letter">F</span>
+    <strong class="readout-number">&lt;{{ cutoffs.E }}</strong>
+    <span class="readout-range">fail</span>
+  </li>
+  {% for grade in ["E", "D", "C", "B", "A", "S"] %}
+    <li>
+      <span class="grade-letter">{{ grade }}</span>
+      <strong class="readout-number">{{ cutoffs[grade] }}</strong>
+      <span class="readout-range">and above</span>
+    </li>
+  {% endfor %}
+</ul>

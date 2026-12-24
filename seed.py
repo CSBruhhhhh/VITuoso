@@ -4,15 +4,21 @@ Run it with: python seed.py
 Warning: it clears everything in the database first.
 """
 
+import csv
 import random
+from pathlib import Path
 
 from app import db as database
 
 RANDOM_SEED = 42  # the same seed always gives the same "random" data
 
-# The credits are real, from VIT's 2026-27 B.Tech CSE curriculum:
+# Every other course, with real codes, names and credits from VIT's public curricula. They
+# get no invented classes, so the app says "no past classes yet" for them.
+COURSE_LIST = Path(__file__).parent / "data" / "courses.csv"
+
+# The demo courses. Their codes, names and credits are just as real, from curricula such as
 # https://vit.ac.in/wp-content/uploads/2026/08/BAI-2026-2027.pdf
-# Everything after them is invented.
+# Everything after the credits is invented.
 COURSES = [
     # code, name, theory credits, lab credits, difficulty of modules 1-5, hours, reviewers
     ("BACSE103", "Computation Structures", 3, 1, [3.0, 3.4, 3.9, 3.6, 4.1], 6, 12),
@@ -21,6 +27,17 @@ COURSES = [
     ("BACSE106", "Operating Systems", 3, 1, [2.6, 3.9, 4.1, 3.8, 3.0], 7, 13),
     ("BAMAT205", "Discrete Mathematics", 4, 0, [2.5, 3.9, 4.1, 3.4, 3.2], 5, 9),
     ("BAPHY105", "Engineering Physics", 3, 1, [2.9, 3.9, 3.6, 3.0, 3.1], 4, 4),
+    # First-semester courses. New ones go at the end, so older classes stay the same.
+    ("BAMAT101", "Multivariable Calculus and Differential Equations", 3, 1, [2.8, 3.6, 4.0, 4.3, 4.4], 7, 16),
+    ("BAENG101", "Technical English Communication", 3, 1, [1.6, 2.0, 2.2, 1.9, 2.4], 2, 9),
+    ("BAEEE101", "Basic Engineering", 3, 1, [2.5, 3.4, 3.0, 3.8, 3.6], 4, 11),
+    ("BACHY105", "Applied Chemistry", 3, 1, [2.7, 3.1, 3.5, 2.9, 3.7], 4, 12),
+    ("BACHY106", "Chemistry for Electrical and Electronics Engineering", 3, 1, [2.6, 3.3, 3.2, 3.5, 3.4], 4, 7),
+    ("BACHY107", "Applied Chemistry for Electronics Engineering", 3, 1, [3.0, 2.8, 3.6, 3.3, 3.8], 4, 7),
+    ("BACHY109", "Applied Chemistry for Engineers", 3, 1, [2.4, 3.0, 3.3, 3.6, 3.2], 4, 6),
+    ("BACHY103", "Chemistry for Civil Engineers", 3, 1, [2.5, 2.9, 3.4, 3.1, 3.5], 4, 5),
+    # Lab-only: graded with fixed marks and no modules, so there is nothing to invent.
+    ("BACSE101", "Problem Solving Using Python", 0, 2, None, None, None),
 ]
 FACULTY = [f"Faculty {letter}" for letter in "ABCDEFGH"]
 # Invented marking reports: how many students picked each style, in every course.
@@ -44,6 +61,15 @@ SEMESTERS = [
 def clamp(value, low, high):
     """Keep a value between low and high, so random extremes stay realistic."""
     return max(low, min(high, value))
+
+
+def read_course_list():
+    """Return the courses without demo data, as rows ready for the database."""
+    with open(COURSE_LIST, encoding="utf-8", newline="") as file:
+        return [
+            (row["code"], row["name"], float(row["theory_credits"]), float(row["lab_credits"]))
+            for row in csv.DictReader(file)
+        ]
 
 
 def add_classes(db, rng, code):
@@ -80,7 +106,7 @@ def add_reviews(db, rng, code, module_difficulty, hours, reviewers):
             database.add_review(
                 db, code, module, difficulty,
                 notes_enough=rng.random() > (difficulty - 1) / 5,
-                hours_per_week=clamp(round(rng.gauss(hours, 1.5) * 2) / 2, 0, 40),
+                hours_per_week=clamp(round(rng.gauss(hours, 1.5) * 2) / 2, 0, 25),
             )
 
 
@@ -99,15 +125,16 @@ def add_marking_counts(db, code):
                 )
 
 
-def fill(db):
+def fill(db, random_seed=RANDOM_SEED):
     """Clear the database and fill it with simulated data.
 
+    random_seed: backtest.py passes others, to test on many invented data sets.
     Why its own random generators: tests get exactly the same data as the demo, and
     changing the invented reviews does not change the invented classes.
     Why the tables are dropped: an older database file may have different columns.
     """
-    class_rng = random.Random(RANDOM_SEED)
-    review_rng = random.Random(RANDOM_SEED + 1)
+    class_rng = random.Random(random_seed)
+    review_rng = random.Random(random_seed + 1)
     # Tables that point at other tables must go first. marking_reports is an old table
     # that held single reports, so it is removed from older database files too.
     for table in ("marking_reports", "marking_counts", "reviews", "class_stats",
@@ -119,9 +146,11 @@ def fill(db):
         db.executemany(
             """INSERT INTO courses (code, name, theory_credits, lab_credits)
                VALUES (?, ?, ?, ?)""",
-            [course[:4] for course in COURSES],
+            [course[:4] for course in COURSES] + read_course_list(),
         )
-    for code, _, _, _, module_difficulty, hours, reviewers in COURSES:
+    for code, _, theory_credits, _, module_difficulty, hours, reviewers in COURSES:
+        if theory_credits == 0:
+            continue
         add_classes(db, class_rng, code)
         add_reviews(db, review_rng, code, module_difficulty, hours, reviewers)
         add_marking_counts(db, code)
@@ -130,13 +159,13 @@ def fill(db):
 def print_summary(db):
     """Print what was created, so it is obvious that seeding worked."""
     print("Filled vituoso.db with SIMULATED data (no real classes or people):")
-    for course in database.get_courses(db):
-        code = course["code"]
+    for code, *_ in COURSES:
         print(
             f"  {code}: {len(database.get_course_faculty(db, code))} faculty, "
             f"{len(database.get_class_stats(db, code))} past classes, "
             f"{len(database.get_reviews(db, code))} module reviews"
         )
+    print(f"  and {len(read_course_list())} more real VIT courses, without any data yet")
 
 
 if __name__ == "__main__":

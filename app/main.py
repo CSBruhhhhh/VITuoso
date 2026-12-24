@@ -24,12 +24,24 @@ async def lifespan(app):
     yield
 
 
+# The groups on the /docs page, in the order someone would try them.
+TAGS = [
+    {"name": "Sigma", "description": "Predict the grade cutoffs for a course and faculty."},
+    {"name": "Where do I stand", "description": "The FAT mark you need for each grade."},
+    {"name": "Course difficulty", "description": "Module scores from anonymous reviews."},
+    {"name": "Courses", "description": "Courses, their faculty and past classes."},
+    {"name": "Marking style", "description": "Report how a faculty marks. Never shown, only counted."},
+]
+
 app = FastAPI(
     title="VITuoso",
     description=(
         "Predicts VIT grade cutoffs from past class averages. "
-        "The demo data is **simulated**, and predictions are estimates, not official."
+        "The demo data is **simulated**, and predictions are estimates, not official.\n\n"
+        "**To try it:** open `GET /api/cutoffs`, press *Try it out*, then *Execute*. "
+        "Every request is already filled in with an example."
     ),
+    openapi_tags=TAGS,
     version="1.0",
     lifespan=lifespan,
 )

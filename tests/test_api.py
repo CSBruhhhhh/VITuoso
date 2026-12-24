@@ -1,10 +1,15 @@
 """Tests for every endpoint, using a temporary database with the simulated data."""
 
+import re
+from xml.etree import ElementTree
+
 import pytest
 from fastapi.testclient import TestClient
 
 import seed
 from app import db as database
+from app import spam
+from app.branches import get_branches
 from app.main import app
 from app.parts.marking import STYLE_SHIFT
 
@@ -31,6 +36,7 @@ def db():
 def client(db):
     """A pretend browser whose requests use the temporary database."""
     app.dependency_overrides[database.get_db] = lambda: db
+    spam.recent.clear()  # reviews from other tests must not count towards the limit
     yield TestClient(app)
     app.dependency_overrides.clear()
 
@@ -43,10 +49,35 @@ def first_faculty(client, course="BACSE105"):
 # --- Courses and class stats ---
 
 def test_list_courses(client):
-    """All six courses are listed, and only Discrete Maths has no lab."""
+    """Every course is listed once, with believable credits."""
     courses = client.get("/api/courses").json()
-    assert len(courses) == 6
-    assert [c["code"] for c in courses if not c["has_lab"]] == ["BAMAT205"]
+    assert len(courses) == len({course["code"] for course in courses}) > 300
+    assert "BAMAT205" in [c["code"] for c in courses if not c["has_lab"]]
+    for course in courses:
+        assert 1 <= course["theory_credits"] + course["lab_credits"] <= 5
+        assert course["name"].strip() == course["name"] != ""
+
+
+def test_a_course_without_classes_says_so(client):
+    """Most courses have no data. Adding the first class makes Sigma start predicting."""
+    url = "/ui/cutoffs?course=BACSE302&faculty_id="
+    assert "no past classes yet" in client.get(url).text
+    assert "No past classes yet" in client.get("/ui/faculty?course=BACSE302").text
+    assert "BACSE302" not in client.get("/ui/difficulty").text
+
+    # Where do I stand already works, with the student's own class stats.
+    marks = {**MARKS, "course": "BACSE302", **CLASS_STATS}
+    assert client.post("/api/standing", json=marks).status_code == 200
+
+    new_class = {"course": "BACSE302", "faculty_id": 1, "semester": "Fall 2025", **CLASS_STATS}
+    assert client.post("/api/class-stats", json=new_class).status_code == 201
+    assert "Low confidence" in client.get(url + "1").text
+
+
+def test_chosen_faculty_stays_chosen(client):
+    """Changing course keeps the faculty if they teach the new course too."""
+    options = client.get("/ui/faculty?course=BAMAT101&faculty_id=3").text
+    assert '<option value="3" selected>' in options
 
 
 def test_list_faculty(client):
@@ -54,6 +85,98 @@ def test_list_faculty(client):
     faculty = client.get("/api/courses/BACSE105/faculty").json()
     assert 4 <= len(faculty) <= 6
     assert all(person["label"].startswith("Faculty ") for person in faculty)
+
+
+def test_stats_form(client):
+    """The page's form saves a class, refuses an exact repeat and explains mistakes."""
+    form = {"course": "BACSE105", "faculty_id": first_faculty(client), "semester": "Fall 2022",
+            "mean": "78", "sd": "7", "n": "60"}
+    saved = client.post("/ui/class-stats", data=form)
+    assert saved.headers["HX-Trigger"] == "stats-added"
+    assert "Fall 2022 was added to BACSE105" in saved.text
+    assert "already sent" in client.post("/ui/class-stats", data=form).text
+    assert "Class SD:" in client.post("/ui/class-stats", data={**form, "sd": "99"}).text
+    future = client.post("/ui/class-stats", data={**form, "semester": "Fall 2099"}).text
+    assert "Fall 2099 has not started yet." in future
+
+
+def test_class_stats_have_their_own_limit(client):
+    """Five classes an hour, and reviews do not use them up."""
+    assert client.post("/api/reviews", json=REVIEW).status_code == 201
+    body = {"course": "BACSE105", "faculty_id": first_faculty(client), **CLASS_STATS}
+    codes = [
+        client.post("/api/class-stats", json={**body, "semester": f"Fall {year}"}).status_code
+        for year in range(2015, 2021)
+    ]
+    assert codes == [201] * 5 + [429]
+
+
+def test_real_classes_are_shown_but_not_learned_from(client, db):
+    """The four real classes are labelled, and none of them is in Sigma's data."""
+    real = client.get("/api/real-classes").json()
+    assert len(real) == 4
+    for item in real:
+        faculty_id = first_faculty(client, item["course"])
+        page = client.get(f"/ui/cutoffs?course={item['course']}&faculty_id={faculty_id}").text
+        assert "Real class" in page and str(item["mean"]) in page
+        rows = database.get_class_stats(db, item["course"])
+        assert item["mean"] not in [row["mean"] for row in rows]
+    other = client.get(f"/ui/cutoffs?course=BACSE105&faculty_id={first_faculty(client)}").text
+    assert "Real class" not in other
+
+
+def test_courses_can_be_filtered_by_semester(client):
+    """The API and the page agree on which courses are in each semester."""
+    second = {course["code"] for course in client.get("/api/courses?semester=2").json()}
+    assert "BACSE105" in second and "BAMAT101" not in second
+    page = client.get("/ui/difficulty?semester=2").text
+    assert "BACSE105" in page and "BAMAT101" not in page
+    assert client.get("/api/courses?semester=3").status_code == 422
+    # Later courses are in neither, because we do not know their semester.
+    first = {course["code"] for course in client.get("/api/courses?semester=1").json()}
+    assert "BACSE302" not in first | second
+
+
+def test_page_explains_when_s_goes_by_rank(client):
+    """With an average of 86 and SD 10 the S line is 101, so S goes to the top 3."""
+    hard = client.post("/ui/standing", data={**MARKS, "mean": 86, "sd": 10, "n": 60}).text
+    assert "Why S is" in hard and "top 3 students" in hard
+    usual = client.post("/ui/standing", data={**MARKS, "mean": 78, "sd": 7, "n": 60}).text
+    assert "Why S is" not in usual
+
+
+def test_every_branch_starts_with_courses_we_have(client):
+    """A typo in branches.py would pin a course that does not exist."""
+    known = {course["code"] for course in client.get("/api/courses").json()}
+    page = client.get("/").text
+    for branch in get_branches():
+        assert set(branch["courses"]) <= known
+        assert branch["name"] in page
+
+
+def test_data_science_branch():
+    """CSE (Data Science) starts with the five courses it really has."""
+    branch = next(b for b in get_branches() if b["name"] == "SCOPE: CSE (Data Science)")
+    assert set(branch["courses"]) == {"BAMAT101", "BACHY105", "BAENG101", "BAEEE101", "BACSE101"}
+    assert branch["checked"]
+
+
+def test_lab_only_courses_use_fixed_marks(client, db):
+    """Python has no CATs or modules, so only its fixed marks are shown."""
+    page = client.get("/ui/cutoffs?course=BACSE101&faculty_id=").text
+    assert "fixed marks" in page
+    assert "Same for every faculty" in client.get("/ui/faculty?course=BACSE101").text
+    assert "Problem Solving Using Python" not in client.get("/ui/difficulty").text
+
+    refused = [
+        client.get("/api/cutoffs?course=BACSE101&faculty_id=1"),
+        client.get("/api/courses/BACSE101/difficulty"),
+        client.post("/api/standing", json={**MARKS, **CLASS_STATS, "course": "BACSE101"}),
+        client.post("/api/reviews", json={**REVIEW, "course": "BACSE101"}),
+    ]
+    for response in refused:
+        assert response.status_code == 422
+        assert "S 90, A 80, B 70, C 60, D 55, E 50" in response.text
 
 
 def test_adding_class_stats_changes_the_prediction(client):
@@ -65,12 +188,12 @@ def test_adding_class_stats_changes_the_prediction(client):
                  "semester": "Fall 2022", **CLASS_STATS}
     assert client.post("/api/class-stats", json=new_class).status_code == 201
     assert client.get(url).json()["k"] == before + 1
-    # The same class cannot be added twice.
-    assert client.post("/api/class-stats", json=new_class).status_code == 409
+    # Each class can only be added once, even with other numbers.
+    assert client.post("/api/class-stats", json={**new_class, "mean": 60}).status_code == 409
 
 
 @pytest.mark.parametrize(
-    "change", [{"mean": 101}, {"mean": -1}, {"sd": 0}, {"sd": 41}, {"n": 4}]
+    "change", [{"mean": 101}, {"mean": 29}, {"sd": 0}, {"sd": 26}, {"n": 4}, {"n": 201}]
 )
 def test_impossible_class_stats_are_rejected(client, change):
     """Each limit in the spec is checked before anything is saved."""
@@ -78,7 +201,7 @@ def test_impossible_class_stats_are_rejected(client, change):
     assert client.post("/api/class-stats", json={**body, **change}).status_code == 422
 
 
-@pytest.mark.parametrize("semester", ["   ", "2025", "Fall", "Summer 2025", "Fall 25"])
+@pytest.mark.parametrize("semester", ["   ", "2025", "Fall", "Summer 2025", "Fall 25", "Fall 2099"])
 def test_unreadable_semesters_are_rejected(client, semester):
     """Sigma has to know how old a class is, so only "Fall 2025" style is allowed."""
     body = {"course": "BACSE105", "faculty_id": 1, "semester": semester, **CLASS_STATS}
@@ -197,6 +320,35 @@ def test_adding_a_review_is_counted(client):
     assert 1 <= after["difficulty"] <= 5
 
 
+def test_the_same_review_cannot_be_repeated(client):
+    """An exact copy is refused, but a review of another module is fine."""
+    assert client.post("/api/reviews", json=REVIEW).status_code == 201
+    repeat = client.post("/api/reviews", json=REVIEW)
+    assert repeat.status_code == 429
+    assert "already sent" in repeat.text
+    assert client.post("/api/reviews", json={**REVIEW, "module": 4}).status_code == 201
+
+
+def test_only_five_reviews_an_hour(client, db):
+    """The page and the API share one limit, and a refused review is not saved."""
+    for module in range(1, 6):
+        assert client.post("/api/reviews", json={**REVIEW, "module": module}).status_code == 201
+    saved = len(database.get_reviews(db, REVIEW["course"]))
+    sixth = {**REVIEW, "difficulty": 1}
+    assert client.post("/api/reviews", json=sixth).status_code == 429
+    page = client.post("/ui/reviews", data=sixth)
+    assert "limit of 5 an hour" in page.text
+    assert "HX-Trigger" not in page.headers
+    assert len(database.get_reviews(db, REVIEW["course"])) == saved
+
+
+def test_refused_reviews_do_not_use_up_the_limit(client):
+    """A mistake, like an unknown course, must not count as one of the five."""
+    for _ in range(6):
+        client.post("/api/reviews", json={**REVIEW, "course": "NOPE"})
+    assert client.post("/api/reviews", json=REVIEW).status_code == 201
+
+
 def test_fat_slot_makes_late_modules_harder(client):
     """An early slot raises Module 5, not Module 1. A made-up slot is refused."""
     url = "/api/courses/BACSE105/difficulty"
@@ -206,7 +358,21 @@ def test_fat_slot_makes_late_modules_harder(client):
     assert early["modules"][0] == late["modules"][0]
     assert early["difficulty"] > late["difficulty"]
     assert client.get(url, params={"slot": "Z9"}).status_code == 422
-    assert client.get("/ui/difficulty?slot=A1").status_code == 200
+
+
+def test_every_course_has_its_own_fat_slot(client):
+    """An A1 slot for one course must not make the others harder."""
+    def note(page, code, module=5):
+        return page.split(f'id="note-{code}-{module}"')[1].split(">")[0]
+
+    before = client.get("/ui/difficulty").text
+    after = client.get("/ui/difficulty?slots=BACSE105:A1,BAMAT101:G2").text
+    assert note(after, "BACSE105") != note(before, "BACSE105")
+    assert note(after, "BAMAT101") == note(before, "BAMAT101")  # G2 adds nothing
+    assert note(after, "BACSE106") == note(before, "BACSE106")
+    assert "FAT slot: <strong>A1</strong>" in after
+    # Nonsense is ignored instead of breaking the page.
+    assert client.get("/ui/difficulty?slots=,x:Z9,BACSE105,:A1").text == before
 
 
 def test_no_reviews_at_all(client, db):
@@ -219,10 +385,10 @@ def test_no_reviews_at_all(client, db):
 
 
 @pytest.mark.parametrize("change", [
-    {"difficulty": 6}, {"difficulty": 0}, {"hours_per_week": 41}, {"module": 0}, {"module": 6},
+    {"difficulty": 6}, {"difficulty": 0}, {"hours_per_week": 25.5}, {"module": 0}, {"module": 6},
 ])
 def test_impossible_reviews_are_rejected(client, change):
-    """Ratings outside 1-5 modules outside 1-5, or more than 40 hours are refused."""
+    """Ratings outside 1-5 modules outside 1-5, or more than 25 hours are refused."""
     assert client.post("/api/reviews", json={**REVIEW, **change}).status_code == 422
 
 
@@ -323,6 +489,16 @@ def test_fat_slot_is_labelled_as_an_estimate(client):
     assert "Estimate" in client.get("/").text
 
 
+def test_every_icon_exists(client):
+    """The icon file is valid, and has every icon that the pages ask for."""
+    file = ElementTree.fromstring(client.get("/static/icons.svg").text)
+    icons = {symbol.get("id") for symbol in file.iter("{http://www.w3.org/2000/svg}symbol")}
+    pages = client.get("/").text + client.get("/ui/difficulty").text
+    used = set(re.findall(r"icons\.svg[^#\"]*#([a-z-]+)", pages))
+    assert len(used) > 5
+    assert used <= icons
+
+
 def test_page_pieces(client):
     """Each piece HTMX asks for contains the right content."""
     faculty_id = first_faculty(client)
@@ -330,6 +506,24 @@ def test_page_pieces(client):
     cards = client.get(f"/ui/cutoffs?course=BACSE105&faculty_id={faculty_id}").text
     assert "High confidence" in cards or "Medium confidence" in cards or "Low confidence" in cards
     assert "Operating Systems" in client.get("/ui/difficulty").text
+
+
+def test_sigma_shows_the_pass_and_fail_marks(client):
+    """E has its own cutoff, and F is described as everything below it."""
+    page = client.get(f"/ui/cutoffs?course=BACSE105&faculty_id={first_faculty(client)}").text
+    assert "--mark-e: 50" in page
+    assert "&lt;50" in page
+    assert "below the E cutoff" in page
+    assert "--from: 40" in page
+
+
+def test_a_very_hard_course_still_has_room_for_f(client, db):
+    """If E is far below 50, the chart starts at 0 so that F can still be seen."""
+    with db:
+        db.execute("UPDATE class_stats SET mean = 52, sd = 12 WHERE course_code = 'BACSE105'")
+    page = client.get(f"/ui/cutoffs?course=BACSE105&faculty_id={first_faculty(client)}").text
+    assert "--from: 0" in page
+    assert "average − 2 SD" in page
 
 
 def test_standing_form_accepts_empty_boxes(client):

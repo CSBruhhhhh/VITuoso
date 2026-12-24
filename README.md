@@ -2,11 +2,40 @@
 
 *Become a VITuoso.*
 
+[![tests](https://github.com/CSBruhhhhh/VITuoso/actions/workflows/tests.yml/badge.svg)](https://github.com/CSBruhhhhh/VITuoso/actions/workflows/tests.yml)
+
 **Chaitanya Shukla** · Registration number: 26BDS0119
 
 VITuoso predicts VIT grade cutoffs for a course and faculty, and shows how sure it is.
 
-> All class stats and reviews in this project are **simulated**. Faculty appear only as "Faculty A" to "Faculty H".
+> The classes and reviews Sigma learns from are **simulated**, and faculty appear only as "Faculty A" to
+> "Faculty H". The only real data is four of my own classes, used to check the grading rules.
+
+## Does it work?
+
+**The grading rules: yes, on real classes.** VIT published the average, SD and cutoffs of four of my
+own first-semester classes. From the average and SD alone, VITuoso works out all 20 of their A to E
+cutoffs exactly. S is harder, because it went to the top 3 students, so it is an estimate.
+
+| Real class (Fall 2026) | Average | SD | A to E correct | S: VIT / VITuoso |
+|---|---|---|---|---|
+| Applied Chemistry | 89.82 | 6.05 | 5 of 5 | 97 / 99 |
+| Basic Engineering | 85.00 | 5.92 | 5 of 5 | 93 / 94 |
+| Technical English | 82.93 | 4.40 | 5 of 5 | 89 / 90 |
+| Multivariable Calculus | 85.80 | 10.04 | 5 of 5 | 97 / 97 |
+
+**Sigma's predictions: yes, but only tested on simulated classes.** `python backtest.py` hides each
+past class, predicts it from the others, and measures how many marks the A to D cutoffs are off:
+
+| Average error in marks | Classes | Sigma | Course average | Faculty's own average |
+|---|---|---|---|---|
+| Demo data | 234 | **1.96** | 3.04 | 1.97 |
+| 30 other simulated data sets | 7,409 | **1.98** | 3.24 | 1.99 |
+
+Sigma is about 35–39% better than just using the course average. It only ties with the faculty's own
+average, except when the faculty has a single other class (2.27 against 2.37). The simulation gives every
+faculty a habit, which is exactly what Sigma looks for, so real classes would be a harder test. Its 90%
+range contained the hidden class average 87% of the time.
 
 ## The problem
 
@@ -20,23 +49,34 @@ the cutoffs before that, from past classes.
 
 ### Sigma: predict the cutoffs
 Pick a course and faculty to see the class's predicted bell curve, with a low, middle and high
-cutoff for each grade. The course and faculty lists can be searched, so "dsa" finds Data
-Structures and Algorithms.
+cutoff for each grade, and the mark below which you fail. The course and faculty lists can be
+searched, so "dsa" finds Data Structures and Algorithms. If you know a class's average and SD, you
+can add it, and Sigma uses it straight away.
 
 ![Bell curve with a line at each grade's cutoff, and the likely range for each](docs/sigma.png)
 
 ### Where do I stand: FAT marks needed
 Enter your marks so far to see the FAT mark each grade needs. Each grade is a piano key: a
-longer key means you need more marks.
+longer key means you need more marks. It works for every course if you know your class's average and SD.
 
 ![Piano keys whose lengths show the FAT mark needed for each grade](docs/standing.png)
 
 ### Courses: difficulty by module
 Anonymous reviews give each module a difficulty score, and say whether good notes were
 enough. The course score is a weighted average of its modules. Each module is a note, and a
-higher note is a harder module.
+higher note is a harder module. Green is easy, yellow is tough and red is very hard. Each course has
+its own FAT slot, because FATs run in slot order.
 
 ![Five notes per course, one for each module's difficulty](docs/courses.png)
+
+### My courses
+Pick your school and branch once, like SCOPE: CSE (Data Science), and its usual first-semester
+courses are pinned for quick access. You can add or remove any course. For four schools we could not
+find the list, and the page says so.
+
+There are 313 real courses, with their codes, names and credits taken from VIT's public curriculum
+PDFs for 2025-26 and 2026-27 (`data/courses.csv`). 14 of them have demo data. The rest say "no past
+classes yet" until someone adds one.
 
 ## How Sigma works
 
@@ -102,7 +142,7 @@ projects pile up.
 
 Modules 4 and 5 count most. You learn them just before the FATs, while every other subject
 is finishing too. FATs run in slot order (A1, A2, B1, B2 and so on), so an early slot leaves
-less time to catch up. Choosing your slot adds up to 0.5 to Module 5's difficulty and 0.25 to
+less time to catch up. Choosing a course's slot adds up to 0.5 to Module 5's difficulty and 0.25 to
 Module 4's: the full amount for A1, down to nothing for G2.
 
 ## Grading rules used
@@ -128,6 +168,8 @@ sections 9.1, 9.4, 9.5 and 9.7.
   counts 75% theory and 25% lab, while OOP has 2 of each, so it counts 50/50. The credits
   come from VIT's [2026–27 CSE curriculum](https://vit.ac.in/wp-content/uploads/2026/08/BAI-2026-2027.pdf).
 - Passing also needs 40 in the FAT, and 50 in the lab if there is one.
+- Lab-only courses, like Problem Solving Using Python, always use the fixed cutoffs above. So there
+  is nothing to predict, and "Where do I stand" and the module reviews leave them out.
 
 ## Assumptions
 
@@ -142,6 +184,12 @@ learned from real data later.
 | Which exams test each module | the table above | `difficulty.py` |
 | Pull towards the average difficulty | counts as 5 extra reviews | `difficulty.py` |
 | Difficulty before any reviews exist | 3 out of 5 | `routers/reviews.py` |
+| Courses each branch takes in its first semester | based on CSE (Data Science), with each school's own chemistry course | `branches.py` |
+| Which courses are in semester 1 or 2 | based on CSE (Data Science) | `branches.py` |
+| Reviews, and class stats, allowed from one IP address | 5 of each an hour, and no exact repeats | `spam.py` |
+| Class stats that are believable | average 30 to 100, SD 1 to 25, size 5 to 200 | `schemas.py` |
+| When a course counts as "too easy" | below 1.5 out of 5 | `difficulty.html` |
+| Most hours a week a review can claim | 25 | `schemas.py` |
 | Reports needed before a marking style counts | 5 | `marking.py` |
 | How much each older semester counts | 0.9 times the next one | `sigma.py` |
 | Variance used when there is too little data | 4 | `sigma.py` |
@@ -159,8 +207,16 @@ learned from real data later.
 
 The kernel and parts never touch the database, so the maths can be tested on its own.
 
-The page is made of HTML templates that HTMX updates, plain CSS, and three small JavaScript files
-in `app/static/`: the scroll wheel, the tabs, and the "Play the notes" button.
+The page is made of HTML templates that HTMX updates, plain CSS, and five small JavaScript files
+in `app/static/`: the scroll wheel, the tabs, the sounds, your pinned courses and the FAT slots.
+
+**The grade letters are my own font.** `tools/make_font.py` draws S and A to F out of note heads, stems
+and beams, so F really is a sixteenth note. The other fonts are free ones (see
+`app/static/fonts/LICENSES.txt`).
+
+**Sound** is optional and off until you turn it on. Then a piano plays when you change tab, pick a
+subject, click a course or calculate your FAT marks, and a higher mark is a higher note. There are
+no audio files: `sound.js` builds each note by adding sine waves together.
 
 **Tech:** Python, FastAPI, Pydantic, SQLite (`sqlite3`, no ORM), Jinja2, HTMX, pytest.
 
@@ -181,7 +237,11 @@ On macOS or Linux, use `source venv/bin/activate` for the second line. If PowerS
 that running scripts is disabled, use Command Prompt instead.
 
 Then open http://localhost:8000 for the app, or http://localhost:8000/docs for the API.
-Run the tests with `pytest`. Running `seed.py` again resets the demo data.
+Run the tests with `pytest`, and the backtest with `python backtest.py`. Running `seed.py` again
+resets the demo data.
+
+**Put it online:** `render.yaml` sets it up on [Render](https://render.com)'s free plan. There, the demo
+data is made again at every restart, so anything visitors add is temporary.
 
 ## From v1 to v2
 
@@ -196,7 +256,9 @@ database, API and calculations first and the page last.
   estimate the top scores, which affects the S cutoff most, especially in small classes.
 - With few past classes, the amount of variation is itself a rough estimate.
 - Which module is in which exam varies by course and faculty, so the usual pattern is used.
-- Nothing stops one person from sending many reviews or reports. Fake marking reports can move
+- The spam limit is basic. People on the same Wi-Fi can share one IP address, so they share the
+  5 an hour, and restarting the app resets the count. Nobody checks whether added class stats are true.
+- Nothing stops one person from sending many marking reports. Fake ones can move
   a predicted class mean by at most 1.5 marks.
 - The 0.9 for older semesters is a choice, not something measured from real classes. In a
   simulation it made almost no difference when marking stayed steady, and cut the error by
@@ -207,6 +269,7 @@ database, API and calculations first and the page last.
 - Learn the marking-style shifts (`STYLE_SHIFT`) and the module weights from data. Once real
   class data exists, compare each style's real class means with the course average, and use
   the difference instead of my estimates.
+- Read a student's timetable to fill in their courses and FAT slots.
 
 ## Privacy
 
@@ -215,6 +278,11 @@ database, API and calculations first and the page last.
   used until at least 5 reports exist, and the tallies are never shown.
 - Marking reports only offer five fixed choices, so nobody can write comments about a faculty.
 - Module reviews are stored one by one, without names. They are about the course, not the faculty.
+- To limit spam, the app remembers the IP address behind each review and class, in memory only. It
+  counts for an hour, is forgotten when the next one after that arrives, and never goes in the database.
+- Your branch, pinned courses and FAT slots are saved in your own browser. Only the slots are sent to
+  the server, to work out the difficulty, and it does not store them.
+- The four real classes are totals only: no faculty, class numbers or anyone's marks.
 - VITuoso never logs in to VTOP.
 
 ## How I used AI
@@ -223,7 +291,8 @@ database, API and calculations first and the page last.
   grading rules. I checked the totals against my own semester 1 marks and questioned the
   S and pass rules until they matched VIT's regulations. I also noticed that a faculty's
   marking can drift, and chose to count recent semesters more. The marking styles and the
-  way modules are weighted were my ideas too, and so was the music and physics look.
-- **Claude Code:** wrote the back end and tests from a written spec, the final page design,
-  and this README.
+  way modules are weighted were my ideas too, and so were the music and physics look, the sound-wave
+  slot picker and the idea of a font made of notes.
+- **Claude Code:** wrote the back end, the backtest, the font script and the tests, the final page
+  design, and this README.
 - **Antigravity:** made the first version of the pages and the architecture diagram.

@@ -16,10 +16,13 @@ function openTab(tab) {
     document.getElementById(other.getAttribute("aria-controls")).hidden = !open;
   }
 
+  const goingBack = tabs.indexOf(tab) < tabs.indexOf(old);
+  playTabSound(goingBack); // in sound.js
+
   // Play the piano keys animation. Reading offsetWidth in between makes the browser
   // notice that the class was removed, so the animation starts from the beginning.
   curtain.classList.remove("playing");
-  curtain.classList.toggle("backwards", tabs.indexOf(tab) < tabs.indexOf(old));
+  curtain.classList.toggle("backwards", goingBack);
   void curtain.offsetWidth;
   curtain.classList.add("playing");
 
@@ -40,6 +43,13 @@ tabs.forEach((tab, i) => {
     next.focus();
   });
 });
+
+// Browsers let the mouse wheel change a number box or dropdown that was just used, even
+// when you only meant to scroll the page past it. Letting go of the field first stops that.
+document.addEventListener("wheel", (event) => {
+  const field = document.activeElement;
+  if (field === event.target && field.matches("input[type=number], select")) field.blur();
+}, { passive: true });
 
 // On phones a result loads below the form, off the screen. After a form is sent, this
 // scrolls just enough to show it, and does nothing if it is already fully visible.

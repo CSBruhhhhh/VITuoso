@@ -5,6 +5,13 @@
    is also written out, so nobody needs to read music. */
 
 /* ---------- 1. Design system ---------- */
+/* The fonts are part of the project, so the page looks right even without the internet. */
+@font-face { font-family: "VITuoso Notes"; src: url("fonts/vituoso-notes.ttf?v=1"); font-display: block; }
+@font-face { font-family: "Libre Bodoni"; src: url("fonts/libre-bodoni.woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Unbounded"; src: url("fonts/unbounded.woff2"); font-weight: 500 700; font-display: swap; }
+@font-face { font-family: "Oxanium"; src: url("fonts/oxanium.woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Quicksand"; src: url("fonts/quicksand.woff2"); font-weight: 500 700; font-display: swap; }
+
 :root {
   --bg: #0a0a0f;
   --surface: #11131c;       /* cards */
@@ -41,9 +48,19 @@
   --size-40: 2.5rem;
   --size-56: 3.5rem;
 
-  --font-heading: "Libre Bodoni", "Bodoni MT", Georgia, serif;
-  --font-body: "Instrument Sans", system-ui, "Segoe UI", sans-serif;
-  --font-number: "IBM Plex Mono", Consolas, monospace;
+  /* Each font has one job.
+     logo:    the name
+     grade:   our own font (tools/make_font.py), with S and A to F built from notes
+     heading: round and heavy, like the heads of notes
+     number:  big results, like the display of a lab instrument
+     body:    everything you read */
+  --font-logo: "Libre Bodoni", "Bodoni MT", Georgia, serif;
+  --font-grade: "VITuoso Notes", "Libre Bodoni", Georgia, serif;
+  --font-heading: "Unbounded", "Trebuchet MS", sans-serif;
+  --font-number: "Oxanium", "Trebuchet MS", sans-serif;
+  --font-body: "Quicksand", "Trebuchet MS", system-ui, sans-serif;
+
+  --spark: #7fb0ff;         /* the second colour inside icons */
 }
 
 /* ---------- 2. Base ---------- */
@@ -53,8 +70,10 @@
 
 html {
   color-scheme: dark;       /* dark dropdown menus and scrollbars */
+  font-variant-numeric: tabular-nums;    /* every digit is equally wide, so numbers line up */
   color: var(--text);
   font-family: var(--font-body);
+  font-weight: 500;
   line-height: 1.5;
 }
 
@@ -81,9 +100,9 @@ ul, ol {
 
 h1, h2, h3 {
   font-family: var(--font-heading);
-  font-weight: 700;
-  line-height: 1.15;
-  word-spacing: 0.08em;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
 }
 
 .muted {
@@ -122,9 +141,26 @@ main.container {
   box-shadow: var(--shadow);
 }
 
-/* Bold italic, like the letters that mark loud and soft in sheet music. */
+/* Grades use our own font, where every letter is made of notes, stems and beams. */
 .grade-letter {
-  font: italic 700 var(--size-28)/1 var(--font-heading);
+  font: 400 var(--size-28)/1 var(--font-grade);
+}
+
+/* Icons come from icons.svg, take the colour of the text beside them and grow with it. */
+.icon {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  vertical-align: -0.25em;
+  fill: currentColor;
+}
+
+/* An empty stave between two sections, fading out at the end. */
+.stave-divider {
+  height: 33px;
+  margin: 64px 0 var(--space-4);
+  background: repeating-linear-gradient(var(--stave) 0 1px, transparent 1px 8px);
+  mask-image: linear-gradient(90deg, black, transparent 85%);
 }
 
 /* ---------- 3. Header ---------- */
@@ -139,10 +175,12 @@ main.container {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 0 var(--space-3);
+  gap: 6px var(--space-3);
 }
 
 .brand-title {
+  font-family: var(--font-logo);
+  font-weight: 700;
   font-size: 2.75rem;
   line-height: 1.1;
   letter-spacing: -0.02em;
@@ -165,8 +203,32 @@ main.container {
   color: var(--muted);
 }
 
-.data-pill {
+.sound-switch {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   margin-left: auto;
+  padding: var(--space-1) 14px;
+  border: 1px solid var(--control);
+  border-radius: var(--radius-large);
+  background: var(--bg);
+  color: var(--text);
+  font: 600 var(--size-14)/1.5 var(--font-body);
+  cursor: pointer;
+}
+
+.sound-switch:hover {
+  border-color: var(--accent);
+}
+
+.sound-switch[aria-pressed="true"] {
+  background: var(--accent-deep);
+  border-color: var(--accent);
+}
+
+.data-pill {
+  align-self: center;
   padding: var(--space-1) 14px;
   border: 1px solid var(--accent);
   border-radius: var(--radius-large);
@@ -209,7 +271,7 @@ main.container {
 }
 
 .tab-button {
-  width: 200px;
+  width: 212px;
   min-height: 60px;
   padding: 18px var(--space-2) 6px;
   border: 0;
@@ -217,9 +279,23 @@ main.container {
   background: var(--text);
   box-shadow: inset 0 -6px 0 #b9bfd0;    /* the front edge of the key */
   color: var(--bg);
-  font: 600 var(--size-16)/1.2 var(--font-body);
+  font: 600 0.8125rem/1.2 var(--font-heading);
   cursor: pointer;
   transition: transform 0.12s, background 0.2s, box-shadow 0.2s;
+}
+
+.tab-button .icon {
+  --spark: var(--accent);
+  width: 1.75em;
+  height: 1.75em;
+  margin-right: 8px;
+  vertical-align: -0.45em;
+  color: var(--accent-deep);
+}
+
+.tab-button[aria-selected="true"] .icon {
+  --spark: #9cc3ff;
+  color: white;
 }
 
 .tab-button:hover {
@@ -256,8 +332,41 @@ main.container {
 }
 
 .panel-title {
-  font-size: var(--size-40);
+  font-size: 1.875rem;
 }
+
+.panel-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+/* The icon of the open tab, on a tile that looks like a lit key. */
+.panel-title > .icon {
+  width: 46px;
+  height: 46px;
+  padding: 9px;
+  border-radius: 13px;
+  background: linear-gradient(160deg, #3b7df0, var(--accent-deep));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25), 0 6px 18px rgb(59 130 246 / 0.35);
+  color: white;
+}
+
+/* The title on the left and its small score filling the space on the right. */
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-5);
+}
+
+.riff {
+  flex: 0 1 360px;
+  height: 66px;
+  margin: -14px 0 -10px;
+  mask-image: linear-gradient(90deg, transparent, black 30%);
+}
+
 
 .panel-intro {
   max-width: 46rem;
@@ -352,6 +461,16 @@ main.container {
   color: var(--muted);
 }
 
+/* No little up and down arrows: marks are typed, not clicked up one by one. */
+.field input[type="number"] {
+  appearance: textfield;
+}
+
+.field input[type="number"]::-webkit-inner-spin-button,
+.field input[type="number"]::-webkit-outer-spin-button {
+  appearance: none;
+}
+
 /* Dropdowns and scroll wheels share one arrow. Long names end in "...". */
 .field select,
 .picker-button {
@@ -380,7 +499,7 @@ main.container {
 .fieldset legend {
   margin-bottom: 12px;
   padding: 0;
-  font: 700 var(--size-20) var(--font-heading);
+  font: 600 0.9375rem var(--font-heading);
 }
 
 .btn {
@@ -405,11 +524,6 @@ main.container {
   transform: translateY(2px);
 }
 
-.btn-quiet {
-  background: transparent;
-}
-
-.btn:disabled,
 .htmx-request .btn {
   opacity: 0.6;
 }
@@ -452,6 +566,11 @@ main.container {
   background: var(--surface);
   box-shadow: var(--shadow);
   scroll-margin: var(--space-3);
+  animation: panel-open 0.18s ease-out;
+}
+
+@keyframes panel-open {
+  from { opacity: 0; transform: translateY(-8px); }
 }
 
 .wheel-box {
@@ -469,32 +588,34 @@ main.container {
   background: var(--accent-deep);
 }
 
-/* Five rows show at once. The padding lets the first and last reach the middle. */
+/* The rows sit on a cylinder. "perspective" is how far away the viewer is, which makes the
+   3D turning visible. wheel.js moves the rows itself, so the browser must not scroll. */
 .wheel {
   position: relative;       /* keeps the text in front of the bar */
   height: 220px;
-  padding: 88px 0;
-  overflow-y: scroll;
-  overscroll-behavior: contain;
-  scroll-snap-type: y mandatory;
-  scrollbar-width: none;
-  border-radius: var(--radius-small);
-  mask-image: linear-gradient(transparent, black 35%, black 65%, transparent);
+  overflow: hidden;
+  perspective: 700px;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
 }
 
-/* wheel.js sets --offset (-1 is one row above the middle) and --distance. */
+.wheel:active {
+  cursor: grabbing;
+}
+
 .wheel li {
+  position: absolute;
+  top: 88px;                /* the middle of five rows */
+  left: 0;
+  right: 0;
   height: 44px;
   padding: 0 12px;
   line-height: 44px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  scroll-snap-align: center;
-  cursor: pointer;
-  opacity: calc(1 - var(--distance) * 0.2);
-  transform: perspective(300px) rotateX(calc(var(--offset) * -24deg))
-    scale(calc(1 - var(--distance) * 0.05));
+  visibility: hidden;       /* wheel.js shows the few that are near the middle */
 }
 
 .wheel-empty {
@@ -503,6 +624,136 @@ main.container {
   line-height: 44px;
   text-align: center;
   pointer-events: none;
+}
+
+/* A pinned course has a blue dot in front of it. */
+.wheel li.pinned::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 1px var(--text);
+}
+
+.wheel-hint {
+  padding: var(--space-2) 0 var(--space-1);
+  color: var(--muted);
+  font-size: var(--size-14);
+  text-align: center;
+}
+
+/* ---------- My courses (pins.js) ---------- */
+.my-courses {
+  z-index: 6;               /* its open scroll wheel floats over everything below */
+  display: grid;
+  gap: 12px;
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+}
+
+.my-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.my-head h2 {
+  font-size: var(--size-16);
+}
+
+.my-fields {
+  display: grid;
+  gap: var(--space-3);
+  align-items: end;
+}
+
+.text-button {
+  justify-self: start;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #7fb0ff;
+  font: 600 var(--size-14) var(--font-body);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.text-button:hover {
+  color: var(--text);
+}
+
+.show-all,
+.no-reviews {
+  margin-top: var(--space-3);
+}
+
+/* Each state shows only the parts it needs. */
+.my-courses[data-state="new"] #edit-pins,
+.my-courses[data-state="new"] .pins,
+.my-courses[data-state="new"] .my-add,
+.my-courses[data-state="ready"] .my-fields,
+.my-courses[data-state="ready"] .my-intro,
+.my-courses[data-state="editing"] #skip-branch,
+.pins:empty,
+.only-pinned .other {
+  display: none;
+}
+
+.pins {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.pins li {
+  display: flex;
+  max-width: 100%;
+  border: 1px solid var(--control);
+  border-radius: var(--radius-small);
+  background: var(--raised);
+}
+
+.pins li:hover {
+  border-color: var(--accent);
+}
+
+.pins .current {
+  border-color: var(--accent);
+  background: var(--accent-deep);
+}
+
+.pins button {
+  min-height: 38px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: var(--size-14) var(--font-body);
+  cursor: pointer;
+}
+
+.pin-open {
+  max-width: 15rem;
+  padding: 0 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pins .pin-remove {
+  display: none;
+  width: 38px;
+  border-left: 1px solid var(--control);
+  font-size: var(--size-20);
+}
+
+.my-courses[data-state="editing"] .pin-remove {
+  display: block;
 }
 
 /* ---------- 7. Sigma: the bell curve ---------- */
@@ -524,7 +775,7 @@ main.container {
 }
 
 .result-title {
-  font-size: var(--size-28);
+  font-size: 1.375rem;
 }
 
 .confidence {
@@ -539,24 +790,21 @@ main.container {
 .confidence-medium { color: var(--warn); }
 .confidence-low { color: var(--danger); }
 
-/* Telling the browser that these are numbers lets it count smoothly from the old value
-   to the new one. Everything drawn from them (curve, lines, notes) then glides too. */
-@property --mean { syntax: "<number>"; inherits: true; initial-value: 70; }
-@property --sd { syntax: "<number>"; inherits: true; initial-value: 20; }
-@property --mark-d { syntax: "<number>"; inherits: true; initial-value: 70; }
-@property --mark-c { syntax: "<number>"; inherits: true; initial-value: 70; }
-@property --mark-b { syntax: "<number>"; inherits: true; initial-value: 70; }
-@property --mark-a { syntax: "<number>"; inherits: true; initial-value: 70; }
-@property --mark-s { syntax: "<number>"; inherits: true; initial-value: 70; }
+/* --rise goes from 0 to 1, and the curve and every line on it are that much of their full
+   height. Telling the browser it is a number is what lets it count up smoothly. */
+@property --rise { syntax: "<number>"; inherits: true; initial-value: 1; }
 
 .bell {
   --marks-shown: calc(100 - var(--from));
-  transition: --mean 0.7s, --sd 0.7s, --mark-d 0.7s, --mark-c 0.7s, --mark-b 0.7s,
-    --mark-a 0.7s, --mark-s 0.7s;
+  animation: rise 1.8s ease-in-out;      /* as long as the six notes */
 }
 
-.bell:empty {
-  height: 320px;            /* saves space while the first prediction loads */
+@keyframes rise {
+  from { --rise: 0; }
+}
+
+.first-load {
+  min-height: 480px;        /* saves space while the first prediction loads */
 }
 
 .bell-plot {
@@ -578,6 +826,8 @@ main.container {
   height: 100%;
   left: calc((var(--mean) - 4 * var(--sd) - var(--from)) / var(--marks-shown) * 100%);
   width: calc(8 * var(--sd) / var(--marks-shown) * 100%);
+  transform: scaleY(var(--rise));
+  transform-origin: bottom;
 }
 
 .bell-curve svg {
@@ -598,6 +848,7 @@ main.container {
 
 /* One shade of blue per grade, changing exactly at each cutoff. */
 .bell-fill {
+  --e: calc(50% + (var(--mark-e) - var(--mean)) / var(--sd) * 12.5%);
   --d: calc(50% + (var(--mark-d) - var(--mean)) / var(--sd) * 12.5%);
   --c: calc(50% + (var(--mark-c) - var(--mean)) / var(--sd) * 12.5%);
   --b: calc(50% + (var(--mark-b) - var(--mean)) / var(--sd) * 12.5%);
@@ -605,7 +856,8 @@ main.container {
   --s: calc(50% + (var(--mark-s) - var(--mean)) / var(--sd) * 12.5%);
   height: 100%;
   background: linear-gradient(90deg,
-    rgb(59 130 246 / 0.05) var(--d),
+    rgb(251 113 133 / 0.3) var(--e),
+    rgb(59 130 246 / 0.08) var(--e) var(--d),
     rgb(59 130 246 / 0.14) var(--d) var(--c),
     rgb(59 130 246 / 0.23) var(--c) var(--b),
     rgb(59 130 246 / 0.34) var(--b) var(--a),
@@ -636,7 +888,7 @@ main.container {
   bottom: 0;
   width: 2px;
   height: 50%;              /* for old browsers without exp() */
-  height: calc(exp(var(--z) * var(--z) / -2) * 100%);
+  height: calc(exp(var(--z) * var(--z) / -2) * var(--rise) * 100%);
   margin-left: -1px;
   background: var(--text);
 }
@@ -649,6 +901,7 @@ main.container {
   border-radius: 50%;
   background: var(--text);
   rotate: -22deg;
+  transition: background 0.25s, box-shadow 0.25s;     /* light up and fade gently */
 }
 
 .cutoff-note::before {
@@ -662,7 +915,7 @@ main.container {
   position: absolute;
   top: -30px;
   right: 10px;              /* D, C and B sit left of their note, clear of the curve */
-  font-size: 1.4rem;
+  font-size: 1.625rem;
 }
 
 .cutoff-a .grade-letter,
@@ -671,15 +924,35 @@ main.container {
   right: auto;
 }
 
-/* Added by play.js while a note is heard. */
-.cutoff-note.sounding::before {
-  background: var(--accent);
-  box-shadow: 0 0 20px 6px var(--accent);
-  animation: bounce 0.35s ease-out;
+/* F: everything from the left edge to the E cutoff. */
+.fail-zone {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: calc((var(--mark-e) - var(--from)) / var(--marks-shown) * 100%);
+  height: 100%;
+  background: linear-gradient(transparent, rgb(251 113 133 / 0.14));
+  color: var(--danger);
+  text-align: center;
 }
 
-@keyframes bounce {
-  40% { translate: 0 -14px; }
+.fail-zone .grade-letter {
+  position: absolute;
+  bottom: 40%;
+  left: 0;
+  right: 0;
+  font-size: 1.625rem;
+}
+
+/* Added by sound.js while a note is heard. */
+.cutoff-note.sounding::before,
+.tune-note.sounding::before {
+  background: var(--accent);
+  box-shadow: 0 0 20px 6px var(--accent);
+}
+
+.key.sounding {
+  background: #bfd6ff;
 }
 
 .bell-average {
@@ -696,7 +969,7 @@ main.container {
   position: relative;
   height: 32px;
   color: var(--muted);
-  font: var(--size-12) var(--font-number);
+  font: var(--size-12) var(--font-body);
 }
 
 .bell-axis span {
@@ -716,7 +989,7 @@ main.container {
 
 .readouts li {
   display: grid;
-  grid-template-columns: 2.25rem 1fr;
+  grid-template-columns: 2rem 1fr;
   align-items: center;
   align-content: start;     /* keeps all five level when one rule needs two lines */
 }
@@ -728,7 +1001,11 @@ main.container {
 .readouts .grade-letter {
   grid-column: 1;
   color: var(--accent);
-  font-size: 2.25rem;
+  font-size: 2.5rem;
+}
+
+.readouts .readout-fail .grade-letter {
+  color: var(--danger);
 }
 
 .readouts .readout-number {
@@ -736,8 +1013,8 @@ main.container {
 }
 
 .readout-number {
-  font: 500 var(--size-56)/1.1 var(--font-number);
-  letter-spacing: -0.04em;
+  font: 600 var(--size-40)/1.2 var(--font-number);
+  letter-spacing: -0.03em;
 }
 
 .readout-rule {
@@ -770,6 +1047,51 @@ main.container {
   background: var(--text);
 }
 
+/* The only real numbers on the page, so they look different from the predictions. */
+.real-class {
+  margin-top: var(--space-3);
+  padding: 12px var(--space-3);
+  border: 1px solid var(--success);
+  border-radius: var(--radius-medium);
+  background: rgb(74 222 128 / 0.07);
+  font-size: var(--size-14);
+}
+
+.real-table {
+  width: 100%;
+  max-width: 34rem;
+  margin: var(--space-2) 0;
+  border-collapse: collapse;
+}
+
+.real-table th,
+.real-table td {
+  padding: 4px 6px 4px 0;
+  text-align: left;
+}
+
+.real-table td {
+  font: 600 var(--size-16) var(--font-number);
+}
+
+.real-table tbody th {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.real-tag {
+  margin-right: 6px;
+  padding: 1px 8px;
+  border-radius: var(--radius-small);
+  background: var(--success);
+  color: var(--bg);
+  font-weight: 600;
+}
+
+.fixed-intro {
+  margin-top: var(--space-3);
+}
+
 .note-box {
   max-width: 56rem;
   margin-top: var(--space-2);
@@ -800,24 +1122,24 @@ main.container {
 }
 
 .total-value {
-  font: 500 4.5rem/1 var(--font-number);
-  letter-spacing: -0.05em;
+  font: 600 4.5rem/1 var(--font-number);
+  letter-spacing: -0.03em;
 }
 
 .total-label {
-  font: 600 var(--size-20) var(--font-body);
+  font: 600 var(--size-16) var(--font-heading);
 }
 
 .piano-title {
   margin-top: var(--space-5);
-  font-size: var(--size-20);
+  font-size: var(--size-16);
 }
 
 /* --keys is how tall 100 marks are. The letters above the keys take --names. */
 .piano-frame,
 .piano {
   --keys: 340px;
-  --names: 64px;
+  --names: 92px;
 }
 
 .piano-frame {
@@ -836,13 +1158,26 @@ main.container {
   flex: 1;
   min-width: 0;
   display: grid;
-  grid-template-rows: 36px 28px var(--keys);
+  grid-template-rows: 36px 56px var(--keys);
   justify-items: center;
 }
 
+/* The total each grade needs. As easy to read as the FAT mark on the key itself. */
 .key-cutoff {
   color: var(--muted);
-  font: var(--size-14) var(--font-number);
+  font-size: var(--size-12);
+  line-height: 1.2;
+  text-align: center;
+}
+
+.key-cutoff strong {
+  display: block;
+  color: var(--text);
+  font: 600 1.625rem/1.1 var(--font-number);
+}
+
+.unreachable .key-cutoff strong {
+  color: var(--muted);
 }
 
 .key-slot {
@@ -869,11 +1204,17 @@ main.container {
   font-weight: 600;
   line-height: 1.2;
   text-align: center;
-  animation: key-drop 0.5s calc(var(--i, 0) * 0.07s) cubic-bezier(0.3, 1.4, 0.6, 1) backwards;
+  transition: background 0.25s;
+  animation: key-drop 0.8s calc(var(--i, 0) * 0.18s) cubic-bezier(0.35, 0, 0.25, 1) backwards;
 }
 
+/* In front of the dashed line, on a patch of the key's own colour, so it is never crossed out. */
 .key strong {
-  font: 500 var(--size-28)/1.2 var(--font-number);
+  position: relative;
+  z-index: 3;
+  padding: 0 4px;
+  background: inherit;
+  font: 600 var(--size-28)/1.1 var(--font-number);
 }
 
 .key-secured {
@@ -932,7 +1273,7 @@ main.container {
   left: 0;
   width: 28px;
   color: var(--muted);
-  font: var(--size-12) var(--font-number);
+  font: var(--size-12) var(--font-body);
   text-align: right;
   translate: 0 -50%;
 }
@@ -946,10 +1287,205 @@ main.container {
 }
 
 /* ---------- 9. Courses: five modules, five notes ---------- */
-.slot-picker {
-  max-width: 24rem;
+.course-filters {
+  display: grid;
+  gap: var(--space-3);
   margin-bottom: var(--space-5);
 }
+
+.course-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+/* The FAT slot button, and the sound waves that come out of its icon (slots.js). */
+.slot-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 14px 0 10px;
+  border: 1px solid var(--control);
+  border-radius: 19px;
+  background: var(--raised);
+  color: var(--muted);
+  font: var(--size-14) var(--font-body);
+  cursor: pointer;
+}
+
+.slot-button:hover {
+  border-color: var(--accent);
+}
+
+.slot-button strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.slot-button .icon {
+  color: var(--accent);
+}
+
+#panel-courses {
+  position: relative;       /* the waves are placed inside this tab */
+}
+
+/* Browsers scroll along with a card that moves. The cards get sorted, so that must be off. */
+#difficulty-results {
+  overflow-anchor: none;
+}
+
+/* A point with no size, sitting on the icon. Everything else is placed around it. */
+.slot-fan {
+  position: absolute;
+  z-index: 8;
+  width: 0;
+  height: 0;
+}
+
+/* A dark quarter circle, so the slots are easy to read over the card. */
+.slot-fan::before {
+  content: "";
+  position: absolute;
+  left: -36px;
+  bottom: -30px;
+  width: 290px;
+  height: 290px;
+  border-radius: 18px 100% 18px 18px;
+  background: radial-gradient(circle at 36px calc(100% - 30px), var(--raised) 60%, rgb(22 26 38 / 0.96) 80%, rgb(22 26 38 / 0.8));
+  box-shadow: 0 0 0 1px var(--border), var(--shadow);
+  transform-origin: 36px calc(100% - 30px);          /* grows out of the icon */
+  animation: fan-open 0.28s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+@keyframes fan-open {
+  from { opacity: 0; transform: scale(0.25); }
+}
+
+.slot-fan svg {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 5px var(--accent));
+}
+
+.slot-fan path {
+  opacity: calc(0.95 - var(--i) * 0.25);     /* a wave gets weaker as it spreads */
+  animation: wave-out 0.35s calc(var(--i) * 0.09s) ease-out backwards;
+}
+
+@keyframes wave-out {
+  from { opacity: 0; transform: scale(0.3); }
+}
+
+/* Each slot sits on its wave: --radius away from the icon, in the direction --angle. */
+.slot-dot {
+  position: absolute;
+  left: calc(cos(var(--angle)) * var(--radius) - 20px);
+  top: calc(sin(var(--angle)) * var(--radius) * -1 - 20px);
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text);
+  font: 600 var(--size-14) var(--font-body);
+  cursor: pointer;
+  transition: background 0.15s, box-shadow 0.15s;
+  --to-icon: calc(cos(var(--angle)) * var(--radius) * -0.7), calc(sin(var(--angle)) * var(--radius) * 0.7);
+  animation: dot-in 0.32s calc(0.06s + var(--i) * 0.08s) cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+}
+
+/* A dot starts at the icon and rides its wave outwards. */
+@keyframes dot-in {
+  from { opacity: 0; transform: translate(var(--to-icon)) scale(0.3); }
+}
+
+.slot-dot:hover {
+  background: var(--accent-deep);
+  box-shadow: var(--glow);
+}
+
+.slot-fan [aria-pressed="true"] {
+  background: var(--accent-deep);
+  box-shadow: var(--glow);
+}
+
+/* Closing: the same thing backwards, starting with the wave that is furthest out. */
+.slot-fan.closing::before {
+  animation: fan-close 0.2s 0.06s ease-in forwards;
+}
+
+.slot-fan.closing path {
+  animation: fan-close 0.16s calc((2 - var(--i)) * 0.04s) ease-in forwards;
+}
+
+.slot-fan.closing .slot-dot {
+  animation: dot-out 0.16s calc((2 - var(--i)) * 0.04s) ease-in forwards;
+}
+
+.slot-fan.closing .slot-clear {
+  animation: fan-close 0.15s 0.1s forwards;
+}
+
+@keyframes fan-close {
+  to { opacity: 0; transform: scale(0.25); }
+}
+
+@keyframes dot-out {
+  to { opacity: 0; transform: translate(var(--to-icon)) scale(0.3); }
+}
+
+/* "Not sure" lies exactly over the button that opened the waves. */
+.slot-clear {
+  position: absolute;
+  left: -20px;
+  top: -19px;
+  width: var(--button-width);
+  height: 38px;
+  border: 1px solid var(--accent);
+  border-radius: 19px;
+  background: var(--surface);
+  color: var(--text);
+  font: 600 var(--size-14) var(--font-body);
+  cursor: pointer;
+}
+
+/* A toggle: hollow until the course is pinned, then filled. */
+.pin-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--control);
+  border-radius: var(--radius-large);
+  background: none;
+  color: var(--text);
+  font: 600 var(--size-14) var(--font-body);
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.pin-toggle:hover {
+  border-color: var(--accent);
+}
+
+.pin-toggle[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-deep);
+}
+
 
 .course-list {
   display: grid;
@@ -958,8 +1494,18 @@ main.container {
 
 .course {
   --label: 92px;            /* the width of the words on the left */
-  --step: 26px;             /* one stave line up = one point harder */
+  --step: 42px;             /* one stave line up = one point harder */
   min-width: 0;
+  transition: border-color 0.2s;
+}
+
+/* With the sound switch on, a course can be clicked to hear it. */
+body:has(.sound-switch[aria-pressed="true"]) .course {
+  cursor: pointer;
+}
+
+body:has(.sound-switch[aria-pressed="true"]) .course:hover {
+  border-color: var(--accent);
 }
 
 .course-head {
@@ -974,7 +1520,7 @@ main.container {
 }
 
 .course-name {
-  font-size: 1.375rem;
+  font-size: 1.0625rem;
 }
 
 .score {
@@ -983,17 +1529,37 @@ main.container {
 
 .score strong {
   display: block;
-  font: 500 var(--size-40)/1 var(--font-number);
-  letter-spacing: -0.04em;
+  font: 600 var(--size-40)/1 var(--font-number);
+  letter-spacing: -0.03em;
 }
 
-.score .muted {
-  white-space: nowrap;
+.score-words {
+  display: block;
+  max-width: 9.5rem;
+  font-size: var(--size-14);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+/* The five difficulty colours, for scores and for the heads of the notes. */
+.band-too-easy { --band: #fb5d73; }
+.band-easy { --band: #5dff9b; }
+.band-fair { --band: #35b86b; }
+.band-tough { --band: #fbbf24; }
+.band-brutal { --band: #fb5d73; }
+
+.score,
+.module-scores td {
+  color: var(--band);
+}
+
+.tune-note::before {
+  background: var(--band);
 }
 
 .tune {
   position: relative;
-  margin: calc(var(--step) * 2) 0 var(--space-4);
+  margin: calc(var(--step) * 1.4) 0 var(--space-4);
   padding-left: var(--label);
 }
 
@@ -1082,7 +1648,7 @@ main.container {
 }
 
 .module-scores td {
-  font: 500 var(--size-20)/1.2 var(--font-number);
+  font: 600 var(--size-20)/1.2 var(--font-number);
 }
 
 .module-scores th {
@@ -1090,8 +1656,14 @@ main.container {
 }
 
 .review-title {
-  margin-top: 64px;
-  font-size: var(--size-28);
+  font-size: 1.375rem;
+}
+
+.review-title > .icon {
+  width: 38px;
+  height: 38px;
+  padding: 8px;
+  border-radius: 11px;
 }
 
 .review-fields {
@@ -1150,6 +1722,17 @@ main.container {
   to { left: calc(75% - var(--radius-large)); }
 }
 
+.site-footer a {
+  color: #7fb0ff;
+}
+
+/* The thin and thick lines at the right are the final barline: "the piece ends here". */
+.site-footer .container {
+  padding-right: var(--space-4);
+  background: linear-gradient(90deg, var(--control) 1px, transparent 1px 5px, var(--control) 5px)
+    right var(--space-3) center / 9px 100% no-repeat;
+}
+
 .site-footer {
   padding: var(--space-4) 0;
   border-top: 1px solid var(--border);
@@ -1158,25 +1741,78 @@ main.container {
   font-size: var(--size-14);
 }
 
-/* ---------- 11. Phones ---------- */
+/* ---------- 11. Phones and tablets ---------- */
+@media (max-width: 959px) {
+  /* One grade per row, best grade first. */
+  .readouts {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+
+  .readouts li {
+    grid-template-columns: 2.25rem 5.5rem 1fr;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .readouts .grade-letter,
+  .readouts .readout-number {
+    grid-row: 1 / 3;
+  }
+
+  .readouts .readout-range,
+  .readouts .readout-rule {
+    grid-column: 3;
+  }
+
+  .range-track {
+    grid-row: 3;
+  }
+}
+
 @media (max-width: 639px) {
   .card {
     padding: var(--space-3);
   }
 
-  .tagline {
-    order: 1;               /* the badge moves up beside the logo */
-    width: 100%;
+  /* One row that can be swiped sideways, instead of a tall stack. */
+  .my-courses[data-state="ready"] .pins {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-right: calc(-1 * var(--space-3));
+  }
+
+  .my-courses[data-state="ready"] .pins li {
+    flex: none;
+  }
+
+  .data-pill {
+    order: -1;              /* the badge moves up beside the logo */
+    margin-left: auto;
+  }
+
+  .brand-title {
+    order: -2;
   }
 
   .tab-button {
     flex: 1;
     width: auto;
-    font-size: var(--size-14);
+    font: 600 var(--size-14)/1.2 var(--font-body);
+  }
+
+  .tab-button .icon {
+    display: block;
+    margin: 0 auto 2px;
   }
 
   .panel-title {
-    font-size: 2rem;
+    font-size: 1.5rem;
+  }
+
+  .riff {
+    display: none;
   }
 
   .key-curtain {
@@ -1202,36 +1838,6 @@ main.container {
     left: 16px;
   }
 
-  /* One grade per row, best grade first. */
-  .readouts {
-    display: flex;
-    flex-direction: column-reverse;
-  }
-
-  .readouts li {
-    grid-template-columns: 2.25rem 5rem 1fr;
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .readouts .grade-letter,
-  .readouts .readout-number {
-    grid-row: 1 / 3;
-  }
-
-  .readouts .readout-range,
-  .readouts .readout-rule {
-    grid-column: 3;
-  }
-
-  .range-track {
-    grid-row: 3;
-  }
-
-  .readout-number {
-    font-size: var(--size-40);
-  }
-
   .total-value {
     font-size: var(--size-56);
   }
@@ -1247,6 +1853,7 @@ main.container {
 
   .course {
     --label: 64px;
+    --step: 36px;
   }
 
   .modules {
@@ -1260,23 +1867,40 @@ main.container {
 
 /* ---------- 12. Larger screens ---------- */
 @media (min-width: 640px) {
+  .course-filters {
+    grid-template-columns: 14rem minmax(0, 30rem);
+    align-items: end;
+    gap: var(--space-4);
+  }
+
+  .btn-short {
+    justify-self: start;
+    width: auto;
+  }
+
   .review-fields {
     grid-template-columns: repeat(3, 1fr);
+  }
+
+  .my-fields {
+    grid-template-columns: minmax(0, 24rem) minmax(0, 24rem) auto;
   }
 }
 
 @media (min-width: 800px) {
   .controls {
-    grid-template-columns: 1.6fr 1fr auto;
+    grid-template-columns: 1.6fr 1fr;
   }
+}
 
+@media (min-width: 960px) {
   .readouts {
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(7, 1fr);
     gap: 0;
   }
 
   .readouts li {
-    padding: 0 20px;
+    padding: 0 14px;
     border-left: 1px solid var(--border);
   }
 
@@ -1284,9 +1908,7 @@ main.container {
     padding-left: 0;
     border-left: 0;
   }
-}
 
-@media (min-width: 960px) {
   .split {
     grid-template-columns: 27rem 1fr;
   }

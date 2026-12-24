@@ -1,0 +1,15 @@
+# Tells render.com how to run VITuoso. In Render: New > Blueprint, then pick this repository.
+services:
+  - type: web
+    name: vituoso
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    # The free plan forgets its files whenever it restarts, so the demo data is made again
+    # each time. Render passes visitors on through its own computers, and --proxy-headers
+    # lets the app see each visitor's own IP address, which the spam limit needs.
+    startCommand: python seed.py && uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips "*"
+    healthCheckPath: /api/courses
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.14.10

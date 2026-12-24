@@ -3,6 +3,7 @@
 import pytest
 
 from app.kernel import grading
+from app.real_classes import REAL_CLASSES, get_real_class
 
 EXAMPLE_CUTOFFS = {"S": 95, "A": 88, "B": 80, "C": 75, "D": 70, "E": 50}
 
@@ -150,3 +151,14 @@ def test_fat_needed_is_the_lowest_mark(lab, lab_share):
     fat = needed["A"]
     assert total_with(fat) >= EXAMPLE_CUTOFFS["A"]
     assert total_with(fat - 1) < EXAMPLE_CUTOFFS["A"]
+
+
+# --- Real classes: the cutoffs VIT really published ---
+
+@pytest.mark.parametrize("code", REAL_CLASSES)
+def test_rules_match_vits_published_cutoffs(code):
+    """A to E must match exactly. S depends on the third-best student, so it is an estimate."""
+    real = get_real_class(code)
+    for grade in ["A", "B", "C", "D", "E"]:
+        assert real["calculated"][grade] == real["published"][grade]
+    assert abs(real["calculated"]["S"] - real["published"]["S"]) <= 2

@@ -10,12 +10,16 @@ from fastapi.templating import Jinja2Templates
 from pydantic import ValidationError
 
 from app import db as database
+from app.branches import get_branches, usual_semester
+from app.kernel.grading import ABSOLUTE_CUTOFFS, s_goes_by_rank
 from app.parts.difficulty import SLOTS
-from app.routers.courses import require_course, require_faculty
+from app.real_classes import get_real_class
+from app.routers.courses import require_course, require_faculty, save_class_stats
 from app.routers.cutoffs import predict_cutoffs
 from app.routers.reviews import course_difficulty, save_review
 from app.routers.standing import calculate_standing
-from app.schemas import ReviewIn, StandingIn
+from app.schemas import ClassStatsIn, ReviewIn, StandingIn
+from app.semesters import recent_semesters
 
 router = APIRouter(include_in_schema=False)  # keeps /docs to the JSON API only
 templates = Jinja2Templates(Path(__file__).parent.parent / "templates")
@@ -25,7 +29,7 @@ FIELD_NAMES = {
     "mean": "Class mean", "sd": "Class SD", "n": "Class size",
     "hours_per_week": "Hours per week", "difficulty": "Difficulty",
     "module": "Module", "notes_enough": "Were notes enough",
-    "faculty_id": "Faculty", "course": "Course",
+    "faculty_id": "Faculty", "course": "Course", "semester": "Semester",
 }
 
 
@@ -62,17 +66,35 @@ def show_error(request, error):
 def home(request: Request, db=Depends(database.get_db)):
     """Show the page with all three tabs."""
     return templates.TemplateResponse(
-        request, "index.html", {"courses": database.get_courses(db), "slots": SLOTS}
+        request,
+        "index.html",
+        {
+            "courses": database.get_courses(db),
+            "branches": get_branches(),
+            "slots": SLOTS,
+            "all_faculty": database.get_all_faculty(db),
+            "semesters": recent_semesters(),
+        },
     )
 
 
 @router.get("/ui/faculty")
-def faculty_options(request: Request, course: str = "", db=Depends(database.get_db)):
-    """Fill the faculty dropdown. An unknown course simply gives an empty list."""
+def faculty_options(
+    request: Request, course: str = "", faculty_id: str = "", db=Depends(database.get_db)
+):
+    """Fill the faculty dropdown. An unknown course simply gives an empty list.
+
+    faculty_id: the faculty chosen before, who stays chosen if they teach this course too.
+    """
+    row = database.get_course(db, course)
     return templates.TemplateResponse(
         request,
         "partials/faculty_options.html",
-        {"faculty": database.get_course_faculty(db, course)},
+        {
+            "faculty": database.get_course_faculty(db, course),
+            "lab_only": row is not None and row["lab_only"],
+            "chosen": faculty_id,
+        },
     )
 
 
@@ -80,14 +102,26 @@ def faculty_options(request: Request, course: str = "", db=Depends(database.get_
 def cutoff_cards(
     request: Request, course: str = "", faculty_id: str = "", db=Depends(database.get_db)
 ):
-    """Show Sigma's prediction as cards."""
+    """Show Sigma's prediction. Two kinds of courses have none, and say why instead."""
     try:
+        row = require_course(db, course)
+        if row["lab_only"]:
+            return templates.TemplateResponse(
+                request, "partials/fixed_marks.html", {"course": row, "cutoffs": ABSOLUTE_CUTOFFS}
+            )
+        if not database.get_class_stats(db, course):
+            return templates.TemplateResponse(request, "partials/no_classes.html", {"course": row})
         if not faculty_id.isdecimal():
             raise HTTPException(422, "Choose a faculty first.")
+        prediction = predict_cutoffs(db, course, int(faculty_id))
         context = {
-            "course": require_course(db, course),
+            "course": row,
             "faculty": require_faculty(db, int(faculty_id)),
-            "prediction": predict_cutoffs(db, course, int(faculty_id)),
+            "prediction": prediction,
+            "s_by_rank": s_goes_by_rank(
+                prediction["mean"]["mid"], prediction["sd"]["mid"], prediction["typical_n"]
+            ),
+            "real_class": get_real_class(course),
         }
     except HTTPException as error:
         return show_error(request, error)
@@ -120,15 +154,62 @@ def standing_table(
     return templates.TemplateResponse(request, "partials/standing.html", {"result": result})
 
 
+def read_slots(text):
+    """Turn "BAMAT101:A1,BACHY105:B2" into {"BAMAT101": "A1", "BACHY105": "B2"}.
+
+    Why each course has its own: a FAT's date depends on the slot of that course.
+    Anything that is not a real slot is skipped, which counts as "not sure".
+    """
+    slots = {}
+    for pair in text.split(","):
+        code, _, slot = pair.partition(":")
+        if slot in SLOTS:
+            slots[code] = slot
+    return slots
+
+
 @router.get("/ui/difficulty")
-def difficulty_list(request: Request, slot: str = "", db=Depends(database.get_db)):
-    """Show every course's difficulty. An unknown slot counts as "not sure"."""
-    chosen = slot if slot in SLOTS else None
+def difficulty_list(
+    request: Request, slots: str = "", semester: str = "", db=Depends(database.get_db)
+):
+    """Show the difficulty of every reviewed course, or only one semester's.
+
+    slots: the FAT slot of each course, as written by slots.js.
+    """
+    chosen = read_slots(slots)
     courses = [
-        course_difficulty(db, course, chosen) for course in database.get_courses(db)
+        {**course_difficulty(db, course, chosen.get(course["code"])), "slot": chosen.get(course["code"])}
+        for course in database.get_reviewed_courses(db)
+        if semester in ("", str(usual_semester(course["code"])))
     ]
     return templates.TemplateResponse(
         request, "partials/difficulty.html", {"courses": courses}
+    )
+
+
+@router.post("/ui/class-stats")
+def submit_class_stats(
+    request: Request,
+    course: str = Form(""),
+    faculty_id: str = Form(""),
+    semester: str = Form(""),
+    mean: str = Form(""),
+    sd: str = Form(""),
+    n: str = Form(""),
+    db=Depends(database.get_db),
+):
+    """Save a class's stats, then tell the page so that Sigma predicts again."""
+    fields = blank_to_none({
+        "course": course, "faculty_id": faculty_id, "semester": semester,
+        "mean": mean, "sd": sd, "n": n,
+    })
+    try:
+        stats = ClassStatsIn(**fields)
+        save_class_stats(db, stats, request.client.host)
+    except (HTTPException, ValidationError) as error:
+        return show_error(request, error)
+    return templates.TemplateResponse(
+        request, "partials/stats_saved.html", {"stats": stats}, headers={"HX-Trigger": "stats-added"}
     )
 
 
@@ -152,7 +233,7 @@ def submit_review(
         "notes_enough": notes_enough, "hours_per_week": hours_per_week,
     })
     try:
-        save_review(db, ReviewIn(**fields))
+        save_review(db, ReviewIn(**fields), request.client.host)
     except (HTTPException, ValidationError) as error:
         return show_error(request, error)
     return templates.TemplateResponse(

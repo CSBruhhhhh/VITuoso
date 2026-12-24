@@ -1,0 +1,205 @@
+// "My courses": the visitor picks their branch once, and its usual first-semester courses
+// are pinned for quick access. They can change the list. It is saved in this browser only
+// and never sent to the server.
+
+const myCourses = document.getElementById("my-courses");
+const branchSelect = document.getElementById("branch");
+const addSelect = document.getElementById("add-course");
+const pinList = document.getElementById("pins");
+const showAll = document.getElementById("show-all");
+const semesterSelect = document.getElementById("semester");
+const courseSelects = ["sigma-course", "standing-course", "review-course", "stats-course"].map((id) => document.getElementById(id));
+
+// Every course the app knows, e.g. {"BACSE105": "Data Structures and Algorithms"}.
+const courseNames = {};
+for (const option of addSelect.options) {
+  if (option.value) courseNames[option.value] = option.dataset.name;
+}
+
+// null means this browser has never been asked. An empty text means they skipped it.
+let branch = localStorage.getItem("vituoso-branch");
+let pins = (localStorage.getItem("vituoso-pins") || "").split(",").filter((code) => courseNames[code]);
+let editing = false;
+
+function save() {
+  localStorage.setItem("vituoso-branch", branch);
+  localStorage.setItem("vituoso-pins", pins.join(","));
+}
+
+// Choose a course in one dropdown, as if the visitor had done it. Some dropdowns do not
+// have every course: only Sigma lists the lab-only ones.
+function pickCourse(select, code) {
+  const option = [...select.options].find((item) => item.value === code);
+  if (!option) return false;
+  if (select.value !== code) {
+    select.value = code;
+    select.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+  return true;
+}
+
+// Clicking a pinned course opens it in the tab the visitor is looking at.
+function openCourse(code) {
+  const [sigma, standing] = courseSelects;
+  const tab = document.querySelector('.tab-button[aria-selected="true"]').id;
+  const card = document.getElementById("course-" + code);
+
+  pickCourse(sigma, code);
+  const inStanding = pickCourse(standing, code);
+  if (tab === "tab-courses" && card) {
+    card.scrollIntoView({ block: "center" });
+    card.click(); // plays its notes, if sound is on
+  } else if (tab === "tab-courses" || !inStanding) {
+    openTab(document.getElementById("tab-sigma")); // in page.js
+  }
+}
+
+// Make one button. Used for the course itself and for the cross that unpins it.
+function makeButton(className, text, label, action) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = className;
+  button.textContent = text;
+  button.setAttribute("aria-label", label);
+  button.addEventListener("click", action);
+  return button;
+}
+
+function drawPins() {
+  myCourses.dataset.state = branch === null ? "new" : editing ? "editing" : "ready";
+  document.getElementById("my-title").textContent =
+    branch === null ? "Start with your branch" : branch || "My courses";
+  document.getElementById("edit-pins").textContent = editing ? "Done" : "Edit";
+  const chosen = branchSelect.selectedOptions[0];
+  document.getElementById("branch-warning").hidden = !branch || chosen.dataset.checked === "yes";
+
+  pinList.replaceChildren(...pins.map((code) => {
+    const pin = document.createElement("li");
+    const name = courseNames[code];
+    pin.append(makeButton("pin-open", name, `Open ${name}`, () => openCourse(code)));
+    pin.firstChild.title = `${code}, ${name}`;
+    pin.append(makeButton("pin-remove", "×", `Unpin ${name}`, () => setPins(pins.filter((other) => other !== code))));
+    pin.classList.toggle("current", courseSelects[0].value === code);
+    return pin;
+  }));
+}
+
+// Put the pinned courses first in every course list. wheel.js marks them with a dot.
+function sortOptions() {
+  for (const select of courseSelects) {
+    const chosen = select.value;
+    const place = (option) => (pins.includes(option.value) ? pins.indexOf(option.value) : pins.length);
+    const options = [...select.options].sort((a, b) => place(a) - place(b) || a.value.localeCompare(b.value));
+    options.forEach((option) => (option.dataset.pinned = pins.includes(option.value) ? "yes" : "no"));
+    select.append(...options); // adding an option again moves it
+    select.value = chosen;
+  }
+}
+
+// On the Courses tab, show the pinned cards first and hide the rest behind a button. When a
+// semester is chosen, the visitor asked to see all of it, so nothing is hidden.
+function sortCards() {
+  const list = document.querySelector(".course-list");
+  if (!list) return; // not loaded yet
+  const cards = [...list.children];
+  const isPinned = (card) => pins.includes(card.id.replace("course-", ""));
+  const pinned = pins.map((code) => document.getElementById("course-" + code)).filter(Boolean);
+  const others = cards.filter((card) => !isPinned(card)).sort((a, b) => a.id.localeCompare(b.id));
+
+  // Moving a card makes the browser forget what was selected in it, so select it again.
+  const focused = document.activeElement;
+  list.append(...pinned, ...others);
+  if (list.contains(focused)) focused.focus({ preventScroll: true });
+  others.forEach((card) => card.classList.add("other"));
+  pinned.forEach((card) => card.classList.remove("other"));
+  const canHide = pinned.length > 0 && others.length > 0 && !semesterSelect.value;
+  const hideOthers = canHide && showAll.dataset.open !== "yes";
+  list.classList.toggle("only-pinned", hideOthers);
+  showAll.hidden = !canHide;
+
+  // A pinned course nobody has reviewed has no card, so say that instead of hiding it.
+  const missing = pins.filter((code) => !document.getElementById("course-" + code) && canBeReviewed(code));
+  const note = document.getElementById("no-reviews");
+  note.hidden = missing.length === 0 || Boolean(semesterSelect.value);
+  note.textContent = `No reviews yet for ${missing.map((code) => courseNames[code]).join(", ")}. You could write the first one below.`;
+  for (const button of list.querySelectorAll(".pin-toggle")) {
+    const isOn = pins.includes(button.dataset.pin);
+    button.setAttribute("aria-pressed", isOn);
+    button.querySelector("span").textContent = isOn ? "Pinned" : "Pin";
+  }
+  showAll.textContent = hideOthers ? `Show the other ${others.length} courses` : "Show only my courses";
+}
+
+// Lab-only courses have no modules, so the review form does not list them.
+function canBeReviewed(code) {
+  return [...courseSelects[2].options].some((option) => option.value === code);
+}
+
+function setPins(codes) {
+  pins = codes;
+  save();
+  sortOptions();
+  sortCards();
+  drawPins();
+}
+
+branchSelect.addEventListener("change", () => {
+  const chosen = branchSelect.selectedOptions[0];
+  if (!chosen.value) return;
+  branch = chosen.value;
+  setPins(chosen.dataset.courses.split(" "));
+  if (pins.length) courseSelects.slice(0, 2).forEach((select) => pickCourse(select, pins[0]));
+});
+
+addSelect.addEventListener("change", () => {
+  const code = addSelect.value;
+  if (!code) return;
+  if (!pins.includes(code)) setPins([...pins, code]);
+  addSelect.value = ""; // back to "Choose a course", ready for the next one
+  addSelect.dispatchEvent(new Event("change"));
+});
+
+document.getElementById("edit-pins").addEventListener("click", () => {
+  editing = !editing;
+  drawPins();
+});
+
+document.getElementById("skip-branch").addEventListener("click", () => {
+  branch = "";
+  setPins([]);
+});
+
+// The pin button on a course card adds the course, or takes it away again.
+document.addEventListener("click", (event) => {
+  const button = event.target.closest(".pin-toggle");
+  if (!button) return;
+  const code = button.dataset.pin;
+  if (branch === null) branch = ""; // pinning by hand is an answer too, so stop asking
+  setPins(pins.includes(code) ? pins.filter((other) => other !== code) : [...pins, code]);
+});
+
+showAll.addEventListener("click", () => {
+  showAll.dataset.open = showAll.dataset.open === "yes" ? "no" : "yes";
+  sortCards();
+});
+
+courseSelects[0].addEventListener("change", drawPins); // moves the highlight
+
+// New cards have to be sorted twice. HTMX puts them in (afterSwap), then a moment later
+// resets the classes of cards it has seen before (afterSettle), which would show them all.
+for (const step of ["htmx:afterSwap", "htmx:afterSettle"]) {
+  document.body.addEventListener(step, (event) => {
+    if (event.detail.target.id === "difficulty-results") sortCards();
+  });
+}
+
+// When the page opens: restore the branch, and start on the first pinned course (or on Data
+// Structures if there are none). This runs before HTMX loads the first prediction, so
+// nothing has to be loaded twice.
+branchSelect.value = branch || "";
+sortOptions();
+const firstCourse = pins[0] || "BACSE105";
+for (const select of courseSelects) {
+  if ([...select.options].some((option) => option.value === firstCourse)) select.value = firstCourse;
+}
+drawPins();
