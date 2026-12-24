@@ -379,7 +379,7 @@ main.container {
   display: none;
   position: absolute;
   z-index: 20;
-  inset: 0;
+  inset: -18px -16px 0;     /* a little bigger than the page area, to cover glows and scores */
   max-height: 100vh;
   grid-template-columns: repeat(12, 1fr);
   overflow: hidden;
