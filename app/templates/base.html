@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}VITuoso{% endblock %}</title>
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/static/style.css?v=32">
+  <link rel="stylesheet" href="/static/style.css?v=34">
   <script src="https://unpkg.com/htmx.org@2.0.4"></script>
 </head>
 <body>
@@ -22,7 +22,8 @@
       <h1 class="brand-title">VITu<span class="oso">oso<svg class="beam" viewBox="0 0 100 40" aria-hidden="true">
         <path d="M0 14 L100 0 V40 H93 V19 L7 31 V40 H0 Z"/>
       </svg></span></h1>
-      <p class="tagline">Become a VITuoso.</p>
+      {# VITuoso is "virtuoso" without its R. The R hangs on the line below, and the u (you!) is on the top line. #}
+      <p class="tagline">Become a <span class="name-score" role="img" aria-label="VITuoso">VI<span class="low-r">R</span>T<span class="high-u">u</span>oso</span></p>
       <button type="button" class="sound-switch" id="sound-switch" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg?v=2#sound-off"/></svg><span>Sound: off</span></button>
       <span class="data-pill">Simulated data</span>
     </div>

@@ -203,6 +203,64 @@ main.container {
   color: var(--muted);
 }
 
+/* The name written on three stave lines. --row is the gap between two lines, and a letter
+   changes line by moving up or down by one row. */
+.name-score {
+  --row: 19px;
+  position: relative;
+  z-index: 0;               /* keeps the lines behind the letters, but in front of the page */
+  display: inline-block;
+  margin-left: 6px;
+  padding: 6px 10px 12px;
+  color: var(--text);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.25;        /* in this font, it puts the bottom of the letters 0.25em above the box's bottom */
+}
+
+.name-score::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 calc(12px + 0.25em - var(--row));
+  height: calc(2 * var(--row) + 1px);
+  background: repeating-linear-gradient(var(--stave) 0 1px, transparent 1px var(--row));
+}
+
+/* Both letters are centred in a gap narrower than themselves, so the rest stays close together. */
+.low-r,
+.high-u {
+  display: inline-flex;
+  justify-content: center;
+  width: 0.24em;
+}
+
+.low-r {
+  color: var(--accent);
+  transform: translateY(var(--row));
+  animation: r-drop 0.7s 0.5s cubic-bezier(0.3, 1.4, 0.6, 1) backwards, r-float 3.2s 1.2s ease-in-out infinite;
+}
+
+.high-u {
+  width: 0.4em;
+  color: var(--spark);
+  transform: translateY(calc(-1 * var(--row)));
+  animation: u-climb 0.7s 0.5s cubic-bezier(0.3, 1.4, 0.6, 1) backwards;
+}
+
+/* Both start on the middle line, so you first see "VITuoso" and then the two letters move. */
+@keyframes r-drop {
+  from { transform: none; opacity: 0; }
+}
+
+@keyframes u-climb {
+  from { transform: none; }
+}
+
+@keyframes r-float {
+  50% { transform: translateY(calc(var(--row) + 3px)); }
+}
+
 .sound-switch {
   align-self: center;
   display: inline-flex;
