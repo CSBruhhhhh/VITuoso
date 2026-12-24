@@ -22,10 +22,10 @@ COURSE_LIST = Path(__file__).parent / "data" / "courses.csv"
 COURSES = [
     # code, name, theory credits, lab credits, difficulty of modules 1-5, hours, reviewers
     ("BACSE103", "Computation Structures", 3, 1, [3.0, 3.4, 3.9, 3.6, 4.1], 6, 12),
-    ("BACSE104", "Object Oriented Programming", 2, 2, [2.4, 3.6, 2.9, 3.2, 3.3], 5, 14),
+    ("BACSE104", "Structured and Object-Oriented Programming", 2, 2, [2.4, 3.6, 2.9, 3.2, 3.3], 5, 14),
     ("BACSE105", "Data Structures and Algorithms", 3, 1, [3.8, 3.5, 4.2, 4.5, 4.1], 8, 20),
     ("BACSE106", "Operating Systems", 3, 1, [2.6, 3.9, 4.1, 3.8, 3.0], 7, 13),
-    ("BAMAT205", "Discrete Mathematics", 4, 0, [2.5, 3.9, 4.1, 3.4, 3.2], 5, 9),
+    ("BAMAT205", "Discrete Mathematics and Linear Algebra", 4, 0, [2.5, 3.9, 4.1, 3.4, 3.2], 5, 9),
     ("BAPHY105", "Engineering Physics", 3, 1, [2.9, 3.9, 3.6, 3.0, 3.1], 4, 4),
     # First-semester courses. New ones go at the end, so older classes stay the same.
     ("BAMAT101", "Multivariable Calculus and Differential Equations", 3, 1, [2.8, 3.6, 4.0, 4.3, 4.4], 7, 16),

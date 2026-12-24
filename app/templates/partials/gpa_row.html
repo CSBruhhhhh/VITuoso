@@ -19,8 +19,8 @@
   <div class="field gpa-type">
     <label for="gpa-type-{{ course.code }}">Type</label>
     <select id="gpa-type-{{ course.code }}" name="type">
-      {% if type == "lab" %}
-        <option value="lab">Lab only</option>
+      {% if type == "fixed" %}
+        <option value="fixed">Fixed marks</option>
       {% else %}
         <option value="theory">Theory</option>
         <option value="embedded"{% if type == "embedded" %} selected{% endif %}>Embedded</option>

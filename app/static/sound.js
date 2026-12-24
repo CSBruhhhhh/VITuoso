@@ -139,6 +139,12 @@ function playTabSound(goingBack) {
   }
 }
 
+// The semester keys are one octave, C D E F G A B C, so each has its own note.
+const OCTAVE = [0, 2, 4, 5, 7, 9, 11, 12]; // semitones above the first C
+function playSemester(number) {
+  if (soundOn) playNote(261.63 * 2 ** (OCTAVE[number - 1] / 12), newPiece(), 0.9);
+}
+
 // Play the notes in a new result at the moment its picture starts to move. A slow device
 // may need a while to draw the first frame, and the music should not run ahead of it.
 async function playWithPicture(result, selector, gap) {

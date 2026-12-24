@@ -54,7 +54,7 @@ def test_list_courses(client):
     assert len(courses) == len({course["code"] for course in courses}) > 300
     assert "BAMAT205" in [c["code"] for c in courses if not c["has_lab"]]
     for course in courses:
-        assert 1 <= course["theory_credits"] + course["lab_credits"] <= 5
+        assert 1 <= course["theory_credits"] + course["lab_credits"] <= 6  # 6 = the capstone project
         assert course["name"].strip() == course["name"] != ""
 
 
@@ -131,10 +131,10 @@ def test_courses_can_be_filtered_by_semester(client):
     assert "BACSE105" in second and "BAMAT101" not in second
     page = client.get("/ui/difficulty?semester=2").text
     assert "BACSE105" in page and "BAMAT101" not in page
-    assert client.get("/api/courses?semester=3").status_code == 422
-    # Later courses are in neither, because we do not know their semester.
+    assert client.get("/api/courses?semester=9").status_code == 422
+    # A second-year course is in neither.
     first = {course["code"] for course in client.get("/api/courses?semester=1").json()}
-    assert "BACSE302" not in first | second
+    assert "BACSE201" not in first | second
 
 
 def test_page_explains_when_s_goes_by_rank(client):
@@ -145,23 +145,58 @@ def test_page_explains_when_s_goes_by_rank(client):
     assert "Why S is" not in usual
 
 
-def test_every_branch_starts_with_courses_we_have(client):
-    """A typo in branches.py would pin a course that does not exist."""
+def test_every_branch_has_courses_we_have(client):
+    """A typo in semester_courses.csv would pin a course that does not exist."""
     known = {course["code"] for course in client.get("/api/courses").json()}
     page = client.get("/").text
     for branch in get_branches():
-        assert set(branch["courses"]) <= known
         assert branch["name"] in page
+        for codes in branch["semesters"].values():
+            assert set(codes) <= known
+
+
+def test_semesters_are_believable(client):
+    """No course is in two semesters, and no semester is over VIT's limit of 27 credits."""
+    credits = {
+        course["code"]: course["theory_credits"] + course["lab_credits"]
+        for course in client.get("/api/courses").json()
+    }
+    assert len(get_branches()) == 19
+    for branch in get_branches():
+        assert {1, 2} <= set(branch["semesters"]) <= set(range(1, 9))
+        codes = [code for semester in branch["semesters"].values() for code in semester]
+        assert len(codes) == len(set(codes)), branch["name"]
+        for semester in branch["semesters"].values():
+            assert sum(credits[code] for code in semester) <= 27, branch["name"]
 
 
 def test_data_science_branch():
     """CSE (Data Science) starts with the five courses it really has."""
     branch = next(b for b in get_branches() if b["name"] == "SCOPE: CSE (Data Science)")
-    assert set(branch["courses"]) == {"BAMAT101", "BACHY105", "BAENG101", "BAEEE101", "BACSE101"}
-    assert branch["checked"]
+    assert set(branch["semesters"][1]) == {"BAMAT101", "BACHY105", "BAENG101", "BAEEE101", "BACSE101"}
+    assert not branch["partial"]
 
 
-def test_lab_only_courses_use_fixed_marks(client, db):
+@pytest.mark.parametrize("code", ["BACSE101", "BACSE291", "BACSE399", "BACSE491", "BASTS101"])
+def test_labs_projects_and_soft_skills_have_fixed_marks(client, code):
+    """Regulations 9.5: these never depend on the class, even with some theory credits."""
+    assert "Fixed marks, so there is nothing to predict" in client.get(f"/ui/cutoffs?course={code}").text
+    row = client.get(f"/ui/gpa/row?course={code}").text
+    assert re.findall(r'placeholder="(\d+)"', row) == ["90", "80", "70", "60", "55", "50"]
+
+
+def test_only_those_have_fixed_marks(client, db):
+    """The rule in db.py must not catch a normal course by accident."""
+    fixed = [row for row in database.get_courses(db) if row["fixed_marks"]]
+    names = {row["name"] for row in fixed if row["theory_credits"] > 0}
+    assert names == {
+        "Technical Answers for Real World Problems",
+        "Qualitative and Quantitative Skills Practice I",
+        "Qualitative and Quantitative Skills Practice II",
+    }
+
+
+def test_fixed_marks_courses_use_fixed_marks(client, db):
     """Python has no CATs or modules, so only its fixed marks are shown."""
     page = client.get("/ui/cutoffs?course=BACSE101&faculty_id=").text
     assert "fixed marks" in page
@@ -348,7 +383,7 @@ def test_gpa_uses_each_courses_own_credits(client):
     assert two_two["next"]["fat_marks"] == 11    # more than 2 marks: 11 x 0.2 = 2.2
 
 
-def test_gpa_of_a_lab_only_course(client):
+def test_gpa_of_a_fixed_marks_course(client):
     """Its cutoffs are fixed, and it has no FAT."""
     course = gpa_of(client, {"course": "BACSE101", "low": 88})["courses"][0]
     assert (course["grade"], course["next"]) == ("A", {"grade": "S", "marks": 2, "fat_marks": None})
@@ -650,7 +685,7 @@ def test_review_form(client):
 def gpa_form(**changes):
     """The GPA form for two courses, as a browser sends it: one list per box."""
     form = {name: ["", ""] for name in ["faculty_id", "high", *CHEMISTRY_CUTOFFS]}
-    form.update(course=["BACHY105", "BACSE101"], type=["embedded", "lab"], credits=["4", "2"],
+    form.update(course=["BACHY105", "BACSE101"], type=["embedded", "fixed"], credits=["4", "2"],
                 low=["95.7", "91"], prev_cgpa="", prev_credits="")
     for grade, mark in CHEMISTRY_CUTOFFS.items():
         form[grade] = [str(mark), ""]

@@ -712,6 +712,7 @@ main.container {
 .my-courses {
   z-index: 6;               /* its open scroll wheel floats over everything below */
   display: grid;
+  grid-template-columns: minmax(0, 1fr);    /* never wider than the screen */
   gap: 12px;
   margin-bottom: var(--space-4);
   padding: var(--space-3) var(--space-4);
@@ -773,10 +774,110 @@ main.container {
   margin-top: var(--space-3);
 }
 
+/* The semester keys: eight white keys, with black ones where a real octave has them. */
+.semester-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px var(--space-3);
+}
+
+.semester-picker p {
+  font-size: var(--size-14);
+  font-weight: 600;
+}
+
+.octave {
+  display: flex;
+  gap: 3px;
+  width: 325px;             /* 8 keys of 38px and 7 gaps of 3px */
+  max-width: 100%;
+  border-top: 3px solid var(--control);
+}
+
+.semester-key {
+  position: relative;
+  flex: 0 1 38px;           /* the keys get narrower on a small phone */
+  min-width: 0;
+  height: 58px;
+  padding: 26px 0 0;
+  border: 0;
+  border-radius: 0 0 var(--radius-small) var(--radius-small);
+  background: var(--text);
+  box-shadow: inset 0 -4px 0 #b9bfd0;
+  color: var(--bg);
+  font: 600 var(--size-16)/1 var(--font-number);
+  cursor: pointer;
+  transition: transform 0.12s, background 0.2s;
+}
+
+.semester-key:nth-child(1)::after,
+.semester-key:nth-child(2)::after,
+.semester-key:nth-child(4)::after,
+.semester-key:nth-child(5)::after,
+.semester-key:nth-child(6)::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: -12px;
+  width: 21px;
+  height: 25px;
+  border-radius: 0 0 4px 4px;
+  background: var(--bg);
+  pointer-events: none;
+}
+
+.semester-key:hover {
+  background: white;
+}
+
+.semester-key[aria-pressed="true"] {
+  background: var(--accent);
+  box-shadow: inset 0 -2px 0 var(--accent-deep), var(--glow);
+  color: white;
+  transform: translateY(3px);
+}
+
+.semester-key:disabled {
+  background: #4a5068;
+  box-shadow: none;
+  color: var(--bg);
+  cursor: not-allowed;
+}
+
+/* While the page asks for the semester, the question comes right after the school. */
+.my-courses[data-state="semester"] .semester-picker {
+  order: 1;
+}
+
+/* The keys rise one after another when it asks. */
+.my-courses[data-state="semester"] .semester-key {
+  animation: key-rise 0.45s calc(var(--i, 0) * 0.05s) ease-out backwards;
+}
+
+.semester-key:nth-child(2) { --i: 1; }
+.semester-key:nth-child(3) { --i: 2; }
+.semester-key:nth-child(4) { --i: 3; }
+.semester-key:nth-child(5) { --i: 4; }
+.semester-key:nth-child(6) { --i: 5; }
+.semester-key:nth-child(7) { --i: 6; }
+.semester-key:nth-child(8) { --i: 7; }
+
+@keyframes key-rise {
+  from { opacity: 0; transform: translateY(-14px); }
+}
+
 /* Each state shows only the parts it needs. */
+[hidden],
 .my-courses[data-state="new"] #edit-pins,
 .my-courses[data-state="new"] .pins,
 .my-courses[data-state="new"] .my-add,
+.my-courses[data-state="semester"] #edit-pins,
+.my-courses[data-state="semester"] .pins,
+.my-courses[data-state="semester"] .my-add,
+.my-courses[data-state="semester"] #skip-branch,
+.my-courses[data-state="semester"] .my-intro,
 .my-courses[data-state="ready"] .my-fields,
 .my-courses[data-state="ready"] .my-intro,
 .my-courses[data-state="editing"] #skip-branch,

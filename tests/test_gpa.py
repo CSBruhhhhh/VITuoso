@@ -83,7 +83,7 @@ def test_no_gap_at_the_top():
     assert gpa.gap_to_next_grade(95, {**CHEMISTRY, "S": 101}) is None
 
 
-def test_a_lab_only_course_has_no_fat():
+def test_a_fixed_marks_course_has_no_fat():
     """The gap is still shown in marks, but there is no FAT to get them from."""
     gap = gpa.gap_to_next_grade(88, grading.ABSOLUTE_CUTOFFS, theory_share=0)
     assert gap == {"grade": "S", "marks": 2, "fat_marks": None}

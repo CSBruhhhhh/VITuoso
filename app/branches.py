@@ -1,61 +1,53 @@
-"""VIT's schools and branches, and the courses each one usually takes first.
+"""VIT's branches, and the courses each one usually takes in semesters 1 to 8.
 
-The course codes come from VIT's own curricula for 2025-26 and 2026-27. Those do not say
-which semester a course is in, so "usually first" is an ASSUMPTION based on one branch,
-CSE (Data Science). Students can change the list on the page.
+The courses come from VIT's own curricula and are in data/semester_courses.csv. VIT does not
+say which semester a course is in, so that part is an ASSUMPTION. It follows the rules VIT
+does publish: a code's first digit is its level (BACSE2xx is year 2), prerequisites come
+first, and a semester has at most 27 credits. Students can change the list on the page.
 """
 
-# Maths, English, Basic Engineering and Python: the same in every curriculum we found.
-COMMON = ["BAMAT101", "BAENG101", "BAEEE101", "BACSE101"]
+import csv
+from pathlib import Path
 
-SCHOOLS = [
-    # school, its chemistry course (None = we could not find the school's list), branches
-    ("SCOPE", "BACHY105", [
-        "CSE", "CSE (Data Science)", "CSE (AI and Machine Learning)",
-        "CSE (Bioinformatics)", "CSE and Business Systems",
-    ]),
-    ("SCORE", None, [
-        "CSE (Cyber Security)", "CSE (AI and Data Engineering)", "Information Technology",
-    ]),
-    ("SELECT", "BACHY106", [
-        "EEE", "Electronics and Instrumentation", "Electrical and Computer Science",
-    ]),
-    ("SENSE", "BACHY107", ["ECE", "VLSI Design", "Electronics and Computer"]),
-    ("SMEC", "BACHY109", ["Mechanical"]),
-    ("SCE", "BACHY103", ["Civil"]),
-    ("SCHEME", None, ["Chemical"]),
-    ("SBST", None, ["Biotechnology"]),
-    ("SHINE", None, ["Health Sciences"]),
-]
+COURSE_LIST = Path(__file__).parent.parent / "data" / "semester_courses.csv"
+USUAL_BRANCH = "SCOPE: CSE (Data Science)"  # the only one whose first semester was confirmed
 
-# ASSUMPTION: second-semester courses, based on the same one branch.
-SECOND_SEMESTER = ["BACSE103", "BACSE104", "BACSE105", "BACSE106", "BAMAT205", "BAPHY105"]
+# We only found some of these branches' courses, and the page says so.
+PARTIAL = {
+    "SCORE: CSE (AI and Data Engineering)", "SCORE: Information Technology",
+    "SCE: Civil", "SCHEME: Chemical",
+}
+
+
+def read_course_list():
+    """Return every branch's courses, e.g. {"SCE: Civil": {1: ["BAMAT101", ...], 2: [...]}}."""
+    branches = {}
+    with open(COURSE_LIST, encoding="utf-8", newline="") as file:
+        for row in csv.DictReader(file):
+            semesters = branches.setdefault(f"{row['school']}: {row['branch']}", {})
+            semesters.setdefault(int(row["semester"]), []).append(row["code"])
+    return branches
+
+
+BRANCHES = read_course_list()  # read once, when the app starts
 
 
 def usual_semester(code):
-    """Return the semester a course is usually taken in: 1, 2, or None if we don't know.
+    """Return the semester a course is usually taken in, or None if we don't know.
 
-    Why not a database column: it is our own guess, not a fact from VIT, so it stays
-    here with the other guesses.
+    Why one branch goes first: a few courses are in different semesters in different
+    branches, and this is the branch we know the most about.
     """
-    if code in SECOND_SEMESTER:
-        return 2
-    first = COMMON + [chemistry for _, chemistry, _ in SCHOOLS]
-    return 1 if code in first else None
+    for semesters in [BRANCHES[USUAL_BRANCH], *BRANCHES.values()]:
+        for semester, codes in semesters.items():
+            if code in codes:
+                return semester
+    return None
 
 
 def get_branches():
-    """Return every branch with its starting courses, in the order shown on the page.
-
-    Why "checked": the page warns students when we did not find their school's list,
-    instead of guessing a chemistry course for them.
-    """
+    """Return every branch with its courses by semester, in the order shown on the page."""
     return [
-        {
-            "name": f"{school}: {branch}",
-            "courses": COMMON + ([chemistry] if chemistry else []),
-            "checked": chemistry is not None,
-        }
-        for school, chemistry, branches in SCHOOLS
-        for branch in branches
+        {"name": name, "semesters": semesters, "partial": name in PARTIAL}
+        for name, semesters in BRANCHES.items()
     ]

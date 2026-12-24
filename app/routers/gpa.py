@@ -15,9 +15,9 @@ USUAL_THEORY_SHARE = 0.75  # most embedded courses have 3 theory credits and 1 l
 
 
 def usual_type(course):
-    """Return "theory", "embedded" or "lab", from the course's credits."""
-    if course["lab_only"]:
-        return "lab"
+    """Return "theory", "embedded" or "fixed" (labs, projects and soft skills)."""
+    if course["fixed_marks"]:
+        return "fixed"
     return "embedded" if course["has_lab"] else "theory"
 
 
@@ -44,7 +44,7 @@ def find_cutoffs(db, course, faculty_id, typed):
 
     typed: cutoffs the student knows. They replace Sigma's prediction for those grades.
     """
-    if course["lab_only"]:
+    if course["fixed_marks"]:
         bands = exactly(grading.ABSOLUTE_CUTOFFS)
     elif faculty_id is not None:
         bands = predict_cutoffs(db, course["code"], faculty_id)["cutoffs"]

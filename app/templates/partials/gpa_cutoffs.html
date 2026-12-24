@@ -5,7 +5,7 @@
     <label>
       <span class="grade-letter">{{ grade }}</span>
       <input name="{{ grade }}" type="number" min="0" max="150" step="1" aria-label="{{ grade }} cutoff"
-             placeholder="{{ cutoffs[grade] }}"{% if type == "lab" %} readonly{% endif %}>
+             placeholder="{{ cutoffs[grade] }}"{% if type == "fixed" %} readonly{% endif %}>
     </label>
   {% endfor %}
 </div>
@@ -13,6 +13,6 @@
   <p class="field-hint">Nobody has added a past class yet, so type the cutoffs if you know them.</p>
 {% elif chosen == "real" %}
   <p class="field-hint"><span class="real-tag">Real</span>VIT published these for one Fall 2026 class. Other classes had their own.</p>
-{% elif type == "lab" %}
-  <p class="field-hint">Lab-only courses always use these cutoffs.</p>
+{% elif type == "fixed" %}
+  <p class="field-hint">Labs, projects and soft skills always use these cutoffs.</p>
 {% endif %}

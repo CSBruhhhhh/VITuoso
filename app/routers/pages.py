@@ -96,7 +96,7 @@ def faculty_options(
         "partials/faculty_options.html",
         {
             "faculty": database.get_course_faculty(db, course),
-            "lab_only": row is not None and row["lab_only"],
+            "fixed_marks": row is not None and row["fixed_marks"],
             "chosen": faculty_id,
         },
     )
@@ -109,7 +109,7 @@ def cutoff_cards(
     """Show Sigma's prediction. Two kinds of courses have none, and say why instead."""
     try:
         row = require_course(db, course)
-        if row["lab_only"]:
+        if row["fixed_marks"]:
             return templates.TemplateResponse(
                 request, "partials/fixed_marks.html", {"course": row, "cutoffs": ABSOLUTE_CUTOFFS}
             )
@@ -163,7 +163,7 @@ REAL = "real"  # chosen instead of a faculty: use the cutoffs VIT published for 
 
 def shown_cutoffs(db, course, faculty_id):
     """Return the cutoffs to write in a course's boxes on the GPA tab, or {} if unknown."""
-    if course["lab_only"]:
+    if course["fixed_marks"]:
         return ABSOLUTE_CUTOFFS
     if faculty_id == REAL:
         real_class = get_real_class(course["code"])
@@ -195,7 +195,7 @@ def gpa_row(request: Request, course: str = "", db=Depends(database.get_db)):
             "course": row,
             "type": usual_type(row),
             "faculty": faculty,
-            "lab_only": row["lab_only"],
+            "fixed_marks": row["fixed_marks"],
             "real_class": real_class,
             "chosen": chosen,
             "cutoffs": shown_cutoffs(db, row, chosen),

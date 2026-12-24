@@ -3,10 +3,10 @@
 
 {% block title %}VITuoso: VIT grade cutoff predictor{% endblock %}
 
-{# The course options. Lab-only courses have no CATs or modules, so some forms leave them out. #}
-{% macro course_options(with_lab_only=False) %}
-  {% for c in courses if with_lab_only or not c.lab_only %}
-    <option value="{{ c.code }}" data-name="{{ c.name }}">{{ c.code }}, {{ c.name }}{% if c.lab_only %} (lab only){% elif c.has_lab %} (lab){% endif %}</option>
+{# The course options. Labs, projects and soft skills have fixed marks and no CATs, so some forms leave them out. #}
+{% macro course_options(with_fixed_marks=False) %}
+  {% for c in courses if with_fixed_marks or not c.fixed_marks %}
+    <option value="{{ c.code }}" data-name="{{ c.name }}">{{ c.code }}, {{ c.name }}{% if c.fixed_marks %} (fixed marks){% elif c.has_lab %} (lab){% endif %}</option>
   {% else %}
     <option value="">No courses available</option>
   {% endfor %}
@@ -21,14 +21,25 @@
 {% endmacro %}
 
 {% block content %}
-{# My courses: pick a branch once to pin its usual first-semester courses. pins.js runs this.
-   data-state is "new" (never asked), "ready" or "editing", and style.css shows the right parts. #}
+{# My courses: pick a branch and a semester, and its usual courses are pinned. pins.js runs this.
+   data-state is "new" (no branch yet), "semester" (no semester yet), "ready" or "editing", and
+   style.css shows the right parts. #}
 <section class="card my-courses" id="my-courses" data-state="new" aria-labelledby="my-title">
   <div class="my-head">
     <h2 id="my-title">Start with your branch</h2>
     <button type="button" class="text-button" id="edit-pins">Edit</button>
   </div>
-  <p class="muted my-intro">Its usual first-semester courses get pinned here. You can change them any time.</p>
+  <p class="muted my-intro">Pick your branch and semester, and its usual courses get pinned here. You can change them any time.</p>
+
+  {# Eight semesters are eight notes: one octave of piano keys, from C to C. #}
+  <div class="semester-picker" id="semester-picker">
+    <p id="semester-label">Semester</p>
+    <div class="octave" role="group" aria-labelledby="semester-label">
+      {% for number in range(1, 9) %}
+        <button type="button" class="semester-key" data-semester="{{ number }}" aria-label="Semester {{ number }}" aria-pressed="false">{{ number }}</button>
+      {% endfor %}
+    </div>
+  </div>
 
   <ul class="pins" id="pins"></ul>
 
@@ -38,7 +49,7 @@
       <select id="branch" data-wheel="on-close">
         <option value="">Choose your branch</option>
         {% for b in branches %}
-          <option value="{{ b.name }}" data-courses="{{ b.courses|join(' ') }}" data-checked="{{ 'yes' if b.checked else 'no' }}">{{ b.name }}</option>
+          <option value="{{ b.name }}" data-semesters='{{ b.semesters|tojson }}' data-partial="{{ 'yes' if b.partial else 'no' }}">{{ b.name }}</option>
         {% endfor %}
       </select>
     </div>
@@ -46,13 +57,13 @@
       <label for="add-course">Pin another course</label>
       <select id="add-course" data-wheel="on-close">
         <option value="">Choose a course</option>
-        {{ course_options(with_lab_only=True) }}
+        {{ course_options(with_fixed_marks=True) }}
       </select>
     </div>
     <button type="button" class="text-button" id="skip-branch">Skip for now</button>
   </div>
-  <p class="field-hint" id="branch-warning" hidden>
-    <span class="estimate-tag">Not checked</span> We could not find this school's list. Use Edit to add your chemistry or physics course.
+  <p class="field-hint" id="semester-note" hidden>
+    <span class="estimate-tag">Estimate</span> VIT doesn't say which semester a course is in, so this is the usual order. <span id="partial-note">We only found part of this branch's list.</span> Use Edit to change it.
   </p>
 </section>
 
@@ -104,7 +115,7 @@
           hx-target="#sigma-faculty"
           hx-include="#sigma-faculty"
         >
-          {{ course_options(with_lab_only=True) }}
+          {{ course_options(with_fixed_marks=True) }}
         </select>
       </div>
 
@@ -434,10 +445,10 @@
 
 {% block scripts %}
 {# pins.js: my courses. gpa.js: the GPA rows. slots.js: FAT slots. wheel.js: dropdowns marked data-wheel become scroll wheels. sound.js: the piano. page.js: tabs. #}
-<script src="/static/pins.js?v=8"></script>
+<script src="/static/pins.js?v=9"></script>
 <script src="/static/gpa.js?v=1"></script>
 <script src="/static/slots.js?v=4"></script>
 <script src="/static/wheel.js?v=6"></script>
-<script src="/static/sound.js?v=10"></script>
+<script src="/static/sound.js?v=11"></script>
 <script src="/static/page.js?v=5"></script>
 {% endblock %}

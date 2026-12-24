@@ -3,7 +3,7 @@
   {% for person in faculty %}
     <option value="{{ person.id }}"{% if person.id|string == chosen %} selected{% endif %}>{{ person.label }}</option>
   {% endfor %}
-{% elif lab_only %}
+{% elif fixed_marks %}
   <option value="">Same for every faculty</option>
 {% else %}
   <option value="">No past classes yet</option>

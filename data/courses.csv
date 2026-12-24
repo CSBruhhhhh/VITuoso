@@ -1,16 +1,39 @@
 code,name,theory_credits,lab_credits
 BAARB101,Arabic Level I,1,1
 BABIT101,Biochemistry,3,1
+BABIT102,Microbiology,3,1
 BABIT103,Cell and Molecular Biology,3,1
+BABIT191,Basic Multidisciplinary Project,0,2
+BABIT201,Principles of Chemical Engineering,3,1
 BABIT202,Fundamentals of Bioinformatics,3,1
+BABIT203,Analytical Techniques in Biotechnology,3,1
+BABIT204,Industrial Biotechnology,4,0
+BABIT205,Immunology,3,1
+BABIT206,Bioprocess Engineering,3,1
+BABIT207,Genetic Engineering,3,1
+BABIT291,Innovative Design Project,0,2
+BABIT303,Biochemical Engineering,4,0
 BABIT304,Structural Bioinformatics,3,1
 BABIT306,Systems Biology,4,0
+BABIT310,Plant Biotechnology,4,0
+BABIT311,Animal Biotechnology,4,0
+BABIT391,Research / Design Project,0,3
+BABIT399,Internship I,0,1
+BABIT401,Downstream Processing,3,1
+BABIT408,Genomics and Proteomics,4,0
+BABIT491,Technical Answers for Real World Problems,1,2
+BABIT499,Internship II / Capstone Project,0,6
+BABME101,Basic Engineering,3,1
 BABMH404,Digital Manufacturing,4,0
 BACHE101,Chemical Engineering Thermodynamics,4,0
 BACHE102,Chemical Process Calculations,4,0
 BACHE103,Momentum Transfer,3,1
+BACHE191,Basic Multidisciplinary Project,0,2
 BACHE201,Mass Transfer I,4,0
 BACHE202,Heat Transfer,3,1
+BACHE203,Chemical Reaction Engineering,3,1
+BACHE204,Mass Transfer II,3,1
+BACHE205,Process Instrumentation Dynamics and Control,3,1
 BACHE301,AI and ML for Chemical Engineers,3,1
 BACHE302,Computational Methods in Chemical Engineering,3,1
 BACHE303,Process Equipment Design and Visualization,3,1
@@ -51,9 +74,12 @@ BACHE408,Agrochemical Synthesis and Applications,4,0
 BACHE409,Digital Oil Field and Smart Technology,4,0
 BACHE410,Petroleum Economics and Risk Management,4,0
 BACHI101,Chinese Level I,1,1
+BACHY101,Environmental Sciences,2,0
+BACHY102,Organic Chemistry for Biotechnologists,3,1
 BACLE101,Digital Surveying,3,1
 BACLE102,Environmental Engineering,3,1
-BACLE103,Mechanics of Solids,4,0
+BACLE103,Mechanics of Solids,3,1
+BACLE191,Basic Multidisciplinary Project,0,2
 BACLE201,Fluid Mechanics and Hydraulic Machines,3,1
 BACLE202,Soil Mechanics and Foundation Engineering,3,1
 BACLE203,Structural Analysis,4,0
@@ -61,8 +87,8 @@ BACLE204,Transportation Engineering,3,1
 BACLE205,Design of Steel and Reinforced Concrete Structures,3,1
 BACLE206,"Estimation, Costing and Drawing",3,1
 BACLE207,Artificial Intelligence and Machine Learning in Civil Engineering,3,1
-BACLE301,Construction Materials and Techniques,3,1
-BACLE302,Concrete Technology,4,0
+BACLE301,Construction Materials and Techniques,4,0
+BACLE302,Concrete Technology,3,1
 BACLE303,Digital Management and Practices in Construction,3,1
 BACLE304,Introduction to Civil Engineering and Built Environment,3,0
 BACLE305,Water and Environmental System,3,0
@@ -88,13 +114,13 @@ BACLE407,Traffic Engineering,4,0
 BACLE408,Ground Improvement Techniques,4,0
 BACLE409,Geotechnical Earthquake Engineering,4,0
 BACLE410,AI in Climate-Resilient Infrastructure,3,0
-BACLE411,Unmanned Aerial Systems in Transportation Systems,4,0
-BACLE412,Digital Project Management,4,0
+BACLE411,Unmanned Aerial Systems in Transportation Systems,3,0
+BACLE412,Digital Project Management,3,0
 BACLE413,Smart Buildings and Energy Performance,4,0
 BACLE414,Structural Health Monitoring,3,1
 BACLE415,Digital Twins in Built Environment,4,0
-BACLE416,Building Information Modelling in Construction,4,0
-BACLE417,Sustainability Practices in Design of Buildings,3,1
+BACLE416,Building Information Modelling in Construction,3,1
+BACLE417,Sustainability Practices in Design of Buildings,4,0
 BACLE418,Concrete Building System Design,3,1
 BACLE419,Structural Steel Buildings: Design and Practices,3,1
 BACLE420,Precast Concrete: Members and Systems,3,1
@@ -102,14 +128,18 @@ BACLE421,Foundation Engineering Practices,2,0
 BACLE423,Career Readiness in Digital Era,2,0
 BACLE424,Project Management for Professionals,2,0
 BACSE102,Problem Solving Using Java,0,2
+BACSE191,Basic Multidisciplinary Project,0,2
 BACSE201,Models of Computation,4,0
 BACSE202,Database Systems,3,1
 BACSE203,Computer Networks,3,1
 BACSE204,Software Engineering,3,1
 BACSE205,Fundamentals of Artificial Intelligence and Machine Learning,3,1
 BACSE206,Foundations of Artificial Intelligence,4,0
+BACSE207,Data Engineering,4,0
+BACSE208,Theory of Computation and Compiler Design,4,0
 BACSE209,Database Management Systems,3,1
-BACSE210,Computer Networks and Security,4,0
+BACSE210,Computer Networks and Security,3,1
+BACSE291,Innovative Design Project,0,2
 BACSE301,Exploratory Data Analysis,3,1
 BACSE302,Machine Learning and Optimization,3,1
 BACSE303,Deep Learning,3,1
@@ -117,16 +147,27 @@ BACSE304,Reinforcement Learning,3,1
 BACSE305,Foundations of Data Science,3,1
 BACSE306,MLOps,3,1
 BACSE307,Mining Massive Data,3,1
+BACSE317,Data Visualization and Analytics,3,1
+BACSE318,Machine Learning,3,1
 BACSE319,Cryptography and Network Security,3,1
+BACSE320,Penetration Testing and Vulnerability Assessment,3,1
+BACSE321,Cyber Crime and Forensics,3,1
+BACSE322,Malware Analysis and Mitigation Techniques,3,1
+BACSE323,Artificial Intelligence for Cyber Security,4,0
 BACSE324,Embedded Systems Architecture,3,1
 BACSE325,Full Stack Development,2,2
 BACSE326,Distributed System Design,3,1
+BACSE391,Research / Design Project,0,3
+BACSE399,Internship I,0,1
 BACSE401,Generative AI,3,1
 BACSE402,Data Security,4,0
+BACSE491,Technical Answers for Real World Problems,1,2
+BACSE499,Internship II / Capstone Project,0,6
 BAECE101,Signals and Systems,4,0
 BAECE102,Digital Logic Design,3,1
 BAECE103,Network Theory,4,0
 BAECE104,Digital Logic and Computer Architecture,3,1
+BAECE191,Basic Multidisciplinary Project,0,2
 BAECE201,Probability Theory and Random Processes,4,0
 BAECE202,Engineering Electromagnetics,4,0
 BAECE203,Analog Electronics,3,1
@@ -134,6 +175,7 @@ BAECE204,Microcontrollers and Embedded C Programming,3,1
 BAECE205,Control Systems,4,0
 BAECE206,Digital Signal Processing,3,1
 BAECE207,Analog and Digital Communication Systems,3,1
+BAECE291,Innovative Design Project,0,2
 BAECE301,Antenna and Microwave Engineering,3,1
 BAECE302,VLSI System Design,3,1
 BAECE303,Data Communications and Networking,3,1
@@ -163,8 +205,13 @@ BAECE338,Radar System,3,0
 BAECE339,Fundamentals of Robotics and Automation,3,0
 BAECE350,Artificial Intelligence and Data Science,3,1
 BAECE352,PCB Design for Electronic System,0,2
+BAECE391,Research / Design Project,0,3
+BAECE399,Internship I,0,1
+BAECE491,Technical Answers for Real World Problems,1,2
+BAECE499,Internship II / Capstone Project,0,6
 BAEEE102,Circuit Theory,3,1
 BAEEE103,Analog Electronics,3,1
+BAEEE191,Basic Multidisciplinary Project,0,2
 BAEEE201,Digital Electronics,3,1
 BAEEE202,Control Systems,3,1
 BAEEE203,Microcontrollers and Embedded C Programming,3,1
@@ -173,13 +220,18 @@ BAEEE205,Power Systems Engineering,4,0
 BAEEE206,Electrical Machines,3,1
 BAEEE207,Measurements and Instrumentation,3,1
 BAEEE208,Probability and Stochastic Processes,4,0
+BAEEE291,Innovative Design Project,0,2
 BAEEE301,Power Electronics,3,1
 BAEEE302,Digital Signal Processing,3,1
 BAEEE303,Electric Drives,3,1
 BAEEE304,Power Electronics and Drives,3,1
 BAEEE305,Modern Power Systems,3,1
 BAEEE306,Artificial Intelligence and Machine Learning for Electrical Applications,3,1
+BAEEE391,Research / Design Project,0,3
+BAEEE399,Internship I,0,1
 BAEEE401,Power System Analysis,3,1
+BAEEE491,Technical Answers for Real World Problems,1,2
+BAEEE499,Internship II / Capstone Project,0,6
 BAEIE101,Signals and Systems,4,0
 BAEIE102,Sensors and Signal Conditioning,3,1
 BAEIE201,Electrical and Electronics Measurement,3,1
@@ -218,28 +270,63 @@ BAFRE201,French for Engineers: Language and Communication,2,1
 BAGER201,German Level II,2,1
 BAHIN101,Prathamik Hindi,3,0
 BAHIN102,Prayojanmulak Hindi,2,1
+BAHST101,Applied Human Anatomy and Physiology,3,1
+BAHST102,Fundamentals of Artificial Intelligence for Healthcare,4,0
+BAHST103,"Diagnostics, Therapeutic and Surgical Equipments",3,1
+BAHST191,Basic Multidisciplinary Project,0,2
+BAHST201,Bio-Medical Imaging and Image Processing,3,1
+BAHST202,Materials in Healthcare,3,1
+BAHST203,Molecular and Cellular Biology for Health Sciences,3,1
+BAHST204,Biofluid Mechanics,4,0
+BAHST205,Signal Processing and Analysis for Healthcare Application,3,1
+BAHST206,Biomechanics,4,0
+BAHST291,Innovative Design Project,0,2
+BAHST301,Biofabrication Technologies,3,1
+BAHST302,Engineering Design of Medical Devices and Systems,3,1
+BAHST303,Image Processing and Data Analysis,3,1
+BAHST304,"Biosensors, Wearable Devices, and Internet of Medical Things",4,0
+BAHST305,Bio-MEMS and Bio-NEMS,4,0
+BAHST306,Preclinical and Clinical Trial Design for Medical Devices,4,0
+BAHST391,Research / Design Project,0,3
+BAHST399,Internship I,0,1
+BAHST491,Technical Answers for Real World Problems,1,2
+BAHST499,Internship II / Capstone Project,0,6
+BAHUM101,India Studies,1,0
 BAHUM102,Ethics in Engineering,2,0
 BAHUM103,Ethics and Values,2,0
+BAITE101,Digital Logic Design and Computer Organization,3,1
+BAITE102,Data Structures and Algorithms,3,1
+BAITE103,Principles of Software Engineering,3,1
+BAITE191,Basic Multidisciplinary Project,0,2
+BAITE201,Operating System Principles,3,1
+BAITE202,Database Information Systems,3,1
+BAITE203,Computer Networks and Data Communications,3,1
+BAITE301,Machine Learning,3,1
 BAJAP101,Japanese Level I,1,1
 BAJAP201,Japanese Level II,2,1
 BAMAT201,Complex Variables and Linear Algebra,4,0
 BAMAT202,Linear Algebra,3,1
+BAMAT203,Linear Algebra and Dynamical Systems,4,0
+BAMAT204,Applied Linear Algebra,4,0
 BAMAT206,Linear Algebra and Integral Transforms,4,0
 BAMAT207,Probability and Statistics,3,1
 BAMAT208,Operations Research,3,1
 BAMAT209,Mathematical Foundations for Computation,4,0
 BAMEE101,Manufacturing Processes,3,1
+BAMEE191,Basic Multidisciplinary Project,0,2
 BAMEE201,Mechanics of Materials,3,1
 BAMEE202,Metallurgy and Mechanical Behaviour of Materials,3,1
-BAMEE203,Fluid Mechanics and Machinery,3,1
-BAMEE204,Engineering Innovation and Modelling,3,1
-BAMEE205,Computer Aided Design and Manufacturing,2,2
+BAMEE203,Thermodynamics and Thermal Systems,3,1
+BAMEE204,Fluid Mechanics and Machinery,3,1
+BAMEE205,Engineering Innovation and Modelling,2,2
 BAMEE206,Human-Centered Design and Innovation,3,1
 BAMEE207,Materials Selection in Design,3,1
 BAMEE208,Additive Manufacturing: Processes and Design,3,1
-BAMEE301,Machine Design,3,1
-BAMEE302,Control Systems,4,0
-BAMEE303,Computational Engineering,3,1
+BAMEE291,Innovative Design Project,0,2
+BAMEE301,Computer Aided Design and Manufacturing,3,1
+BAMEE302,Machine Design,4,0
+BAMEE303,Control Systems,3,1
+BAMEE304,Computational Engineering,3,1
 BAMEE305,Design for Excellence,3,1
 BAMEE306,Product Lifecycle Management,4,0
 BAMEE307,Artificial Intelligence in Manufacturing,4,0
@@ -275,6 +362,8 @@ BAMEE338,Introduction to Aeronautics,4,0
 BAMEE340,Propulsion Systems,4,0
 BAMEE341,Global Supply Chain Management,4,0
 BAMEE342,Production and Operations Management,4,0
+BAMEE391,Research / Design Project,0,3
+BAMEE399,Internship I,0,1
 BAMEE401,Intellectual Property and Technology Commercialization,4,0
 BAMEE402,Energy System Modelling and Analysis,4,0
 BAMEE403,Cyber Physical Systems in Manufacturing,3,1
@@ -287,13 +376,18 @@ BAMEE412,Digital Twin in Engineering Design,4,0
 BAMEE413,Computational Fluid Dynamics,3,1
 BAMEE414,Thermal Management in Engineering Systems,3,1
 BAMEE416,Flight Mechanics,4,0
+BAMEE491,Technical Answers for Real World Problems,1,2
+BAMEE499,Internship II / Capstone Project,0,6
 BAMGT101,Entrepreneurship,3,0
 BAMGT301,Financial and Cost Accounting,4,0
 BAMGT302,Marketing Management,4,0
 BAMGT303,Financial Management,4,0
 BAMGT304,Services Science and Services Operations Management,4,0
 BAPHY101,Applied Physics for Engineers,3,1
+BAPHY102,Physics for Biologist,3,1
 BAPHY103,Physics and Mechanics for Engineers,3,1
 BAPHY106,Foundations of Quantum Mechanics,3,1
 BAPHY107,Physics of Semiconductor Devices,3,1
 BAPHY108,Semiconductor Physics,3,1
+BASTS101,Qualitative and Quantitative Skills Practice I,1,0
+BASTS102,Qualitative and Quantitative Skills Practice II,1,0

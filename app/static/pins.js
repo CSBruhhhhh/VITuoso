@@ -1,6 +1,6 @@
-// "My courses": the visitor picks their branch once, and its usual first-semester courses
-// are pinned for quick access. They can change the list. It is saved in this browser only
-// and never sent to the server.
+// "My courses": the visitor picks their branch and semester, and its usual courses are pinned
+// for quick access. They can change the list. It is saved in this browser only and never
+// sent to the server.
 
 const myCourses = document.getElementById("my-courses");
 const branchSelect = document.getElementById("branch");
@@ -19,15 +19,27 @@ for (const option of addSelect.options) {
 // null means this browser has never been asked. An empty text means they skipped it.
 let branch = localStorage.getItem("vituoso-branch");
 let pins = (localStorage.getItem("vituoso-pins") || "").split(",").filter((code) => courseNames[code]);
+// Visitors from before the semester picker only had first-semester lists.
+let semester = localStorage.getItem("vituoso-semester") || (branch ? "1" : "");
+// The lists the visitor changed by hand, e.g. {"3": ["BACSE202"]}, so that trying another
+// semester and coming back does not lose them.
+let changed = JSON.parse(localStorage.getItem("vituoso-changed") || "{}");
 let editing = false;
 
 function save() {
   localStorage.setItem("vituoso-branch", branch);
+  localStorage.setItem("vituoso-semester", semester);
   localStorage.setItem("vituoso-pins", pins.join(","));
+  localStorage.setItem("vituoso-changed", JSON.stringify(changed));
+}
+
+// The chosen branch's courses by semester, e.g. {"1": ["BAMAT101", ...], "2": [...]}.
+function semestersOfBranch() {
+  return JSON.parse(branchSelect.selectedOptions[0].dataset.semesters || "{}");
 }
 
 // Choose a course in one dropdown, as if the visitor had done it. Some dropdowns do not
-// have every course: only Sigma lists the lab-only ones.
+// have every course: only Sigma lists the ones with fixed marks.
 function pickCourse(select, code) {
   const option = [...select.options].find((item) => item.value === code);
   if (!option) return false;
@@ -87,19 +99,30 @@ function makeButton(className, text, label, action) {
 }
 
 function drawPins() {
-  myCourses.dataset.state = branch === null ? "new" : editing ? "editing" : "ready";
+  const state = branch === null ? "new" : branch && !semester ? "semester" : editing ? "editing" : "ready";
+  myCourses.dataset.state = state;
   document.getElementById("my-title").textContent =
     branch === null ? "Start with your branch" : branch || "My courses";
   document.getElementById("edit-pins").textContent = editing ? "Done" : "Edit";
-  const chosen = branchSelect.selectedOptions[0];
-  document.getElementById("branch-warning").hidden = !branch || chosen.dataset.checked === "yes";
+
+  // The semester keys. A key is locked if we found no courses for that semester.
+  const semesters = semestersOfBranch();
+  document.getElementById("semester-picker").hidden = !branch;
+  document.getElementById("semester-label").textContent = semester ? "Semester" : "Which semester are you in?";
+  for (const key of document.querySelectorAll(".semester-key")) {
+    key.setAttribute("aria-pressed", key.dataset.semester === semester);
+    key.disabled = !semesters[key.dataset.semester];
+    key.title = key.disabled ? "We could not find this semester's courses" : "";
+  }
+  document.getElementById("semester-note").hidden = !branch || !semester;
+  document.getElementById("partial-note").hidden = branchSelect.selectedOptions[0].dataset.partial !== "yes";
 
   pinList.replaceChildren(...pins.map((code) => {
     const pin = document.createElement("li");
     const name = courseNames[code];
     pin.append(makeButton("pin-open", name, `Open ${name}`, () => openCourse(code)));
     pin.firstChild.title = `${code}, ${name}`;
-    pin.append(makeButton("pin-remove", "×", `Unpin ${name}`, () => setPins(pins.filter((other) => other !== code))));
+    pin.append(makeButton("pin-remove", "×", `Unpin ${name}`, () => changePins(pins.filter((other) => other !== code))));
     pin.classList.toggle("current", courseSelects[0].value === code);
     return pin;
   }));
@@ -151,7 +174,7 @@ function sortCards() {
   showAll.textContent = hideOthers ? `Show the other ${others.length} courses` : "Show only my courses";
 }
 
-// Lab-only courses have no modules, so the review form does not list them.
+// Labs, projects and soft skills have no modules, so the review form does not list them.
 function canBeReviewed(code) {
   return [...courseSelects[2].options].some((option) => option.value === code);
 }
@@ -165,18 +188,38 @@ function setPins(codes) {
   syncGpaRows(); // in gpa.js
 }
 
-branchSelect.addEventListener("change", () => {
-  const chosen = branchSelect.selectedOptions[0];
-  if (!chosen.value) return;
-  branch = chosen.value;
-  setPins(chosen.dataset.courses.split(" "));
+// The visitor added or removed a course by hand, so remember this semester's new list.
+function changePins(codes) {
+  if (semester) changed[semester] = codes;
+  setPins(codes);
+}
+
+// Pin the usual courses of the chosen semester, or the visitor's own version of that list.
+function pinSemester() {
+  setPins(changed[semester] || semestersOfBranch()[semester] || []);
   if (pins.length) courseSelects.slice(0, 2).forEach((select) => pickCourse(select, pins[0]));
+}
+
+branchSelect.addEventListener("change", () => {
+  if (!branchSelect.value) return;
+  branch = branchSelect.value;
+  changed = {}; // those lists belonged to the old branch
+  if (!semestersOfBranch()[semester]) semester = ""; // ask for it
+  pinSemester();
 });
+
+for (const key of document.querySelectorAll(".semester-key")) {
+  key.addEventListener("click", () => {
+    semester = key.dataset.semester;
+    pinSemester();
+    playSemester(Number(semester)); // in sound.js
+  });
+}
 
 addSelect.addEventListener("change", () => {
   const code = addSelect.value;
   if (!code) return;
-  if (!pins.includes(code)) setPins([...pins, code]);
+  if (!pins.includes(code)) changePins([...pins, code]);
   addSelect.value = ""; // back to "Choose a course", ready for the next one
   addSelect.dispatchEvent(new Event("change"));
 });
@@ -197,7 +240,7 @@ document.addEventListener("click", (event) => {
   if (!button) return;
   const code = button.dataset.pin;
   if (branch === null) branch = ""; // pinning by hand is an answer too, so stop asking
-  setPins(pins.includes(code) ? pins.filter((other) => other !== code) : [...pins, code]);
+  changePins(pins.includes(code) ? pins.filter((other) => other !== code) : [...pins, code]);
 });
 
 showAll.addEventListener("click", () => {

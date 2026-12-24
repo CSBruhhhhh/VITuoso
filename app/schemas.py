@@ -92,7 +92,7 @@ class GpaCourseIn(BaseModel):
     credits: float | None = Field(
         default=None, gt=0, le=20, description="null = the course's usual credits", examples=[4]
     )
-    type: Literal["theory", "embedded", "lab"] | None = Field(
+    type: Literal["theory", "embedded", "fixed"] | None = Field(
         default=None, description="null = what the course usually is", examples=["embedded"]
     )
     faculty_id: int | None = Field(default=None, description="For Sigma's cutoffs", examples=[3])

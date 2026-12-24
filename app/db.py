@@ -88,7 +88,12 @@ def get_db():
 
 # Why these two are worked out here: storing them as well as the credits would mean columns
 # that could disagree.
-COURSE_COLUMNS = "*, lab_credits > 0 AS has_lab, theory_credits = 0 AS lab_only"
+#
+# fixed_marks: VIT never grades labs, projects and soft skills relative to the class
+# (regulations 9.5). Labs have no theory credits, soft skills codes start with BASTS, and
+# projects and internships end in 91 or 99, like BACSE291 and BACSE399.
+COURSE_COLUMNS = """*, lab_credits > 0 AS has_lab,
+    theory_credits = 0 OR code GLOB 'BASTS*' OR code GLOB '*9[19]' AS fixed_marks"""
 
 
 def get_courses(db):

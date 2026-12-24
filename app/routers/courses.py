@@ -37,16 +37,16 @@ def require_course(db, code):
 
 
 def require_theory(db, code):
-    """Return the course, or stop if it is unknown or lab-only.
+    """Return the course, or stop if it is unknown or has fixed marks.
 
-    Why: VIT grades lab-only courses with fixed marks (regulations 9.5), and they have no
-    CATs or modules. Predictions, FAT marks and module reviews make no sense for them.
+    Why: VIT grades labs, projects and soft skills with fixed marks (regulations 9.5), and
+    they have no CATs or modules. Predictions, FAT marks and module reviews make no sense for them.
     """
     course = require_course(db, code)
-    if course["lab_only"]:
+    if course["fixed_marks"]:
         marks = ", ".join(f"{grade} {mark}" for grade, mark in ABSOLUTE_CUTOFFS.items())
         raise HTTPException(
-            422, f"{code} is a lab-only course, so VIT always uses fixed marks: {marks}."
+            422, f"{code} always uses VIT's fixed marks, like every lab, project and soft skills course: {marks}."
         )
     return course
 
@@ -68,10 +68,10 @@ def require_faculty(db, faculty_id):
 
 @router.get("/courses", response_model=list[CourseOut])
 def list_courses(
-    semester: Annotated[int | None, Query(ge=1, le=2, description="Only this semester")] = None,
+    semester: Annotated[int | None, Query(ge=1, le=8, description="Only this semester")] = None,
     db=Depends(database.get_db),
 ):
-    """List every course, or only those usually taken in semester 1 or 2."""
+    """List every course, or only those usually taken in one semester."""
     courses = [
         {**row, "semester": usual_semester(row["code"])} for row in database.get_courses(db)
     ]

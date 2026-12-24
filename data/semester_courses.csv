@@ -1,0 +1,610 @@
+school,branch,semester,code
+SCOPE,CSE,1,BAMAT101
+SCOPE,CSE,1,BAENG101
+SCOPE,CSE,1,BAEEE101
+SCOPE,CSE,1,BACSE101
+SCOPE,CSE,1,BACHY105
+SCOPE,CSE,2,BACSE103
+SCOPE,CSE,2,BACSE104
+SCOPE,CSE,2,BACSE105
+SCOPE,CSE,2,BACSE106
+SCOPE,CSE,2,BAMAT205
+SCOPE,CSE,2,BAPHY105
+SCOPE,CSE,2,BACSE191
+SCOPE,CSE,3,BACSE202
+SCOPE,CSE,3,BACSE203
+SCOPE,CSE,3,BAMAT207
+SCOPE,CSE,3,BASTS101
+SCOPE,CSE,3,BACSE102
+SCOPE,CSE,3,BACHY101
+SCOPE,CSE,3,BAHUM101
+SCOPE,CSE,3,BAHUM103
+SCOPE,CSE,3,BAMGT101
+SCOPE,CSE,4,BACSE201
+SCOPE,CSE,4,BACSE204
+SCOPE,CSE,4,BACSE205
+SCOPE,CSE,4,BACSE291
+SCOPE,CSE,4,BASTS102
+SCOPE,CSE,5,BACSE303
+SCOPE,CSE,5,BACSE319
+SCOPE,CSE,5,BACSE324
+SCOPE,CSE,5,BACSE399
+SCOPE,CSE,6,BACSE325
+SCOPE,CSE,6,BACSE326
+SCOPE,CSE,6,BACSE391
+SCOPE,CSE,7,BACSE491
+SCOPE,CSE,8,BACSE499
+SCOPE,CSE (Data Science),1,BAMAT101
+SCOPE,CSE (Data Science),1,BAENG101
+SCOPE,CSE (Data Science),1,BAEEE101
+SCOPE,CSE (Data Science),1,BACSE101
+SCOPE,CSE (Data Science),1,BACHY105
+SCOPE,CSE (Data Science),2,BACSE103
+SCOPE,CSE (Data Science),2,BACSE104
+SCOPE,CSE (Data Science),2,BACSE105
+SCOPE,CSE (Data Science),2,BACSE106
+SCOPE,CSE (Data Science),2,BAMAT205
+SCOPE,CSE (Data Science),2,BAPHY105
+SCOPE,CSE (Data Science),2,BACSE191
+SCOPE,CSE (Data Science),3,BACSE202
+SCOPE,CSE (Data Science),3,BACSE203
+SCOPE,CSE (Data Science),3,BAMAT207
+SCOPE,CSE (Data Science),3,BASTS101
+SCOPE,CSE (Data Science),3,BACSE102
+SCOPE,CSE (Data Science),3,BACHY101
+SCOPE,CSE (Data Science),3,BAHUM101
+SCOPE,CSE (Data Science),3,BAHUM103
+SCOPE,CSE (Data Science),3,BAMGT101
+SCOPE,CSE (Data Science),4,BACSE201
+SCOPE,CSE (Data Science),4,BACSE204
+SCOPE,CSE (Data Science),4,BACSE205
+SCOPE,CSE (Data Science),4,BACSE291
+SCOPE,CSE (Data Science),4,BASTS102
+SCOPE,CSE (Data Science),5,BACSE301
+SCOPE,CSE (Data Science),5,BACSE305
+SCOPE,CSE (Data Science),5,BACSE399
+SCOPE,CSE (Data Science),6,BACSE306
+SCOPE,CSE (Data Science),6,BACSE307
+SCOPE,CSE (Data Science),6,BACSE391
+SCOPE,CSE (Data Science),7,BACSE402
+SCOPE,CSE (Data Science),7,BACSE491
+SCOPE,CSE (Data Science),8,BACSE499
+SCOPE,CSE (AI and Machine Learning),1,BAMAT101
+SCOPE,CSE (AI and Machine Learning),1,BAENG101
+SCOPE,CSE (AI and Machine Learning),1,BAEEE101
+SCOPE,CSE (AI and Machine Learning),1,BACSE101
+SCOPE,CSE (AI and Machine Learning),1,BACHY105
+SCOPE,CSE (AI and Machine Learning),2,BACSE103
+SCOPE,CSE (AI and Machine Learning),2,BACSE104
+SCOPE,CSE (AI and Machine Learning),2,BACSE105
+SCOPE,CSE (AI and Machine Learning),2,BACSE106
+SCOPE,CSE (AI and Machine Learning),2,BAMAT205
+SCOPE,CSE (AI and Machine Learning),2,BAPHY105
+SCOPE,CSE (AI and Machine Learning),2,BACSE191
+SCOPE,CSE (AI and Machine Learning),3,BACSE202
+SCOPE,CSE (AI and Machine Learning),3,BACSE203
+SCOPE,CSE (AI and Machine Learning),3,BAMAT207
+SCOPE,CSE (AI and Machine Learning),3,BASTS101
+SCOPE,CSE (AI and Machine Learning),3,BACSE102
+SCOPE,CSE (AI and Machine Learning),3,BACHY101
+SCOPE,CSE (AI and Machine Learning),3,BAHUM101
+SCOPE,CSE (AI and Machine Learning),3,BAHUM103
+SCOPE,CSE (AI and Machine Learning),3,BAMGT101
+SCOPE,CSE (AI and Machine Learning),4,BACSE201
+SCOPE,CSE (AI and Machine Learning),4,BACSE204
+SCOPE,CSE (AI and Machine Learning),4,BACSE206
+SCOPE,CSE (AI and Machine Learning),4,BACSE291
+SCOPE,CSE (AI and Machine Learning),4,BASTS102
+SCOPE,CSE (AI and Machine Learning),5,BACSE301
+SCOPE,CSE (AI and Machine Learning),5,BACSE302
+SCOPE,CSE (AI and Machine Learning),5,BACSE399
+SCOPE,CSE (AI and Machine Learning),6,BACSE303
+SCOPE,CSE (AI and Machine Learning),6,BACSE304
+SCOPE,CSE (AI and Machine Learning),6,BACSE391
+SCOPE,CSE (AI and Machine Learning),7,BACSE401
+SCOPE,CSE (AI and Machine Learning),7,BACSE491
+SCOPE,CSE (AI and Machine Learning),8,BACSE499
+SCOPE,CSE (Bioinformatics),1,BAMAT101
+SCOPE,CSE (Bioinformatics),1,BAENG101
+SCOPE,CSE (Bioinformatics),1,BAEEE101
+SCOPE,CSE (Bioinformatics),1,BACSE101
+SCOPE,CSE (Bioinformatics),1,BACHY105
+SCOPE,CSE (Bioinformatics),2,BACSE103
+SCOPE,CSE (Bioinformatics),2,BACSE104
+SCOPE,CSE (Bioinformatics),2,BACSE105
+SCOPE,CSE (Bioinformatics),2,BACSE106
+SCOPE,CSE (Bioinformatics),2,BAMAT205
+SCOPE,CSE (Bioinformatics),2,BAPHY105
+SCOPE,CSE (Bioinformatics),2,BACSE191
+SCOPE,CSE (Bioinformatics),3,BACSE202
+SCOPE,CSE (Bioinformatics),3,BACSE203
+SCOPE,CSE (Bioinformatics),3,BAMAT207
+SCOPE,CSE (Bioinformatics),3,BABIT101
+SCOPE,CSE (Bioinformatics),3,BASTS101
+SCOPE,CSE (Bioinformatics),3,BACSE102
+SCOPE,CSE (Bioinformatics),3,BACHY101
+SCOPE,CSE (Bioinformatics),3,BAHUM101
+SCOPE,CSE (Bioinformatics),4,BACSE201
+SCOPE,CSE (Bioinformatics),4,BACSE204
+SCOPE,CSE (Bioinformatics),4,BACSE205
+SCOPE,CSE (Bioinformatics),4,BABIT103
+SCOPE,CSE (Bioinformatics),4,BACSE291
+SCOPE,CSE (Bioinformatics),4,BASTS102
+SCOPE,CSE (Bioinformatics),4,BAHUM103
+SCOPE,CSE (Bioinformatics),4,BAMGT101
+SCOPE,CSE (Bioinformatics),5,BABIT202
+SCOPE,CSE (Bioinformatics),5,BACSE399
+SCOPE,CSE (Bioinformatics),6,BABIT304
+SCOPE,CSE (Bioinformatics),6,BABIT306
+SCOPE,CSE (Bioinformatics),6,BACSE391
+SCOPE,CSE (Bioinformatics),7,BACSE491
+SCOPE,CSE (Bioinformatics),8,BACSE499
+SCOPE,CSE and Business Systems,1,BAMAT101
+SCOPE,CSE and Business Systems,1,BAENG101
+SCOPE,CSE and Business Systems,1,BAEEE101
+SCOPE,CSE and Business Systems,1,BACSE101
+SCOPE,CSE and Business Systems,1,BACHY105
+SCOPE,CSE and Business Systems,2,BACSE103
+SCOPE,CSE and Business Systems,2,BACSE104
+SCOPE,CSE and Business Systems,2,BACSE105
+SCOPE,CSE and Business Systems,2,BACSE106
+SCOPE,CSE and Business Systems,2,BAMAT205
+SCOPE,CSE and Business Systems,2,BAPHY105
+SCOPE,CSE and Business Systems,2,BACSE191
+SCOPE,CSE and Business Systems,3,BACSE202
+SCOPE,CSE and Business Systems,3,BACSE203
+SCOPE,CSE and Business Systems,3,BAMAT207
+SCOPE,CSE and Business Systems,3,BASTS101
+SCOPE,CSE and Business Systems,3,BACSE102
+SCOPE,CSE and Business Systems,3,BACHY101
+SCOPE,CSE and Business Systems,3,BAHUM101
+SCOPE,CSE and Business Systems,3,BAHUM103
+SCOPE,CSE and Business Systems,4,BACSE201
+SCOPE,CSE and Business Systems,4,BACSE204
+SCOPE,CSE and Business Systems,4,BACSE205
+SCOPE,CSE and Business Systems,4,BAMAT208
+SCOPE,CSE and Business Systems,4,BACSE291
+SCOPE,CSE and Business Systems,4,BASTS102
+SCOPE,CSE and Business Systems,5,BAMGT301
+SCOPE,CSE and Business Systems,5,BAMGT302
+SCOPE,CSE and Business Systems,5,BACSE399
+SCOPE,CSE and Business Systems,6,BAMGT303
+SCOPE,CSE and Business Systems,6,BAMGT304
+SCOPE,CSE and Business Systems,6,BACSE391
+SCOPE,CSE and Business Systems,7,BACSE491
+SCOPE,CSE and Business Systems,8,BACSE499
+SCORE,CSE (Cyber Security),1,BAMAT101
+SCORE,CSE (Cyber Security),1,BAENG101
+SCORE,CSE (Cyber Security),1,BAEEE101
+SCORE,CSE (Cyber Security),1,BACSE101
+SCORE,CSE (Cyber Security),1,BACHY105
+SCORE,CSE (Cyber Security),2,BACSE103
+SCORE,CSE (Cyber Security),2,BACSE104
+SCORE,CSE (Cyber Security),2,BACSE105
+SCORE,CSE (Cyber Security),2,BACSE106
+SCORE,CSE (Cyber Security),2,BAMAT205
+SCORE,CSE (Cyber Security),2,BAPHY105
+SCORE,CSE (Cyber Security),2,BACSE191
+SCORE,CSE (Cyber Security),3,BACSE202
+SCORE,CSE (Cyber Security),3,BACSE203
+SCORE,CSE (Cyber Security),3,BAMAT207
+SCORE,CSE (Cyber Security),3,BASTS101
+SCORE,CSE (Cyber Security),3,BACSE102
+SCORE,CSE (Cyber Security),3,BACHY101
+SCORE,CSE (Cyber Security),3,BAHUM101
+SCORE,CSE (Cyber Security),3,BAHUM103
+SCORE,CSE (Cyber Security),3,BAMGT101
+SCORE,CSE (Cyber Security),4,BACSE201
+SCORE,CSE (Cyber Security),4,BACSE204
+SCORE,CSE (Cyber Security),4,BACSE205
+SCORE,CSE (Cyber Security),4,BACSE291
+SCORE,CSE (Cyber Security),4,BASTS102
+SCORE,CSE (Cyber Security),5,BACSE319
+SCORE,CSE (Cyber Security),5,BACSE320
+SCORE,CSE (Cyber Security),5,BACSE321
+SCORE,CSE (Cyber Security),5,BACSE399
+SCORE,CSE (Cyber Security),6,BACSE322
+SCORE,CSE (Cyber Security),6,BACSE323
+SCORE,CSE (Cyber Security),6,BACSE391
+SCORE,CSE (Cyber Security),7,BACSE491
+SCORE,CSE (Cyber Security),8,BACSE499
+SCORE,CSE (AI and Data Engineering),1,BAMAT101
+SCORE,CSE (AI and Data Engineering),1,BAENG101
+SCORE,CSE (AI and Data Engineering),1,BAEEE101
+SCORE,CSE (AI and Data Engineering),1,BACSE101
+SCORE,CSE (AI and Data Engineering),2,BACSE103
+SCORE,CSE (AI and Data Engineering),2,BACSE104
+SCORE,CSE (AI and Data Engineering),2,BACSE105
+SCORE,CSE (AI and Data Engineering),2,BACSE106
+SCORE,CSE (AI and Data Engineering),2,BAMAT205
+SCORE,CSE (AI and Data Engineering),2,BACSE102
+SCORE,CSE (AI and Data Engineering),2,BACHY101
+SCORE,CSE (AI and Data Engineering),3,BACSE202
+SCORE,CSE (AI and Data Engineering),3,BACSE203
+SCORE,CSE (AI and Data Engineering),3,BAHUM101
+SCORE,CSE (AI and Data Engineering),4,BACSE201
+SCORE,CSE (AI and Data Engineering),4,BACSE204
+SCORE,CSE (AI and Data Engineering),4,BACSE206
+SCORE,CSE (AI and Data Engineering),4,BACSE207
+SCORE,CSE (AI and Data Engineering),5,BACSE317
+SCORE,CSE (AI and Data Engineering),5,BACSE318
+SCORE,Information Technology,1,BAMAT101
+SCORE,Information Technology,1,BAENG101
+SCORE,Information Technology,1,BAEEE101
+SCORE,Information Technology,1,BACSE101
+SCORE,Information Technology,2,BAITE101
+SCORE,Information Technology,2,BAITE102
+SCORE,Information Technology,2,BAITE103
+SCORE,Information Technology,2,BAITE191
+SCORE,Information Technology,2,BACSE102
+SCORE,Information Technology,2,BACHY101
+SCORE,Information Technology,2,BAHUM101
+SCORE,Information Technology,3,BAITE201
+SCORE,Information Technology,3,BAITE202
+SCORE,Information Technology,4,BAITE203
+SCORE,Information Technology,5,BAITE301
+SELECT,EEE,1,BAMAT101
+SELECT,EEE,1,BAENG101
+SELECT,EEE,1,BAEEE101
+SELECT,EEE,1,BACSE101
+SELECT,EEE,1,BACHY106
+SELECT,EEE,2,BAPHY106
+SELECT,EEE,2,BAMAT202
+SELECT,EEE,2,BAEEE102
+SELECT,EEE,2,BAEEE103
+SELECT,EEE,2,BAEEE191
+SELECT,EEE,2,BACSE102
+SELECT,EEE,2,BACHY101
+SELECT,EEE,2,BAHUM101
+SELECT,EEE,3,BAEEE201
+SELECT,EEE,3,BAEEE204
+SELECT,EEE,3,BAEEE206
+SELECT,EEE,3,BAEEE207
+SELECT,EEE,3,BASTS101
+SELECT,EEE,3,BAHUM103
+SELECT,EEE,3,BAMGT101
+SELECT,EEE,4,BAEEE202
+SELECT,EEE,4,BAEEE203
+SELECT,EEE,4,BAEEE205
+SELECT,EEE,4,BAEEE291
+SELECT,EEE,4,BASTS102
+SELECT,EEE,5,BAEEE301
+SELECT,EEE,5,BAEEE302
+SELECT,EEE,5,BAEEE399
+SELECT,EEE,6,BAEEE303
+SELECT,EEE,6,BAEIE303
+SELECT,EEE,6,BAEEE391
+SELECT,EEE,7,BAEIE401
+SELECT,EEE,7,BAEEE401
+SELECT,EEE,7,BAEEE491
+SELECT,EEE,8,BAEEE499
+SELECT,Electronics and Instrumentation,1,BAMAT101
+SELECT,Electronics and Instrumentation,1,BAENG101
+SELECT,Electronics and Instrumentation,1,BAEEE101
+SELECT,Electronics and Instrumentation,1,BACSE101
+SELECT,Electronics and Instrumentation,1,BACHY106
+SELECT,Electronics and Instrumentation,2,BAPHY106
+SELECT,Electronics and Instrumentation,2,BAMAT202
+SELECT,Electronics and Instrumentation,2,BAEEE102
+SELECT,Electronics and Instrumentation,2,BAEEE103
+SELECT,Electronics and Instrumentation,2,BAEIE101
+SELECT,Electronics and Instrumentation,2,BAEEE191
+SELECT,Electronics and Instrumentation,2,BACSE102
+SELECT,Electronics and Instrumentation,3,BAEEE201
+SELECT,Electronics and Instrumentation,3,BAEEE208
+SELECT,Electronics and Instrumentation,3,BAEIE102
+SELECT,Electronics and Instrumentation,3,BAEIE201
+SELECT,Electronics and Instrumentation,3,BASTS101
+SELECT,Electronics and Instrumentation,3,BACHY101
+SELECT,Electronics and Instrumentation,3,BAHUM101
+SELECT,Electronics and Instrumentation,3,BAHUM103
+SELECT,Electronics and Instrumentation,4,BAEEE202
+SELECT,Electronics and Instrumentation,4,BAEEE203
+SELECT,Electronics and Instrumentation,4,BAEIE202
+SELECT,Electronics and Instrumentation,4,BAEEE291
+SELECT,Electronics and Instrumentation,4,BASTS102
+SELECT,Electronics and Instrumentation,4,BAMGT101
+SELECT,Electronics and Instrumentation,5,BAEEE302
+SELECT,Electronics and Instrumentation,5,BAEIE302
+SELECT,Electronics and Instrumentation,5,BAEIE303
+SELECT,Electronics and Instrumentation,5,BAEEE399
+SELECT,Electronics and Instrumentation,6,BAEIE301
+SELECT,Electronics and Instrumentation,6,BAEIE304
+SELECT,Electronics and Instrumentation,6,BAEEE391
+SELECT,Electronics and Instrumentation,7,BAEEE491
+SELECT,Electronics and Instrumentation,8,BAEEE499
+SELECT,Electrical and Computer Science,1,BAMAT101
+SELECT,Electrical and Computer Science,1,BAENG101
+SELECT,Electrical and Computer Science,1,BAEEE101
+SELECT,Electrical and Computer Science,1,BACSE101
+SELECT,Electrical and Computer Science,1,BACHY106
+SELECT,Electrical and Computer Science,2,BAPHY106
+SELECT,Electrical and Computer Science,2,BAMAT202
+SELECT,Electrical and Computer Science,2,BAEEE102
+SELECT,Electrical and Computer Science,2,BACSE104
+SELECT,Electrical and Computer Science,2,BACSE105
+SELECT,Electrical and Computer Science,2,BAEEE191
+SELECT,Electrical and Computer Science,2,BACSE102
+SELECT,Electrical and Computer Science,3,BAEEE103
+SELECT,Electrical and Computer Science,3,BAECE104
+SELECT,Electrical and Computer Science,3,BACSE106
+SELECT,Electrical and Computer Science,3,BAEEE206
+SELECT,Electrical and Computer Science,3,BASTS101
+SELECT,Electrical and Computer Science,3,BACHY101
+SELECT,Electrical and Computer Science,3,BAHUM101
+SELECT,Electrical and Computer Science,3,BAHUM103
+SELECT,Electrical and Computer Science,4,BAEEE202
+SELECT,Electrical and Computer Science,4,BAECE204
+SELECT,Electrical and Computer Science,4,BACSE209
+SELECT,Electrical and Computer Science,4,BAEEE208
+SELECT,Electrical and Computer Science,4,BAEEE291
+SELECT,Electrical and Computer Science,4,BASTS102
+SELECT,Electrical and Computer Science,4,BAMGT101
+SELECT,Electrical and Computer Science,5,BACSE210
+SELECT,Electrical and Computer Science,5,BAEEE304
+SELECT,Electrical and Computer Science,5,BAEEE399
+SELECT,Electrical and Computer Science,6,BAEEE305
+SELECT,Electrical and Computer Science,6,BAEEE306
+SELECT,Electrical and Computer Science,6,BAEEE391
+SELECT,Electrical and Computer Science,7,BAEEE491
+SELECT,Electrical and Computer Science,8,BAEEE499
+SENSE,ECE,1,BAMAT101
+SENSE,ECE,1,BAENG101
+SENSE,ECE,1,BAEEE101
+SENSE,ECE,1,BACSE101
+SENSE,ECE,1,BACHY107
+SENSE,ECE,2,BAPHY107
+SENSE,ECE,2,BAMAT201
+SENSE,ECE,2,BAECE101
+SENSE,ECE,2,BAECE102
+SENSE,ECE,2,BAECE103
+SENSE,ECE,2,BAECE191
+SENSE,ECE,2,BACSE102
+SENSE,ECE,3,BAECE201
+SENSE,ECE,3,BAECE202
+SENSE,ECE,3,BAECE203
+SENSE,ECE,3,BAECE204
+SENSE,ECE,3,BASTS101
+SENSE,ECE,3,BACHY101
+SENSE,ECE,3,BAHUM101
+SENSE,ECE,3,BAHUM103
+SENSE,ECE,4,BAECE205
+SENSE,ECE,4,BAECE206
+SENSE,ECE,4,BAECE207
+SENSE,ECE,4,BAECE291
+SENSE,ECE,4,BASTS102
+SENSE,ECE,4,BAMGT101
+SENSE,ECE,5,BAECE301
+SENSE,ECE,5,BAECE302
+SENSE,ECE,5,BAECE303
+SENSE,ECE,5,BAECE399
+SENSE,ECE,6,BAECE304
+SENSE,ECE,6,BAECE305
+SENSE,ECE,6,BAECE391
+SENSE,ECE,7,BAECE491
+SENSE,ECE,8,BAECE499
+SENSE,VLSI Design,1,BAMAT101
+SENSE,VLSI Design,1,BAENG101
+SENSE,VLSI Design,1,BAEEE101
+SENSE,VLSI Design,1,BACSE101
+SENSE,VLSI Design,1,BACHY107
+SENSE,VLSI Design,2,BAPHY108
+SENSE,VLSI Design,2,BAMAT201
+SENSE,VLSI Design,2,BAECE103
+SENSE,VLSI Design,2,BAEVD102
+SENSE,VLSI Design,2,BAECE191
+SENSE,VLSI Design,2,BACSE102
+SENSE,VLSI Design,2,BACHY101
+SENSE,VLSI Design,2,BAHUM101
+SENSE,VLSI Design,3,BAEVD101
+SENSE,VLSI Design,3,BAEVD202
+SENSE,VLSI Design,3,BAECE202
+SENSE,VLSI Design,3,BAECE204
+SENSE,VLSI Design,3,BASTS101
+SENSE,VLSI Design,3,BAHUM103
+SENSE,VLSI Design,3,BAMGT101
+SENSE,VLSI Design,4,BAEVD201
+SENSE,VLSI Design,4,BAEVD203
+SENSE,VLSI Design,4,BAEVD204
+SENSE,VLSI Design,4,BAECE205
+SENSE,VLSI Design,4,BAECE291
+SENSE,VLSI Design,4,BASTS102
+SENSE,VLSI Design,5,BAEVD205
+SENSE,VLSI Design,5,BAEVD301
+SENSE,VLSI Design,5,BAEVD303
+SENSE,VLSI Design,5,BAECE399
+SENSE,VLSI Design,6,BAEVD302
+SENSE,VLSI Design,6,BAEVD304
+SENSE,VLSI Design,6,BAECE391
+SENSE,VLSI Design,7,BAECE491
+SENSE,VLSI Design,8,BAECE499
+SENSE,Electronics and Computer,1,BAMAT101
+SENSE,Electronics and Computer,1,BAENG101
+SENSE,Electronics and Computer,1,BAEEE101
+SENSE,Electronics and Computer,1,BACSE101
+SENSE,Electronics and Computer,1,BACHY107
+SENSE,Electronics and Computer,2,BAPHY107
+SENSE,Electronics and Computer,2,BAMAT205
+SENSE,Electronics and Computer,2,BAECE103
+SENSE,Electronics and Computer,2,BAECE104
+SENSE,Electronics and Computer,2,BACSE104
+SENSE,Electronics and Computer,2,BAECE191
+SENSE,Electronics and Computer,2,BACSE102
+SENSE,Electronics and Computer,3,BACSE105
+SENSE,Electronics and Computer,3,BACSE106
+SENSE,Electronics and Computer,3,BAECE203
+SENSE,Electronics and Computer,3,BAECE204
+SENSE,Electronics and Computer,3,BASTS101
+SENSE,Electronics and Computer,3,BACHY101
+SENSE,Electronics and Computer,3,BAHUM101
+SENSE,Electronics and Computer,3,BAHUM103
+SENSE,Electronics and Computer,4,BAMAT209
+SENSE,Electronics and Computer,4,BACSE203
+SENSE,Electronics and Computer,4,BAEVD204
+SENSE,Electronics and Computer,4,BACSE202
+SENSE,Electronics and Computer,4,BAECE291
+SENSE,Electronics and Computer,4,BASTS102
+SENSE,Electronics and Computer,4,BAMGT101
+SENSE,Electronics and Computer,5,BAECE302
+SENSE,Electronics and Computer,5,BACSE204
+SENSE,Electronics and Computer,5,BACSE205
+SENSE,Electronics and Computer,5,BAECE399
+SENSE,Electronics and Computer,6,BACSE208
+SENSE,Electronics and Computer,6,BAECE391
+SENSE,Electronics and Computer,7,BAECE491
+SENSE,Electronics and Computer,8,BAECE499
+SMEC,Mechanical,1,BAMAT101
+SMEC,Mechanical,1,BAENG101
+SMEC,Mechanical,1,BAEEE101
+SMEC,Mechanical,1,BACSE101
+SMEC,Mechanical,1,BACHY109
+SMEC,Mechanical,2,BAPHY101
+SMEC,Mechanical,2,BAMAT206
+SMEC,Mechanical,2,BAMEE101
+SMEC,Mechanical,2,BAMEE191
+SMEC,Mechanical,2,BACSE102
+SMEC,Mechanical,2,BACHY101
+SMEC,Mechanical,2,BAHUM101
+SMEC,Mechanical,2,BAHUM102
+SMEC,Mechanical,2,BAMGT101
+SMEC,Mechanical,3,BAMEE201
+SMEC,Mechanical,3,BAMEE202
+SMEC,Mechanical,3,BAMEE203
+SMEC,Mechanical,3,BASTS101
+SMEC,Mechanical,4,BAMEE204
+SMEC,Mechanical,4,BAMEE205
+SMEC,Mechanical,4,BAMEE291
+SMEC,Mechanical,4,BASTS102
+SMEC,Mechanical,5,BAMEE301
+SMEC,Mechanical,5,BAMEE304
+SMEC,Mechanical,5,BAMEE332
+SMEC,Mechanical,5,BAMEE336
+SMEC,Mechanical,5,BAMEE399
+SMEC,Mechanical,6,BAMEE302
+SMEC,Mechanical,6,BAMEE303
+SMEC,Mechanical,6,BAMEE331
+SMEC,Mechanical,6,BAMEE342
+SMEC,Mechanical,6,BAMEE391
+SMEC,Mechanical,7,BAMEE411
+SMEC,Mechanical,7,BAMEE491
+SMEC,Mechanical,8,BAMEE499
+SCE,Civil,1,BAMAT101
+SCE,Civil,1,BAENG101
+SCE,Civil,1,BAEEE101
+SCE,Civil,1,BACSE101
+SCE,Civil,1,BACHY103
+SCE,Civil,2,BAPHY103
+SCE,Civil,2,BAMAT201
+SCE,Civil,2,BACLE101
+SCE,Civil,2,BACLE102
+SCE,Civil,2,BACLE103
+SCE,Civil,2,BACLE191
+SCE,Civil,2,BACSE102
+SCE,Civil,3,BACLE201
+SCE,Civil,3,BACLE202
+SCE,Civil,3,BACLE203
+SCE,Civil,3,BACLE204
+SCE,Civil,3,BASTS101
+SCE,Civil,3,BACHY101
+SCE,Civil,3,BAHUM101
+SCE,Civil,4,BACLE205
+SCE,Civil,4,BACLE206
+SCE,Civil,4,BACLE207
+SCE,Civil,4,BASTS102
+SCE,Civil,5,BACLE301
+SCE,Civil,5,BACLE302
+SCE,Civil,6,BACLE303
+SCE,Civil,7,BACLE401
+SCE,Civil,7,BACLE402
+SCHEME,Chemical,1,BAMAT101
+SCHEME,Chemical,1,BAENG101
+SCHEME,Chemical,1,BAEEE101
+SCHEME,Chemical,1,BACSE101
+SCHEME,Chemical,2,BAMAT201
+SCHEME,Chemical,2,BACHE101
+SCHEME,Chemical,2,BACHE102
+SCHEME,Chemical,2,BACHE103
+SCHEME,Chemical,2,BACHE191
+SCHEME,Chemical,2,BACSE102
+SCHEME,Chemical,2,BACHY101
+SCHEME,Chemical,2,BAHUM101
+SCHEME,Chemical,3,BACHE201
+SCHEME,Chemical,3,BACHE202
+SCHEME,Chemical,3,BACHE203
+SCHEME,Chemical,4,BACHE204
+SCHEME,Chemical,4,BACHE205
+SCHEME,Chemical,5,BACHE301
+SCHEME,Chemical,5,BACHE302
+SCHEME,Chemical,6,BACHE303
+SCHEME,Chemical,6,BACHE304
+SCHEME,Chemical,7,BACHE401
+SCHEME,Chemical,7,BACHE402
+SBST,Biotechnology,1,BAMAT101
+SBST,Biotechnology,1,BAENG101
+SBST,Biotechnology,1,BAEEE101
+SBST,Biotechnology,1,BACSE101
+SBST,Biotechnology,1,BACHY102
+SBST,Biotechnology,2,BAPHY102
+SBST,Biotechnology,2,BAMAT203
+SBST,Biotechnology,2,BABIT101
+SBST,Biotechnology,2,BABIT102
+SBST,Biotechnology,2,BABIT103
+SBST,Biotechnology,2,BABIT191
+SBST,Biotechnology,2,BACSE102
+SBST,Biotechnology,3,BABIT201
+SBST,Biotechnology,3,BABIT202
+SBST,Biotechnology,3,BABIT203
+SBST,Biotechnology,3,BABIT205
+SBST,Biotechnology,3,BASTS101
+SBST,Biotechnology,3,BACHY101
+SBST,Biotechnology,3,BAHUM101
+SBST,Biotechnology,3,BAHUM103
+SBST,Biotechnology,4,BABIT204
+SBST,Biotechnology,4,BABIT206
+SBST,Biotechnology,4,BABIT207
+SBST,Biotechnology,4,BABIT291
+SBST,Biotechnology,4,BASTS102
+SBST,Biotechnology,4,BAMGT101
+SBST,Biotechnology,5,BABIT303
+SBST,Biotechnology,5,BABIT310
+SBST,Biotechnology,5,BABIT399
+SBST,Biotechnology,6,BABIT311
+SBST,Biotechnology,6,BABIT391
+SBST,Biotechnology,7,BABIT401
+SBST,Biotechnology,7,BABIT408
+SBST,Biotechnology,7,BABIT491
+SBST,Biotechnology,8,BABIT499
+SHINE,Health Sciences,1,BAMAT101
+SHINE,Health Sciences,1,BAENG101
+SHINE,Health Sciences,1,BABME101
+SHINE,Health Sciences,1,BACSE101
+SHINE,Health Sciences,1,BACHY102
+SHINE,Health Sciences,2,BAPHY102
+SHINE,Health Sciences,2,BAMAT204
+SHINE,Health Sciences,2,BAHST101
+SHINE,Health Sciences,2,BAHST102
+SHINE,Health Sciences,2,BAHST103
+SHINE,Health Sciences,2,BAHST191
+SHINE,Health Sciences,2,BACSE102
+SHINE,Health Sciences,3,BAHST202
+SHINE,Health Sciences,3,BAHST203
+SHINE,Health Sciences,3,BAHST205
+SHINE,Health Sciences,3,BASTS101
+SHINE,Health Sciences,3,BAHUM101
+SHINE,Health Sciences,3,BAHUM103
+SHINE,Health Sciences,3,BAMGT101
+SHINE,Health Sciences,4,BAHST201
+SHINE,Health Sciences,4,BAHST204
+SHINE,Health Sciences,4,BAHST206
+SHINE,Health Sciences,4,BAHST291
+SHINE,Health Sciences,4,BASTS102
+SHINE,Health Sciences,5,BAHST301
+SHINE,Health Sciences,5,BAHST302
+SHINE,Health Sciences,5,BAHST304
+SHINE,Health Sciences,5,BAHST399
+SHINE,Health Sciences,6,BAHST303
+SHINE,Health Sciences,6,BAHST305
+SHINE,Health Sciences,6,BAHST306
+SHINE,Health Sciences,6,BAHST391
+SHINE,Health Sciences,7,BAHST491
+SHINE,Health Sciences,8,BAHST499
