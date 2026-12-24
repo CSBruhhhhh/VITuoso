@@ -2,6 +2,9 @@
 
 *Become a VITuoso.*
 
+**[Try it live: vituoso.onrender.com](https://vituoso.onrender.com)**
+(the first visit can take about a minute, because the free server sleeps when nobody is using it)
+
 [![tests](https://github.com/CSBruhhhhh/VITuoso/actions/workflows/tests.yml/badge.svg)](https://github.com/CSBruhhhhh/VITuoso/actions/workflows/tests.yml)
 
 **Chaitanya Shukla** · Registration number: 26BDS0119
@@ -240,8 +243,8 @@ Then open http://localhost:8000 for the app, or http://localhost:8000/docs for t
 Run the tests with `pytest`, and the backtest with `python backtest.py`. Running `seed.py` again
 resets the demo data.
 
-**Put it online:** `render.yaml` sets it up on [Render](https://render.com)'s free plan. There, the demo
-data is made again at every restart, so anything visitors add is temporary.
+**How it is online:** `render.yaml` sets it up on [Render](https://render.com)'s free plan, and every push
+to GitHub updates it. The demo data is made again at every restart, so anything visitors add is temporary.
 
 ## From v1 to v2
 
