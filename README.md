@@ -19,20 +19,24 @@ the cutoffs before that, from past classes.
 ## What it does
 
 ### Sigma: predict the cutoffs
-Pick a course and faculty to see a low, middle and high cutoff for each grade.
+Pick a course and faculty to see the class's predicted bell curve, with a low, middle and high
+cutoff for each grade. The course and faculty lists can be searched, so "dsa" finds Data
+Structures and Algorithms.
 
-![Predicted cutoff ranges for each grade](docs/sigma.png)
+![Bell curve with a line at each grade's cutoff, and the likely range for each](docs/sigma.png)
 
 ### Where do I stand: FAT marks needed
-Enter your marks so far to see the FAT mark each grade needs.
+Enter your marks so far to see the FAT mark each grade needs. Each grade is a piano key: a
+longer key means you need more marks.
 
-![Table of FAT marks needed for each grade](docs/standing.png)
+![Piano keys whose lengths show the FAT mark needed for each grade](docs/standing.png)
 
 ### Courses: difficulty by module
 Anonymous reviews give each module a difficulty score, and say whether good notes were
-enough. The course score is a weighted average of its modules.
+enough. The course score is a weighted average of its modules. Each module is a note, and a
+higher note is a harder module.
 
-![Module-wise difficulty and weekly hours for each course](docs/courses.png)
+![Five notes per course, one for each module's difficulty](docs/courses.png)
 
 ## How Sigma works
 
@@ -155,6 +159,9 @@ learned from real data later.
 
 The kernel and parts never touch the database, so the maths can be tested on its own.
 
+The page is made of HTML templates that HTMX updates, plain CSS, and three small JavaScript files
+in `app/static/`: the scroll wheel, the tabs, and the "Play the notes" button.
+
 **Tech:** Python, FastAPI, Pydantic, SQLite (`sqlite3`, no ORM), Jinja2, HTMX, pytest.
 
 ## Run it
@@ -216,7 +223,7 @@ database, API and calculations first and the page last.
   grading rules. I checked the totals against my own semester 1 marks and questioned the
   S and pass rules until they matched VIT's regulations. I also noticed that a faculty's
   marking can drift, and chose to count recent semesters more. The marking styles and the
-  way modules are weighted were my ideas too.
+  way modules are weighted were my ideas too, and so was the music and physics look.
 - **Claude Code:** wrote the back end and tests from a written spec, the final page design,
   and this README.
 - **Antigravity:** made the first version of the pages and the architecture diagram.

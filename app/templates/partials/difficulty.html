@@ -1,60 +1,62 @@
-{# Partial: every course's overall difficulty, with one bar per module. #}
+{# Partial: one card per course. Its five modules are five notes: higher = harder. #}
 {% if courses %}
   <div class="course-list">
     {% for course in courses %}
-      <article class="course">
+      <article class="card course">
         <div class="course-head">
           <div>
             <h3 class="course-name">{{ course.name }}</h3>
-            <p class="muted">{{ course.code }}</p>
+            <p class="muted">
+              {{ course.code }}{% if course.hours_median is not none %}, {{ "%g"|format(course.hours_median) }} hours a week{% endif %},
+              {% if course.review_count == 1 %}1 review{% else %}{{ course.review_count }} reviews{% endif %}
+            </p>
           </div>
-          {% if course.difficulty is none %}
-            <p class="score score-empty">No rating</p>
-          {% else %}
-            <p class="score"><strong class="big-number">{{ course.difficulty }}</strong> <span class="out-of">/ 5</span></p>
-          {% endif %}
+          <p class="score"><strong>{{ course.difficulty }}</strong> <span class="muted">out of 5</span></p>
+        </div>
+
+        {# The beam slants the same way as the notes, but less steeply, as in printed music.
+           It has to start high enough to stay above every note: "start" is that height. #}
+        {% set slope = (course.modules[4].difficulty - course.modules[0].difficulty) / 10 %}
+        {% set beam = namespace(start=0) %}
+        {% for m in course.modules %}
+          {% set beam.start = [beam.start, m.difficulty - slope * loop.index0]|max %}
+        {% endfor %}
+        <div class="tune" id="tune-{{ course.code }}" aria-hidden="true"
+             style="--start: {{ (beam.start + 0.9)|round(2) }}; --slope: {{ slope|round(3) }}">
+          <span class="tune-label" style="--score: 5">Very hard</span>
+          <span class="tune-label" style="--score: 3">Medium</span>
+          <span class="tune-label" style="--score: 1">Very easy</span>
+          <div class="tune-stave">
+            {% for line in range(1, 6) %}<span class="tune-line" style="--score: {{ line }}"></span>{% endfor %}
+            <span class="tune-beam" id="beam-{{ course.code }}"></span>
+            {% for m in course.modules %}
+              <span class="tune-note" id="note-{{ course.code }}-{{ m.module }}" style="--i: {{ loop.index0 }}; --score: {{ m.difficulty }}"></span>
+            {% endfor %}
+          </div>
         </div>
 
         <table class="modules">
           <thead>
             <tr>
               <th scope="col">Module</th>
-              <th scope="col" class="bar-cell">Difficulty</th>
-              <th scope="col">Exams</th>
-              <th scope="col">Notes enough?</th>
+              {% for m in course.modules %}<th scope="col">{{ m.module }}</th>{% endfor %}
             </tr>
           </thead>
           <tbody>
-            {% for m in course.modules %}
-              <tr>
-                <th scope="row">{{ m.module }}</th>
-                <td class="bar-cell">
-                  <div class="bar-row">
-                    {# CSS turns the 1 to 5 score into the bar's width. #}
-                    <span class="bar" aria-hidden="true"><span class="bar-fill" style="--score: {{ m.difficulty }}"></span></span>
-                    <strong>{{ m.difficulty }}</strong>
-                  </div>
-                </td>
-                <td>{{ m.exams }}</td>
-                <td>{% if m.notes_enough_percent is none %}No data{% else %}{{ m.notes_enough_percent }}% said yes{% endif %}</td>
-              </tr>
-            {% endfor %}
+            <tr class="module-scores">
+              <th scope="row">Difficulty</th>
+              {% for m in course.modules %}<td>{{ m.difficulty }}</td>{% endfor %}
+            </tr>
+            <tr>
+              <th scope="row">Tested in</th>
+              {% for m in course.modules %}<td>{{ m.exams }}</td>{% endfor %}
+            </tr>
+            <tr>
+              <th scope="row">Notes were enough for</th>
+              {% for m in course.modules %}<td>{% if m.notes_enough_percent is none %}No data{% else %}{{ m.notes_enough_percent }}%{% endif %}</td>{% endfor %}
+            </tr>
           </tbody>
         </table>
-
-        <p class="course-facts">
-          <span>
-            Hours/week:
-            {% if course.hours_median is none %}
-              <strong>No data yet</strong>
-            {% elif course.hours_iqr is none %}
-              <strong>{{ course.hours_median }}</strong>
-            {% else %}
-              <strong>{{ course.hours_median }} (IQR {{ course.hours_iqr }})</strong>
-            {% endif %}
-          </span>
-          <span>{% if course.review_count == 1 %}1 module review{% else %}{{ course.review_count }} module reviews{% endif %}</span>
-        </p>
       </article>
     {% endfor %}
   </div>

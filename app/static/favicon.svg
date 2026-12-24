@@ -1,0 +1,7 @@
+<!-- Tab icon: two joined music notes, matching the beam in the logo. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <rect width="32" height="32" rx="5" fill="#0a0a0f"/>
+  <path d="M10 9 L27 5 V22 H24.5 V11 L12.5 14 V25 H10 Z" fill="#3b82f6"/>
+  <ellipse cx="8.5" cy="25" rx="4.5" ry="3.3" fill="#ffffff" transform="rotate(-20 8.5 25)"/>
+  <ellipse cx="23" cy="22" rx="4.5" ry="3.3" fill="#ffffff" transform="rotate(-20 23 22)"/>
+</svg>

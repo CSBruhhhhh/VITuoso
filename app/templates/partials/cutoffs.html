@@ -1,59 +1,81 @@
-{# Partial: Sigma's predicted cutoffs drawn as notes on a five-line stave, one line per grade. #}
+{# Partial: Sigma's prediction as a bell curve, with a note standing on it at each cutoff. #}
+{% set cutoffs = prediction.cutoffs %}
+{% set mean = prediction.mean.mid %}
+{% set sd = prediction.sd.mid %}
+{% set grades = ["D", "C", "B", "A", "S"] %}
+
+{# The height of a bell curve, from 0 to 1, at step i of 80: e to the power of -z²/2.
+   Step 0 is 4 SDs below the average, step 40 is the average, step 80 is 4 SDs above. #}
+{% macro height(i) %}{{ 2.71828 ** (-(((i - 40) / 10) ** 2) / 2) }}{% endmacro %}
+
 <div class="result-head">
   <div>
     <h3 class="result-title">{{ course.name }}</h3>
-    <p class="muted">{{ course.code }}, {{ faculty.label }}</p>
+    <p class="muted">
+      {{ faculty.label }}, based on {{ prediction.k }} of the course's {{ prediction.course_classes }} past classes
+    </p>
   </div>
-  {% set dots = {"low": "●○○", "medium": "●●○", "high": "●●●"} %}
-  <p class="confidence">
-    <span class="dots" aria-hidden="true">{{ dots[prediction.confidence] }}</span>
-    Confidence: {{ prediction.confidence }}
-  </p>
+  <p class="confidence confidence-{{ prediction.confidence }}">{{ prediction.confidence|capitalize }} confidence</p>
 </div>
 
-<table class="stave">
-  <thead>
-    <tr>
-      <th scope="col">Grade</th>
-      <th scope="col">Mid cutoff <span class="th-note">low &ndash; high</span></th>
-      <th scope="col" class="track-cell" aria-label="Scale from 0 to 100">
-        {% include "partials/scale.html" %}
-      </th>
-    </tr>
-  </thead>
-  <tbody>
-    {% for grade in ["S", "A", "B", "C", "D"] %}
-      {% if grade in prediction.cutoffs %}
-        {% set band = prediction.cutoffs[grade] %}
-        <tr>
-          <th scope="row" class="grade-letter">{{ grade }}</th>
-          <td>
-            <strong class="big-number">{{ band.mid }}</strong>
-            <span class="low-high">{{ band.low }} &ndash; {{ band.high }}</span>
-          </td>
-          {# CSS turns these three numbers into positions along the line. #}
-          <td class="track-cell">
-            <div class="track" aria-hidden="true" style="--low: {{ band.low }}; --mid: {{ band.mid }}; --high: {{ band.high }}">
-              <span class="range"></span>
-              <span class="note"></span>
-              <span class="stem"></span>
-            </div>
-          </td>
-        </tr>
-      {% endif %}
+{# The numbers go in as CSS variables, and style.css works out every position from them.
+   HTMX matches the id "bell" with the old one, so the variables glide to the new numbers.
+   The scale starts at 40, or at 0 if a cutoff is lower than that. #}
+{% set start = 40 if cutoffs.D.low >= 40 and mean >= 40 else 0 %}
+<div class="bell" id="bell" aria-hidden="true"
+     style="--from: {{ start }}; --mean: {{ mean }}; --sd: {{ sd }}; {% for grade in grades %}--mark-{{ grade|lower }}: {{ cutoffs[grade].mid }}; {% endfor %}">
+  <p class="bell-average">Class average {{ mean|round(1) }}</p>
+  <div class="bell-plot">
+    <div class="bell-window">
+      <div class="bell-curve">
+        <div class="bell-fill" style="clip-path: polygon({% for i in range(81) %}{{ i * 1.25 }}% {{ ((1 - height(i)|float) * 100)|round(2) }}%, {% endfor %}100% 100%, 0% 100%)"></div>
+        <svg viewBox="0 0 80 1" preserveAspectRatio="none">
+          <polyline points="{% for i in range(81) %}{{ i }},{{ (1 - height(i)|float)|round(4) }} {% endfor %}"/>
+        </svg>
+      </div>
+    </div>
+    <span class="bell-mean-line"></span>
+    {% for grade in grades %}
+      <span class="cutoff-note cutoff-{{ grade|lower }}" data-mark="{{ cutoffs[grade].mid }}" style="--i: {{ loop.index0 }}; --x: var(--mark-{{ grade|lower }})">
+        <span class="grade-letter">{{ grade }}</span>
+      </span>
     {% endfor %}
-  </tbody>
-</table>
+  </div>
+  <div class="bell-axis">
+    {% for mark in range(start, 101, 10 if start else 20) %}
+      <span style="--x: {{ mark }}">{{ mark }}</span>
+    {% endfor %}
+  </div>
+</div>
 
-<p class="stave-key" aria-hidden="true">
-  <span><span class="key-note"></span> most likely cutoff (mid)</span>
-  <span><span class="key-range"></span> low to high</span>
-</p>
+{# In words: where each cutoff comes from. #}
+{% set rules = {"D": "average − 1.5 SD", "C": "average − 1 SD", "B": "average − 0.5 SD", "A": "average + 0.5 SD"} %}
+<ul class="readouts">
+  {% for grade in grades %}
+    {% set band = cutoffs[grade] %}
+    <li>
+      <span class="grade-letter">{{ grade }}</span>
+      <strong class="readout-number">{{ band.mid }}</strong>
+      <span class="readout-range">likely {{ band.low }} to {{ band.high }}</span>
+      <span class="range-track" aria-hidden="true" style="--low: {{ band.low - band.mid }}; --high: {{ band.high - band.mid }}"></span>
+      <span class="readout-rule">
+        {% if prediction.typical_n <= 10 %}
+          fixed mark for small classes
+        {% elif grade != "S" %}
+          {{ rules[grade] }}
+        {% elif band.mid < [90, mean + 1.5 * sd]|max - 0.5 %}
+          top 3 students or top 5%
+        {% else %}
+          average + 1.5 SD, at least 90
+        {% endif %}
+      </span>
+    </li>
+  {% endfor %}
+</ul>
 
-<p class="muted">
-  based on {% if prediction.k == 1 %}1 past class{% else %}{{ prediction.k }} past classes{% endif %} + course average from {% if prediction.course_classes == 1 %}1 class{% else %}{{ prediction.course_classes }} classes{% endif %}
-  <span class="nowrap">(Shrinkage weight w: {{ prediction.w }})</span>
+<p class="note-box">
+  E, the lowest pass, is likely to need <strong>{{ cutoffs.E.mid }}</strong>. Passing also needs at least 40 in the FAT, and 50 in the lab if the course has one.
 </p>
 <p class="note-box">
-  E is the lowest pass, and its cutoff is likely to be <strong>{{ prediction.cutoffs.E.mid }}</strong>. Passing also needs at least 40 in the FAT, and 50 in the lab if the course has one.
+  Weight on this faculty's own classes (w): <strong>{{ prediction.w }}</strong> out of 1. The rest comes from the course average.
 </p>

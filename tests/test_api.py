@@ -328,7 +328,7 @@ def test_page_pieces(client):
     faculty_id = first_faculty(client)
     assert "<option" in client.get("/ui/faculty?course=BACSE105").text
     cards = client.get(f"/ui/cutoffs?course=BACSE105&faculty_id={faculty_id}").text
-    assert "Confidence:" in cards
+    assert "High confidence" in cards or "Medium confidence" in cards or "Low confidence" in cards
     assert "Operating Systems" in client.get("/ui/difficulty").text
 
 

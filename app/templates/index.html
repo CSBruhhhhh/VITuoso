@@ -1,293 +1,224 @@
 {# Main single-page template with tabs for Sigma, Where do I stand, and Courses. #}
 {% extends "base.html" %}
 
-{% block title %}VITuoso — Grade Cutoff Predictor{% endblock %}
+{% block title %}VITuoso: VIT grade cutoff predictor{% endblock %}
+
+{# The course options, shared by all three forms. #}
+{% macro course_options() %}
+  {% for c in courses %}
+    <option value="{{ c.code }}">{{ c.code }}, {{ c.name }}{% if c.has_lab %} (lab){% endif %}</option>
+  {% else %}
+    <option value="">No courses available</option>
+  {% endfor %}
+{% endmacro %}
 
 {% block content %}
+{# The tabs are three piano keys. The spans are the black keys between them. #}
 <nav class="tabs" role="tablist" aria-label="VITuoso sections">
-  <button
-    type="button"
-    class="tab-button"
-    role="tab"
-    id="tab-sigma"
-    aria-selected="true"
-    aria-controls="panel-sigma"
-  >
-    Sigma
-  </button>
-  <button
-    type="button"
-    class="tab-button"
-    role="tab"
-    id="tab-standing"
-    aria-selected="false"
-    aria-controls="panel-standing"
-  >
-    Where do I stand
-  </button>
-  <button
-    type="button"
-    class="tab-button"
-    role="tab"
-    id="tab-courses"
-    aria-selected="false"
-    aria-controls="panel-courses"
-  >
-    Courses
-  </button>
+  <button type="button" class="tab-button" role="tab" id="tab-sigma"
+          aria-selected="true" aria-controls="panel-sigma">Sigma</button>
+  <span class="tab-black-key" aria-hidden="true"></span>
+  <button type="button" class="tab-button" role="tab" id="tab-standing"
+          aria-selected="false" aria-controls="panel-standing" tabindex="-1">Where do I stand</button>
+  <span class="tab-black-key" aria-hidden="true"></span>
+  <button type="button" class="tab-button" role="tab" id="tab-courses"
+          aria-selected="false" aria-controls="panel-courses" tabindex="-1">Courses</button>
 </nav>
 
-{# Tab 1: Sigma cutoff predictor #}
-<section
-  id="panel-sigma"
-  class="tab-panel"
-  role="tabpanel"
-  aria-labelledby="tab-sigma"
->
-  <h2 class="panel-title">Sigma Cutoff Predictor</h2>
-  <p class="panel-intro">
-    Pick a course and faculty to view predicted grade cutoff ranges from simulated past class aggregates.
-  </p>
-
-  <div class="split">
-    <form
-      class="form-stack form-panel"
-      hx-get="/ui/cutoffs"
-      hx-target="#cutoffs-result"
-      hx-swap="innerHTML"
-    >
-      <div class="form-stack">
-        <div class="field">
-          <label for="sigma-course">Course</label>
-          <select
-            id="sigma-course"
-            name="course"
-            required
-            {% if courses %}
-            hx-get="/ui/faculty"
-            hx-trigger="load, change"
-            hx-target="#sigma-faculty"
-            hx-swap="innerHTML"
-            {% endif %}
-          >
-            {% if courses %}
-              {% for c in courses %}
-                <option value="{{ c.code }}">{{ c.code }} &mdash; {{ c.name }}{% if c.has_lab %} (lab){% endif %}</option>
-              {% endfor %}
-            {% else %}
-              <option value="">No courses available</option>
-            {% endif %}
-          </select>
-        </div>
-
-        <div class="field">
-          <label for="sigma-faculty">Faculty</label>
-          <select id="sigma-faculty" name="faculty_id" required>
-            <option value="">Loading faculty...</option>
-          </select>
-        </div>
-      </div>
-
-      <div>
-        <button type="submit" class="btn">Predict cutoffs</button>
-      </div>
-    </form>
-
-    <div id="cutoffs-result" class="result-area">
-      <div class="empty">
-        {% for grade in ["S", "A", "B", "C", "D"] %}
-          <div class="empty-line" aria-hidden="true">
-            <span class="grade-letter">{{ grade }}</span>
-            <div class="track"></div>
-          </div>
-        {% endfor %}
-        <p>Choose a course and faculty, then click <strong>Predict cutoffs</strong>.</p>
-      </div>
-    </div>
+<div class="panels">
+  {# Piano keys that lift off the page, one after another, when the tab changes. #}
+  <div class="key-curtain" aria-hidden="true">
+    {% for i in range(12) %}<span style="--i: {{ i }}"></span>{% endfor %}
   </div>
-</section>
 
-{# Tab 2: Where do I stand #}
-<section
-  id="panel-standing"
-  class="tab-panel"
-  role="tabpanel"
-  aria-labelledby="tab-standing"
-  hidden
->
-  <h2 class="panel-title">Where Do I Stand?</h2>
-  <p class="panel-intro">
-    Enter your marks so far and choose either a faculty or your current class stats to see the FAT mark needed for each grade.
-  </p>
+  {# Tab 1: Sigma cutoff predictor #}
+  <section id="panel-sigma" class="tab-panel" role="tabpanel" aria-labelledby="tab-sigma">
+    <h2 class="panel-title">Sigma cutoff predictor</h2>
+    <p class="panel-intro">Pick a course and faculty to see the likely cutoff for each grade.</p>
 
-  <div class="split">
+    {# There is no submit button: a new prediction is fetched when the faculty changes,
+       and when HTMX has just filled the faculty list for a new course. #}
     <form
-      class="form-stack form-panel"
-      hx-post="/ui/standing"
-      hx-target="#standing-result"
-      hx-swap="innerHTML"
+      class="card controls"
+      hx-get="/ui/cutoffs"
+      hx-trigger="change from:#sigma-faculty, htmx:afterSettle from:#sigma-faculty"
+      hx-target="#cutoffs-result"
+      hx-indicator="#cutoffs-result"
+      hx-sync="this:replace"
     >
       <div class="field">
-        <label for="standing-course">Course</label>
+        <label for="sigma-course">Course</label>
         <select
-          id="standing-course"
+          id="sigma-course"
+          data-wheel
           name="course"
           required
-          {% if courses %}
           hx-get="/ui/faculty"
           hx-trigger="load, change"
-          hx-target="#standing-faculty"
-          hx-swap="innerHTML"
-          {% endif %}
+          hx-target="#sigma-faculty"
         >
-          {% if courses %}
-            {% for c in courses %}
-              <option value="{{ c.code }}">{{ c.code }} &mdash; {{ c.name }}{% if c.has_lab %} (lab){% endif %}</option>
-            {% endfor %}
-          {% else %}
-            <option value="">No courses available</option>
-          {% endif %}
+          {{ course_options() }}
         </select>
       </div>
 
-      <fieldset class="fieldset">
-        <legend>Your marks so far</legend>
+      <div class="field">
+        <label for="sigma-faculty">Faculty</label>
+        <select id="sigma-faculty" data-wheel name="faculty_id" required>
+          <option value="">Loading faculty...</option>
+        </select>
+      </div>
+
+      <button type="button" class="btn btn-quiet" id="play-notes">Play the notes</button>
+    </form>
+
+    <div id="cutoffs-result" class="card result-area" aria-live="polite">
+      {# Every line starts at 70. When the first prediction arrives they glide to their marks. #}
+      <div class="bell" id="bell" style="--from: 40; --mean: 70; --sd: 20; --mark-d: 70; --mark-c: 70; --mark-b: 70; --mark-a: 70; --mark-s: 70"></div>
+      <p class="muted">Predicting the cutoffs...</p>
+    </div>
+  </section>
+
+  {# Tab 2: Where do I stand #}
+  <section id="panel-standing" class="tab-panel" role="tabpanel" aria-labelledby="tab-standing" hidden>
+    <h2 class="panel-title">Where do I stand?</h2>
+    <p class="panel-intro">Enter your marks so far to see the FAT mark you need for each grade.</p>
+
+    <div class="split">
+      <form
+        class="card form-stack"
+        hx-post="/ui/standing"
+        hx-target="#standing-result"
+        hx-indicator="#standing-result"
+      >
+        <div class="field">
+          <label for="standing-course">Course</label>
+          <select
+            id="standing-course"
+            data-wheel
+            name="course"
+            required
+            hx-get="/ui/faculty"
+            hx-trigger="load, change"
+            hx-target="#standing-faculty"
+          >
+            {{ course_options() }}
+          </select>
+        </div>
+
         <div class="form-grid-3">
           <div class="field">
-            <label for="standing-cat1">CAT-1 <span class="nowrap">(0&ndash;50)</span></label>
+            <label for="standing-cat1">CAT-1 <span class="nowrap">(of 50)</span></label>
             <input id="standing-cat1" name="cat1" type="number" min="0" max="50" step="any" required>
           </div>
           <div class="field">
-            <label for="standing-cat2">CAT-2 <span class="nowrap">(0&ndash;50)</span></label>
+            <label for="standing-cat2">CAT-2 <span class="nowrap">(of 50)</span></label>
             <input id="standing-cat2" name="cat2" type="number" min="0" max="50" step="any" required>
           </div>
           <div class="field">
-            <label for="standing-da">DA / quizzes <span class="nowrap">(0&ndash;30)</span></label>
+            <label for="standing-da">DA, quizzes <span class="nowrap">(of 30)</span></label>
             <input id="standing-da" name="da" type="number" min="0" max="30" step="any" required>
           </div>
-          <div class="field field-wide">
-            <label for="standing-lab">Lab mark (0&ndash;100, lab courses only)</label>
-            <input id="standing-lab" name="lab" type="number" min="0" max="100" step="any">
-            <span class="field-hint">Only required for courses marked (lab). Leave blank otherwise.</span>
-          </div>
         </div>
-      </fieldset>
 
-      <fieldset class="fieldset">
-        <legend>Option A: Use Sigma prediction for a faculty</legend>
         <div class="field">
-          <label for="standing-faculty">Faculty</label>
-          <select id="standing-faculty" name="faculty_id">
-            <option value="">Loading faculty...</option>
-          </select>
+          <label for="standing-lab">Lab mark (of 100)</label>
+          <input id="standing-lab" name="lab" type="number" min="0" max="100" step="any">
+          <span class="field-hint">Leave this empty if the course has no lab.</span>
         </div>
-      </fieldset>
 
-      <div class="divider-or">Or</div>
+        <fieldset class="fieldset">
+          <legend>Compare with</legend>
+          <div class="field">
+            <label for="standing-faculty">A faculty's past classes</label>
+            <select id="standing-faculty" data-wheel name="faculty_id">
+              <option value="">Loading faculty...</option>
+            </select>
+          </div>
+          <p class="field-hint">Or fill in all three numbers for your own class. They are used instead.</p>
+          <div class="form-grid-3">
+            <div class="field">
+              <label for="standing-mean">Class average</label>
+              <input id="standing-mean" name="mean" type="number" min="0" max="100" step="any" placeholder="79.5">
+            </div>
+            <div class="field">
+              <label for="standing-sd">Class SD</label>
+              <input id="standing-sd" name="sd" type="number" min="0.01" max="40" step="any" placeholder="6.2">
+            </div>
+            <div class="field">
+              <label for="standing-n">Class size</label>
+              <input id="standing-n" name="n" type="number" min="5" step="1" placeholder="60">
+            </div>
+          </div>
+        </fieldset>
 
-      <fieldset class="fieldset">
-        <legend>Option B: Enter your current class stats</legend>
-        <p class="field-hint">
-          If you fill in all three values below, those class stats are used instead of the faculty dropdown.
-        </p>
-        <div class="form-grid-3">
-          <div class="field">
-            <label for="standing-mean">Class mean <span class="nowrap">(0&ndash;100)</span></label>
-            <input id="standing-mean" name="mean" type="number" min="0" max="100" step="any" placeholder="e.g. 79.5">
-          </div>
-          <div class="field">
-            <label for="standing-sd">Class SD <span class="nowrap">(0&ndash;40)</span></label>
-            <input id="standing-sd" name="sd" type="number" min="0.01" max="40" step="any" placeholder="e.g. 6.2">
-          </div>
-          <div class="field">
-            <label for="standing-n">Class size <span class="nowrap">(n &ge; 5)</span></label>
-            <input id="standing-n" name="n" type="number" min="5" step="1" placeholder="e.g. 60">
-          </div>
-        </div>
-      </fieldset>
-
-      <div>
         <button type="submit" class="btn">Calculate FAT needed</button>
-      </div>
-    </form>
+      </form>
 
-    <div id="standing-result" class="result-area">
-      <div class="empty">
-        {% for grade in ["S", "A", "B", "C", "D", "E"] %}
-          <div class="empty-line" aria-hidden="true">
-            <span class="grade-letter">{{ grade }}</span>
-            <div class="track"></div>
-          </div>
-        {% endfor %}
-        <p>Enter your marks and pick a faculty or class stats, then click <strong>Calculate FAT needed</strong>.</p>
+      <div id="standing-result" class="card result-area" aria-live="polite">
+        {# A silent keyboard until the first result. #}
+        <ol class="piano" aria-hidden="true">
+          {% for grade in ["E", "D", "C", "B", "A", "S"] %}
+            <li><span class="grade-letter">{{ grade }}</span><div class="key-slot"><div class="key key-empty"></div></div></li>
+          {% endfor %}
+        </ol>
+        <p class="muted">Fill in your marks, then press <strong>Calculate FAT needed</strong>. Each key will drop to the mark you need.</p>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-{# Tab 3: Courses and difficulty reviews #}
-<section
-  id="panel-courses"
-  class="tab-panel"
-  role="tabpanel"
-  aria-labelledby="tab-courses"
-  hidden
->
-  <h2 class="panel-title">Course Difficulty</h2>
-  <p class="panel-intro">
-    Difficulty (1&ndash;5) from anonymous simulated reviews of each module. The overall score is a weighted average: Modules 4 and 5 count most, because they are taught closest to the FAT. An early FAT slot makes them harder, because every subject's finals pile up.
-  </p>
+  {# Tab 3: Courses and difficulty reviews #}
+  <section id="panel-courses" class="tab-panel" role="tabpanel" aria-labelledby="tab-courses" hidden>
+    <h2 class="panel-title">Course difficulty</h2>
+    <p class="panel-intro">
+      Five modules, five notes. A higher note means a harder module. The overall score is an average where Modules 4 and 5 count most, because they are taught closest to the FAT.
+    </p>
 
-  <div class="field slot-picker">
-    <label for="fat-slot">Your FAT slot</label>
-    <select
-      id="fat-slot"
-      name="slot"
+    <div class="field slot-picker">
+      <label for="fat-slot">Your FAT slot</label>
+      <select
+        id="fat-slot"
+        name="slot"
+        hx-get="/ui/difficulty"
+        hx-target="#difficulty-results"
+        hx-trigger="change"
+      >
+        <option value="">Not sure</option>
+        {% for slot in slots %}
+          <option value="{{ slot }}">{{ slot }}</option>
+        {% endfor %}
+      </select>
+      <span class="field-hint"><span class="estimate-tag">Estimate</span> An early slot raises Modules 4 and 5: most for A1, not at all for G2. The amounts are our own guess, not measured.</span>
+    </div>
+
+    <div
+      id="difficulty-results"
       hx-get="/ui/difficulty"
-      hx-target="#difficulty-results"
-      hx-trigger="change"
+      hx-trigger="load, review-added from:body"
+      hx-include="#fat-slot"
     >
-      <option value="">Not sure</option>
-      {% for slot in slots %}
-        <option value="{{ slot }}">{{ slot }}</option>
-      {% endfor %}
-    </select>
-    <span class="field-hint"><span class="estimate-tag">Estimate</span> Raises the difficulty of Modules 4 and 5: most for A1, not at all for G2. The amounts are our own guess, not measured.</span>
-  </div>
+      <p class="muted">Loading course difficulty ratings...</p>
+    </div>
 
-  <div
-    id="difficulty-results"
-    hx-get="/ui/difficulty"
-    hx-trigger="load, review-added from:body"
-    hx-include="#fat-slot"
-    hx-swap="innerHTML"
-  >
-    <p class="muted">Loading course difficulty ratings...</p>
-  </div>
-
-  <div class="review-section">
-    <h2 class="panel-title">Add Anonymous Review</h2>
+    <h2 class="panel-title review-title">Add an anonymous review</h2>
     <p class="panel-intro">
       Share how hard one module felt and how many hours a week it took. No names or accounts are collected.
     </p>
 
+    {# After a review is saved the hours box is emptied. It is required, so holding down
+       Enter cannot send the same review again and again. "drop" ignores a second send
+       while the first is still on its way. #}
     <form
-      class="form-stack form-panel"
+      class="card form-stack"
       hx-post="/ui/reviews"
       hx-target="#review-message"
-      hx-swap="innerHTML"
+      hx-sync="this:drop"
+      hx-on:review-added="this.hours_per_week.value = ''"
     >
-      <div class="form-grid-3">
+      <div class="review-fields">
         <div class="field">
           <label for="review-course">Course</label>
-          <select id="review-course" name="course" required>
-            {% if courses %}
-              {% for c in courses %}
-                <option value="{{ c.code }}">{{ c.code }} &mdash; {{ c.name }}</option>
-              {% endfor %}
-            {% else %}
-              <option value="">No courses available</option>
-            {% endif %}
+          <select id="review-course" data-wheel name="course" required>
+            {{ course_options() }}
           </select>
         </div>
 
@@ -309,46 +240,32 @@
         </div>
 
         <div class="field">
-          <label for="review-hours">Hours per week <span class="nowrap">(0&ndash;40)</span></label>
-          <input id="review-hours" name="hours_per_week" type="number" min="0" max="40" step="0.5" placeholder="e.g. 5.5" required>
+          <label for="review-hours">Hours per week <span class="nowrap">(0 to 40)</span></label>
+          <input id="review-hours" name="hours_per_week" type="number" min="0" max="40" step="0.5" placeholder="5.5" required>
         </div>
 
         <div class="field">
-          <label for="review-difficulty">Difficulty <span class="nowrap">(1&ndash;5)</span></label>
+          <label for="review-difficulty">Difficulty <span class="nowrap">(1 to 5)</span></label>
           <select id="review-difficulty" name="difficulty" required>
-            <option value="1">1 &ndash; Very easy</option>
-            <option value="2">2 &ndash; Easy</option>
-            <option value="3" selected>3 &ndash; Moderate</option>
-            <option value="4">4 &ndash; Hard</option>
-            <option value="5">5 &ndash; Very hard</option>
+            <option value="1">1, very easy</option>
+            <option value="2">2, easy</option>
+            <option value="3" selected>3, medium</option>
+            <option value="4">4, hard</option>
+            <option value="5">5, very hard</option>
           </select>
         </div>
-      </div>
 
-      <div>
         <button type="submit" class="btn">Submit review</button>
       </div>
+      <div id="review-message" class="result-area" aria-live="polite"></div>
     </form>
-    <div id="review-message" class="result-area"></div>
-  </div>
-</section>
+  </section>
+</div>
 {% endblock %}
 
 {% block scripts %}
-<script>
-  // Simple tab switcher: shows the selected panel and updates aria-selected.
-  const tabButtons = document.querySelectorAll(".tab-button");
-  const tabPanels = document.querySelectorAll(".tab-panel");
-
-  tabButtons.forEach((button) => {
-    button.addEventListener("click", () => {
-      const targetId = button.getAttribute("aria-controls");
-      tabButtons.forEach((btn) => btn.setAttribute("aria-selected", "false"));
-      tabPanels.forEach((panel) => {
-        panel.hidden = panel.id !== targetId;
-      });
-      button.setAttribute("aria-selected", "true");
-    });
-  });
-</script>
+{# wheel.js: dropdowns marked data-wheel become scroll wheels. page.js: tabs. play.js: sound. #}
+<script src="/static/wheel.js?v=2"></script>
+<script src="/static/page.js?v=2"></script>
+<script src="/static/play.js?v=2"></script>
 {% endblock %}

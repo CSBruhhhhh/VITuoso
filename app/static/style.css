@@ -1,100 +1,150 @@
 /* VITuoso stylesheet.
-   The idea: "VITuoso" sounds like virtuoso, so predicted cutoffs are drawn as
-   notes on a music stave. Five grades (S, A, B, C, D) sit on five lines, and
-   the lines run from 0 to 100 marks. */
+   The idea: a sound is a wave, and class marks follow a bell curve, so the page mixes
+   music with physics on graph paper. Each tab has one main picture: a bell curve
+   (Sigma), piano keys (Where do I stand) and notes on a stave (Courses). Every number
+   is also written out, so nobody needs to read music. */
 
-/* ---------- Colours and fonts ---------- */
+/* ---------- 1. Design system ---------- */
 :root {
   --bg: #0a0a0f;
-  --panel: #10131f;
-  --line: #3d4a7a;          /* stave lines and borders */
-  --bar-empty: #1f2745;     /* the unfilled part of a difficulty bar */
-  --accent-dark: #1e3a8a;
+  --surface: #11131c;       /* cards */
+  --raised: #161a26;        /* boxes you can type in */
+  --border: #232838;
+  --control: #66708f;       /* outlines of inputs, light enough to see clearly */
+  --stave: #3a4468;
+  --text: #e8eaf2;
+  --muted: #8b93a7;
   --accent: #3b82f6;
-  --text: #ffffff;
-  --text-muted: #a6b3cc;
-  --red: #fda4af;           /* only for errors and failing */
+  --accent-deep: #1e3a8a;
+  --success: #4ade80;
+  --warn: #fbbf24;
+  --danger: #fb7185;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 16px;
+  --space-4: 24px;
+  --space-5: 32px;
+  --space-6: 48px;
+
+  --radius-small: 6px;
+  --radius-medium: 10px;
+  --radius-large: 14px;
+  --shadow: 0 16px 40px rgb(0 0 0 / 0.5);
+  --glow: 0 0 16px rgb(59 130 246 / 0.55);
+
+  --size-12: 0.75rem;
+  --size-14: 0.875rem;
+  --size-16: 1rem;
+  --size-20: 1.25rem;
+  --size-28: 1.75rem;
+  --size-40: 2.5rem;
+  --size-56: 3.5rem;
 
   --font-heading: "Libre Bodoni", "Bodoni MT", Georgia, serif;
-  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-body: "Instrument Sans", system-ui, "Segoe UI", sans-serif;
+  --font-number: "IBM Plex Mono", Consolas, monospace;
 }
 
-/* ---------- Base ---------- */
+/* ---------- 2. Base ---------- */
 * {
   box-sizing: border-box;
 }
 
 html {
   color-scheme: dark;       /* dark dropdown menus and scrollbars */
-  background: var(--bg);
   color: var(--text);
   font-family: var(--font-body);
   line-height: 1.5;
 }
 
+/* The thin lines are graph paper: one line across and one down every 32px. */
 body {
   margin: 0;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  background:
+    linear-gradient(rgb(35 40 56 / 0.4) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, rgb(35 40 56 / 0.4) 1px, transparent 1px) 0 0 / 32px 32px,
+    var(--bg);
 }
 
-h1, h2, h3, p {
+h1, h2, h3, p, ul, ol {
   margin: 0;
+  padding: 0;
+}
+
+ul, ol {
+  list-style: none;
 }
 
 h1, h2, h3 {
   font-family: var(--font-heading);
   font-weight: 700;
   line-height: 1.15;
-  word-spacing: 0.1em;
-}
-
-h3 {
-  font-size: 1.4rem;
+  word-spacing: 0.08em;
 }
 
 .muted {
-  color: var(--text-muted);
+  color: var(--muted);
+}
+
+.nowrap {
+  white-space: nowrap;
 }
 
 /* A clear ring around whatever the keyboard has selected. */
 :focus-visible {
   outline: 3px solid var(--accent);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 
 .container {
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 0 1rem;
+  padding: 0 var(--space-3);
 }
 
 main.container {
   flex: 1;
-  padding-bottom: 4rem;
+  padding-bottom: 64px;
 }
 
-/* ---------- Header ---------- */
-/* Five stave lines below the name: a 1px line then an 8px gap, repeated. */
+/* Every form and every result sits in one of these. */
+.card {
+  position: relative;
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-large);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+/* Bold italic, like the letters that mark loud and soft in sheet music. */
+.grade-letter {
+  font: italic 700 var(--size-28)/1 var(--font-heading);
+}
+
+/* ---------- 3. Header ---------- */
 .site-header {
-  padding: 2rem 0 4.25rem;
-  background: repeating-linear-gradient(var(--line) 0 1px, transparent 1px 9px)
-    0 calc(100% - 1rem) / 100% 37px no-repeat;
+  position: relative;
+  overflow: hidden;         /* hides the ends of the moving waves */
+  padding: var(--space-4) 0;
 }
 
 .header-row {
+  position: relative;       /* keeps the text in front of the waves */
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  flex-wrap: wrap;          /* on very narrow phones the pill drops below the name */
-  gap: 0 1rem;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-3);
 }
 
 .brand-title {
-  font-size: 3.75rem;
-  line-height: 1;
+  font-size: 2.75rem;
+  line-height: 1.1;
   letter-spacing: -0.02em;
 }
 
@@ -105,145 +155,222 @@ main.container {
 
 .beam {
   position: absolute;
-  top: -0.12em;
+  top: -0.07em;
   left: 0.46em;             /* the first stem is on the right side of the first o */
   width: 1.02em;            /* the second is on the right side of the last o */
   fill: var(--accent);
 }
 
 .tagline {
-  margin-top: 1.1rem;
-  color: var(--text-muted);
+  color: var(--muted);
 }
 
 .data-pill {
-  margin-top: 1.3rem;
-  padding: 0.3rem 0.7rem;
+  margin-left: auto;
+  padding: var(--space-1) 14px;
   border: 1px solid var(--accent);
-  background: var(--accent-dark);
-  font-size: 0.85rem;
+  border-radius: var(--radius-large);
+  background: var(--bg);
+  font-size: var(--size-14);
   font-weight: 600;
   white-space: nowrap;
 }
 
-/* ---------- Tabs ---------- */
+/* The waves fade in from the left, so they never run behind the logo. */
+.waves {
+  position: absolute;
+  right: 0;
+  top: calc(50% - 30px);
+  width: 66%;
+  height: 60px;
+  mask-image: linear-gradient(90deg, transparent, black 45%);
+}
+
+.wave {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.5;
+  animation: drift 9s linear infinite;
+}
+
+/* Each wave moves left by exactly one wavelength, so the loop has no visible jump. */
+.wave-1 { --wavelength: -150px; filter: drop-shadow(0 0 5px var(--accent)); }
+.wave-2 { --wavelength: -210px; opacity: 0.5; animation-duration: 15s; }
+.wave-3 { --wavelength: -100px; stroke: var(--control); opacity: 0.6; animation-duration: 12s; }
+
+@keyframes drift {
+  to { transform: translateX(var(--wavelength)); }
+}
+
+/* ---------- 4. Tabs: three piano keys ---------- */
 .tabs {
   display: flex;
-  gap: 1.75rem;
-  margin-bottom: 2.25rem;
-  border-bottom: 1px solid var(--line);
+  margin-bottom: var(--space-5);
 }
 
 .tab-button {
-  min-height: 48px;
-  padding: 0;
+  width: 200px;
+  min-height: 60px;
+  padding: 18px var(--space-2) 6px;
   border: 0;
-  border-bottom: 4px solid transparent;
-  background: none;
-  color: var(--text-muted);
-  font: 600 1rem var(--font-body);
+  border-radius: 0 0 var(--radius-medium) var(--radius-medium);
+  background: var(--text);
+  box-shadow: inset 0 -6px 0 #b9bfd0;    /* the front edge of the key */
+  color: var(--bg);
+  font: 600 var(--size-16)/1.2 var(--font-body);
   cursor: pointer;
+  transition: transform 0.12s, background 0.2s, box-shadow 0.2s;
 }
 
 .tab-button:hover {
-  color: var(--text);
+  background: white;
+}
+
+/* The open tab, and a tab being clicked, look pressed down. */
+.tab-button:active,
+.tab-button[aria-selected="true"] {
+  transform: translateY(5px);
+  box-shadow: inset 0 -2px 0 var(--accent), var(--glow);
 }
 
 .tab-button[aria-selected="true"] {
-  border-bottom-color: var(--accent);
+  background: var(--accent-deep);
   color: var(--text);
 }
 
-/* ---------- Page sections ---------- */
+.tab-black-key {
+  z-index: 1;
+  flex: none;
+  width: 30px;
+  height: 26px;
+  margin: 0 -13px;          /* overlaps both neighbours, leaving a 4px gap between them */
+  border: 1px solid var(--control);
+  border-top: 0;
+  border-radius: 0 0 var(--radius-small) var(--radius-small);
+  background: var(--bg);
+  pointer-events: none;
+}
+
+.panels {
+  position: relative;
+}
+
 .panel-title {
-  font-size: 2rem;
+  font-size: var(--size-40);
 }
 
 .panel-intro {
-  max-width: 48rem;
-  margin: 0.5rem 0 1.75rem;
-  color: var(--text-muted);
+  max-width: 46rem;
+  margin: var(--space-2) 0 var(--space-4);
+  color: var(--muted);
 }
 
-/* The form on the left and its result on the right (stacked on phones). */
-.split {
+/* When the tab changes, twelve piano keys cover the page and lift off one by one. */
+.key-curtain {
+  display: none;
+  position: absolute;
+  z-index: 20;
+  inset: 0;
+  max-height: 100vh;
+  grid-template-columns: repeat(12, 1fr);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.key-curtain.playing {
   display: grid;
-  gap: 2.5rem;
 }
 
-.split > * {
-  min-width: 0;
+.key-curtain span {
+  border: 1px solid var(--bg);
+  border-radius: 0 0 var(--radius-medium) var(--radius-medium);
+  background: linear-gradient(var(--bg), var(--accent-deep) 85%, var(--text) 85%);
+  animation: lift 0.4s calc(var(--i) * 0.03s) ease-in both;
 }
 
-.review-section {
-  margin-top: 4rem;
+/* Going back to an earlier tab plays the keys from right to left. */
+.key-curtain.backwards span {
+  animation-delay: calc((11 - var(--i)) * 0.03s);
 }
 
-/* ---------- Forms ---------- */
+@keyframes lift {
+  to { transform: translateY(-101%); }
+}
+
+/* ---------- 5. Forms ---------- */
 .form-stack {
   display: grid;
-  gap: 1.1rem;
-}
-
-.form-panel {
-  align-self: start;
-  padding: 1.25rem;
-  border-radius: 6px;
-  background: var(--panel);
+  gap: 20px;
 }
 
 .form-grid-3 {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 1.1rem 0.75rem;
+  gap: var(--space-3) 12px;
   align-items: end;         /* keeps the boxes level when a label wraps */
 }
 
 .field {
   display: grid;
-  gap: 0.35rem;
+  gap: var(--space-2);
   min-width: 0;
 }
 
-.field-wide {
-  grid-column: 1 / -1;
-}
-
 .field label {
-  font-size: 0.9rem;
+  font-size: var(--size-14);
   font-weight: 600;
   line-height: 1.3;
 }
 
 .field-hint {
-  color: var(--text-muted);
-  font-size: 0.85rem;
+  color: var(--muted);
+  font-size: var(--size-14);
 }
 
 .field input,
-.field select {
+.field select,
+.picker-button {
   width: 100%;
-  min-height: 46px;
-  padding: 0.5rem 0.7rem;
-  border: 1px solid #5a6a9c;
-  border-radius: 4px;
-  background: var(--bg);
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--control);
+  border-radius: var(--radius-small);
+  background-color: var(--raised);
   color: var(--text);
-  font: 1rem var(--font-body);
-}
-
-.field input::placeholder {
-  color: #8592b0;
+  font: var(--size-16) var(--font-body);
+  transition: border-color 0.15s;
 }
 
 .field input:hover,
-.field select:hover {
+.field select:hover,
+.picker-button:hover,
+.picker-button[aria-expanded="true"] {
   border-color: var(--accent);
+}
+
+.field input::placeholder {
+  color: var(--muted);
+}
+
+/* Dropdowns and scroll wheels share one arrow. Long names end in "...". */
+.field select,
+.picker-button {
+  appearance: none;
+  padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 12px;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: pointer;
 }
 
 .fieldset {
   display: grid;
-  gap: 0.9rem;
+  gap: var(--space-3);
   min-width: 0;
   margin: 0;
   padding: 0;
@@ -251,567 +378,939 @@ main.container {
 }
 
 .fieldset legend {
-  margin-bottom: 0.7rem;
+  margin-bottom: 12px;
   padding: 0;
-  font-family: var(--font-heading);
-  font-size: 1.15rem;
-  font-weight: 700;
-  word-spacing: 0.1em;
-}
-
-.divider-or {
-  color: var(--text-muted);
-  text-align: center;
-}
-
-.slot-picker {
-  max-width: 27rem;
-  margin-bottom: 2.5rem;
-}
-
-/* Marks a number we chose ourselves instead of measuring it. */
-.estimate-tag {
-  margin-right: 0.25rem;
-  padding: 0.05rem 0.4rem;
-  border: 1px solid var(--line);
-  border-radius: 3px;
-  color: var(--text);
-  font-size: 0.75rem;
-  font-weight: 600;
+  font: 700 var(--size-20) var(--font-heading);
 }
 
 .btn {
   width: 100%;
   min-height: 48px;
-  padding: 0.6rem 1.4rem;
+  padding: 0 var(--space-4);
   border: 1px solid var(--accent);
-  border-radius: 4px;
-  background: var(--accent-dark);
+  border-radius: var(--radius-small);
+  background: var(--accent-deep);
   color: var(--text);
-  font: 600 1rem var(--font-body);
+  font: 600 var(--size-16) var(--font-body);
   cursor: pointer;
+  transition: background 0.15s, box-shadow 0.15s, transform 0.1s;
 }
 
 .btn:hover {
   background: #2549ad;
+  box-shadow: var(--glow);
 }
 
-/* HTMX adds this class to a form while it waits for the server. */
+.btn:active {
+  transform: translateY(2px);
+}
+
+.btn-quiet {
+  background: transparent;
+}
+
+.btn:disabled,
 .htmx-request .btn {
   opacity: 0.6;
 }
 
-/* ---------- Stave: shared by the cutoffs and FAT tables ---------- */
-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-th {
-  text-align: left;
+/* Marks a number we chose ourselves instead of measuring it. */
+.estimate-tag {
+  margin-right: var(--space-1);
+  padding: 1px 7px;
+  border: 1px solid var(--control);
+  border-radius: var(--radius-small);
+  color: var(--text);
+  font-size: var(--size-12);
   font-weight: 600;
 }
 
-.stave th,
-.stave td {
-  height: 3.75rem;          /* the gap between two stave lines */
-  padding: 0 0.75rem 0 0;
-  white-space: nowrap;
-}
-
-.stave thead th {
-  height: auto;
-  padding-bottom: 0.5rem;
-  color: var(--text-muted);
-  font-size: 0.85rem;
-  vertical-align: bottom;
-}
-
-.stave .th-note {
-  display: block;
-  font-weight: 400;
-}
-
-/* The track takes all the width the other columns leave over. */
-.stave .track-cell {
-  width: 100%;
-  padding: 0 0.75rem;       /* room for the "0" and "100" labels */
-}
-
-.stave thead .track-cell {
-  padding-bottom: 0.5rem;
-}
-
-/* Bold italic, like the f and p that mark loud and soft in sheet music. */
-.stave .grade-letter,
-.empty-line .grade-letter {
-  font: italic 700 1.9rem/1 var(--font-heading);
-}
-
-.big-number {
-  display: inline-block;
-  min-width: 1.25em;        /* keeps the text beside it lined up */
-  font: 700 2.4rem/1 var(--font-heading);
-}
-
-.low-high,
-.out-of {
-  color: var(--text-muted);
-}
-
-.low-high {
-  margin-left: 0.25rem;
-}
-
-.scale {
+/* ---------- 6. Scroll wheel (built by wheel.js) ---------- */
+.picker {
   position: relative;
-  height: 1.3rem;
+  min-width: 0;             /* long names are shortened instead of widening the field */
 }
 
-/* Each number is a 2rem box, moved left by half of that to centre it. */
-.scale span {
+/* The real dropdown is still there for the form, but cannot be seen or clicked. */
+.picker select {
   position: absolute;
-  bottom: 0;
-  width: 2rem;
-  margin-left: -1rem;
-  font-weight: 400;
-  text-align: center;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
 }
 
-/* One stave line. Its full width stands for 0 to 100 marks, so everything on
-   it is placed with "left: some %". A cutoff of 85 sits at left: 85%. */
-.track {
-  position: relative;
-  height: 1px;
-  background: var(--line);
-}
-
-.track span {
+/* The part that opens, floating over whatever is below the field. */
+.picker-panel {
   position: absolute;
-}
-
-/* The low to high range. */
-.range {
-  top: -12px;
-  left: calc(var(--low) * 1%);
-  width: calc((var(--high) - var(--low)) * 1%);
-  height: 24px;
-  border-left: 2px solid var(--accent);
-  border-right: 2px solid var(--accent);
-  background: var(--accent-dark);
-}
-
-/* The note: a tilted oval, centred on the mark by a negative margin. */
-.note {
-  top: -6px;
-  left: calc(var(--mid) * 1%);
-  width: 18px;
-  height: 13px;
-  margin-left: -9px;
-  border-radius: 50%;
-  background: var(--text);
-  transform: rotate(-20deg);
-}
-
-/* The thin line going up from the right side of the note. */
-.stem {
-  top: -28px;
-  left: calc(var(--mid) * 1%);
-  width: 2px;
-  height: 27px;
-  margin-left: 7px;
-  background: var(--text);
-}
-
-/* FAT table: a bar from 0 up to the mark needed. Longer means harder. */
-.held {
-  top: -4px;
+  z-index: 10;
+  top: calc(100% + 6px);
   left: 0;
-  width: calc(var(--mid) * 1%);
-  height: 8px;
-  background: var(--accent);
+  right: 0;
+  padding: var(--space-2);
+  border: 1px solid var(--control);
+  border-radius: var(--radius-medium);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  scroll-margin: var(--space-3);
 }
 
-/* FAT table: the pass minimum, 40. One piece per row joins into a long line. */
-.pass-line {
-  top: -1.875rem;           /* half of the row height */
-  left: 40%;
-  height: 3.75rem;
-  border-left: 2px dashed var(--text-muted);
+.wheel-box {
+  position: relative;
+  margin-top: var(--space-2);
 }
 
-/* ---------- Cutoffs result ---------- */
+/* The bar across the middle that shows which row is chosen. */
+.wheel-box::before {
+  content: "";
+  position: absolute;
+  inset: 88px 0;            /* two rows above it and two below */
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-small);
+  background: var(--accent-deep);
+}
+
+/* Five rows show at once. The padding lets the first and last reach the middle. */
+.wheel {
+  position: relative;       /* keeps the text in front of the bar */
+  height: 220px;
+  padding: 88px 0;
+  overflow-y: scroll;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  border-radius: var(--radius-small);
+  mask-image: linear-gradient(transparent, black 35%, black 65%, transparent);
+}
+
+/* wheel.js sets --offset (-1 is one row above the middle) and --distance. */
+.wheel li {
+  height: 44px;
+  padding: 0 12px;
+  line-height: 44px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  scroll-snap-align: center;
+  cursor: pointer;
+  opacity: calc(1 - var(--distance) * 0.2);
+  transform: perspective(300px) rotateX(calc(var(--offset) * -24deg))
+    scale(calc(1 - var(--distance) * 0.05));
+}
+
+.wheel-empty {
+  position: absolute;
+  inset: 88px 0;
+  line-height: 44px;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* ---------- 7. Sigma: the bell curve ---------- */
+.controls {
+  display: grid;
+  gap: var(--space-3);
+  align-items: end;
+  margin-bottom: var(--space-4);
+  z-index: 5;               /* an open scroll wheel floats over the result card */
+}
+
 .result-head {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 0.75rem 1.5rem;
-  margin-bottom: 1.5rem;
+  gap: 12px var(--space-4);
+  margin-bottom: var(--space-3);
 }
 
 .result-title {
-  font-size: 1.75rem;
+  font-size: var(--size-28);
 }
 
 .confidence {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
+  padding: 6px 18px;
+  border: 1px solid;        /* no colour given, so it copies the text colour */
+  border-radius: var(--radius-large);
+  font-size: var(--size-14);
   font-weight: 600;
 }
 
-.dots {
-  color: var(--accent);
-  letter-spacing: 0.1em;
+.confidence-high { color: var(--success); }
+.confidence-medium { color: var(--warn); }
+.confidence-low { color: var(--danger); }
+
+/* Telling the browser that these are numbers lets it count smoothly from the old value
+   to the new one. Everything drawn from them (curve, lines, notes) then glides too. */
+@property --mean { syntax: "<number>"; inherits: true; initial-value: 70; }
+@property --sd { syntax: "<number>"; inherits: true; initial-value: 20; }
+@property --mark-d { syntax: "<number>"; inherits: true; initial-value: 70; }
+@property --mark-c { syntax: "<number>"; inherits: true; initial-value: 70; }
+@property --mark-b { syntax: "<number>"; inherits: true; initial-value: 70; }
+@property --mark-a { syntax: "<number>"; inherits: true; initial-value: 70; }
+@property --mark-s { syntax: "<number>"; inherits: true; initial-value: 70; }
+
+.bell {
+  --marks-shown: calc(100 - var(--from));
+  transition: --mean 0.7s, --sd 0.7s, --mark-d 0.7s, --mark-c 0.7s, --mark-b 0.7s,
+    --mark-a 0.7s, --mark-s 0.7s;
 }
 
-.stave-key {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.5rem;
-  margin: 0.5rem 0 1.25rem;
-  color: var(--text-muted);
-  font-size: 0.85rem;
+.bell:empty {
+  height: 320px;            /* saves space while the first prediction loads */
 }
 
-.key-note,
-.key-range,
-.key-pass {
-  display: inline-block;
-  margin-right: 0.35rem;
-  vertical-align: middle;
+.bell-plot {
+  position: relative;
+  height: 230px;
+  border-bottom: 1px solid var(--control);
 }
 
-.key-note {
-  width: 0.9rem;
-  height: 0.65rem;
+.bell-window {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;         /* nobody can score above 100, so the curve stops there */
+}
+
+/* The curve is always 8 SDs wide, from 4 below the average to 4 above it. */
+.bell-curve {
+  position: absolute;
+  bottom: 0;
+  height: 100%;
+  left: calc((var(--mean) - 4 * var(--sd) - var(--from)) / var(--marks-shown) * 100%);
+  width: calc(8 * var(--sd) / var(--marks-shown) * 100%);
+}
+
+.bell-curve svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  filter: drop-shadow(0 0 6px var(--accent));
+}
+
+.bell-curve polyline {
+  vector-effect: non-scaling-stroke;     /* stretching the curve must not thicken the line */
+}
+
+/* One shade of blue per grade, changing exactly at each cutoff. */
+.bell-fill {
+  --d: calc(50% + (var(--mark-d) - var(--mean)) / var(--sd) * 12.5%);
+  --c: calc(50% + (var(--mark-c) - var(--mean)) / var(--sd) * 12.5%);
+  --b: calc(50% + (var(--mark-b) - var(--mean)) / var(--sd) * 12.5%);
+  --a: calc(50% + (var(--mark-a) - var(--mean)) / var(--sd) * 12.5%);
+  --s: calc(50% + (var(--mark-s) - var(--mean)) / var(--sd) * 12.5%);
+  height: 100%;
+  background: linear-gradient(90deg,
+    rgb(59 130 246 / 0.05) var(--d),
+    rgb(59 130 246 / 0.14) var(--d) var(--c),
+    rgb(59 130 246 / 0.23) var(--c) var(--b),
+    rgb(59 130 246 / 0.34) var(--b) var(--a),
+    rgb(59 130 246 / 0.48) var(--a) var(--s),
+    rgb(59 130 246 / 0.78) var(--s));
+}
+
+/* Things placed by their mark: --x is the mark, from --from on the left to 100. */
+.cutoff-note,
+.bell-axis span,
+.bell-mean-line {
+  position: absolute;
+  left: calc((var(--x) - var(--from)) / var(--marks-shown) * 100%);
+}
+
+.bell-mean-line {
+  --x: var(--mean);
+  bottom: 0;
+  height: 100%;
+  border-left: 2px dashed var(--muted);
+  opacity: 0.7;
+}
+
+/* A cutoff is a line up to the curve. --z is how many SDs it is from the average, and
+   the curve's height there is e to the power of -z²/2, the bell curve formula. */
+.cutoff-note {
+  --z: calc((var(--x) - var(--mean)) / var(--sd));
+  bottom: 0;
+  width: 2px;
+  height: 50%;              /* for old browsers without exp() */
+  height: calc(exp(var(--z) * var(--z) / -2) * 100%);
+  margin-left: -1px;
+  background: var(--text);
+}
+
+/* The note's head: a tilted oval. */
+.cutoff-note::before,
+.tune-note::before {
+  content: "";
+  position: absolute;
   border-radius: 50%;
   background: var(--text);
-  transform: rotate(-20deg);
+  rotate: -22deg;
 }
 
-.key-range {
-  width: 1.4rem;
-  height: 0.9rem;
-  border: solid var(--accent);
-  border-width: 0 2px;
-  background: var(--accent-dark);
+.cutoff-note::before {
+  top: -9px;
+  left: -2px;
+  width: 26px;
+  height: 18px;
 }
 
-.key-pass {
-  height: 1rem;
-  border-left: 2px dashed var(--text-muted);
+.cutoff-note .grade-letter {
+  position: absolute;
+  top: -30px;
+  right: 10px;              /* D, C and B sit left of their note, clear of the curve */
+  font-size: 1.4rem;
 }
 
-.nowrap {
-  white-space: nowrap;
+.cutoff-a .grade-letter,
+.cutoff-s .grade-letter {
+  left: 28px;
+  right: auto;
 }
 
-/* ---------- Standing result ---------- */
+/* Added by play.js while a note is heard. */
+.cutoff-note.sounding::before {
+  background: var(--accent);
+  box-shadow: 0 0 20px 6px var(--accent);
+  animation: bounce 0.35s ease-out;
+}
+
+@keyframes bounce {
+  40% { translate: 0 -14px; }
+}
+
+.bell-average {
+  position: relative;
+  left: clamp(75px, calc((var(--mean) - var(--from)) / var(--marks-shown) * 100%), 100% - 75px);
+  width: 150px;
+  margin: 0 0 var(--space-2) -75px;
+  font-size: var(--size-14);
+  font-weight: 600;
+  text-align: center;
+}
+
+.bell-axis {
+  position: relative;
+  height: 32px;
+  color: var(--muted);
+  font: var(--size-12) var(--font-number);
+}
+
+.bell-axis span {
+  width: 40px;
+  margin-left: -20px;
+  padding-top: 12px;
+  background: linear-gradient(var(--control), var(--control)) top / 1px 7px no-repeat;
+  text-align: center;
+}
+
+/* The five big numbers under the curve. */
+.readouts {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-4) 0 var(--space-3);
+}
+
+.readouts li {
+  display: grid;
+  grid-template-columns: 2.25rem 1fr;
+  align-items: center;
+  align-content: start;     /* keeps all five level when one rule needs two lines */
+}
+
+.readouts li > * {
+  grid-column: 1 / -1;
+}
+
+.readouts .grade-letter {
+  grid-column: 1;
+  color: var(--accent);
+  font-size: 2.25rem;
+}
+
+.readouts .readout-number {
+  grid-column: 2;
+}
+
+.readout-number {
+  font: 500 var(--size-56)/1.1 var(--font-number);
+  letter-spacing: -0.04em;
+}
+
+.readout-rule {
+  color: var(--muted);
+  font-size: var(--size-14);
+}
+
+/* A small line, 10 marks to each side of the middle, with the likely range filled in. */
+.range-track {
+  position: relative;
+  height: 6px;
+  margin: 10px 0;
+  border-radius: 3px;
+  background: var(--border);
+}
+
+.range-track::before {
+  content: "";
+  position: absolute;
+  inset: 0 max(0%, (10 - var(--high)) * 5%) 0 max(0%, (10 + var(--low)) * 5%);
+  border-radius: 3px;
+  background: var(--accent);
+}
+
+.range-track::after {
+  content: "";
+  position: absolute;
+  inset: -6px auto -6px calc(50% - 1.5px);
+  width: 3px;
+  background: var(--text);
+}
+
+.note-box {
+  max-width: 56rem;
+  margin-top: var(--space-2);
+  color: var(--muted);
+  font-size: var(--size-14);
+}
+
+.note-box strong,
+.result-area > .muted strong {
+  color: var(--text);
+}
+
+/* ---------- 8. Where do I stand: piano keys ---------- */
+.split {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.split > * {
+  min-width: 0;
+}
+
 .total {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 1.25rem;
-  margin-bottom: 1.5rem;
+  gap: var(--space-2) var(--space-4);
 }
 
 .total-value {
-  font: 700 4.5rem/1 var(--font-heading);
+  font: 500 4.5rem/1 var(--font-number);
+  letter-spacing: -0.05em;
 }
 
 .total-label {
-  font-size: 1.25rem;
+  font: 600 var(--size-20) var(--font-body);
 }
 
-.cutoff-value {
-  color: var(--text-muted);
-  font-size: 1.1rem;
+.piano-title {
+  margin-top: var(--space-5);
+  font-size: var(--size-20);
 }
 
-.grade-note {
-  display: block;
-  font: 400 0.85rem var(--font-body);
-  color: var(--text-muted);
+/* --keys is how tall 100 marks are. The letters above the keys take --names. */
+.piano-frame,
+.piano {
+  --keys: 340px;
+  --names: 64px;
 }
 
-.stave-fat .big-number {
-  font-size: 2rem;
+.piano-frame {
+  position: relative;
+  margin: var(--space-3) 0;
+  padding-left: 36px;
 }
 
-.pass-minimum {
-  display: block;
-  margin-top: 0.15rem;
-  color: var(--text-muted);
-  font-size: 0.8rem;
-  line-height: 1;
+.piano {
+  display: flex;
+  gap: 6px;
+}
+
+.piano li {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-rows: 36px 28px var(--keys);
+  justify-items: center;
+}
+
+.key-cutoff {
+  color: var(--muted);
+  font: var(--size-14) var(--font-number);
+}
+
+.key-slot {
+  position: relative;
+  grid-row: 3;
+  width: calc(100% + 6px);  /* joins the bars above the keys into one */
+  padding: 0 3px;
+  border-top: 8px solid var(--control);
+}
+
+.key {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: calc(var(--needed) * 1%);
+  padding-bottom: 12px;
+  overflow: hidden;
+  border-radius: 0 0 var(--radius-medium) var(--radius-medium);
+  background: var(--text);
+  box-shadow: inset 0 -6px 0 #b9bfd0;
+  color: var(--bg);
+  font-size: var(--size-12);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  animation: key-drop 0.5s calc(var(--i, 0) * 0.07s) cubic-bezier(0.3, 1.4, 0.6, 1) backwards;
+}
+
+.key strong {
+  font: 500 var(--size-28)/1.2 var(--font-number);
+}
+
+.key-secured {
+  background: var(--success);
+  box-shadow: inset 0 -6px 0 #2fae60;
+}
+
+.key-empty {
+  height: 100%;
+  border: 1px dashed var(--control);
+  border-top: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+  animation: none;
+}
+
+.key-cross {
+  font-size: var(--size-28);
 }
 
 .unreachable .grade-letter {
-  color: var(--text-muted);
+  color: var(--muted);
 }
 
-/* ---------- Courses ---------- */
+@keyframes key-drop {
+  from { height: 0; }
+}
+
+/* The black keys, between some of the white ones. */
+.piano li:nth-child(1) .key-slot::after,
+.piano li:nth-child(2) .key-slot::after,
+.piano li:nth-child(4) .key-slot::after,
+.piano li:nth-child(5) .key-slot::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: -18%;
+  width: 36%;
+  height: 62px;
+  border: 1px solid var(--control);
+  border-top: 0;
+  border-radius: 0 0 var(--radius-small) var(--radius-small);
+  background: var(--bg);
+}
+
+/* The numbers beside the keys and the dashed line at 40 are placed by their mark. */
+.piano-scale span,
+.pass-line {
+  position: absolute;
+  top: calc(var(--names) + 8px + var(--mark) * (var(--keys) - 8px) / 100);
+}
+
+.piano-scale span {
+  left: 0;
+  width: 28px;
+  color: var(--muted);
+  font: var(--size-12) var(--font-number);
+  text-align: right;
+  translate: 0 -50%;
+}
+
+.pass-line {
+  --mark: 40;
+  z-index: 2;
+  left: 34px;
+  right: -3px;
+  border-top: 2px dashed var(--accent);
+}
+
+/* ---------- 9. Courses: five modules, five notes ---------- */
+.slot-picker {
+  max-width: 24rem;
+  margin-bottom: var(--space-5);
+}
+
 .course-list {
   display: grid;
-  gap: 3rem 4rem;
+  gap: var(--space-4);
 }
 
 .course {
+  --label: 92px;            /* the width of the words on the left */
+  --step: 26px;             /* one stave line up = one point harder */
   min-width: 0;
 }
 
 .course-head {
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 1rem;
-  padding-bottom: 0.75rem;
-  border-bottom: 1px solid var(--line);
+  gap: var(--space-3);
+}
+
+.course-head .muted {
+  font-size: var(--size-14);
+}
+
+.course-name {
+  font-size: 1.375rem;
 }
 
 .score {
+  text-align: right;
+}
+
+.score strong {
+  display: block;
+  font: 500 var(--size-40)/1 var(--font-number);
+  letter-spacing: -0.04em;
+}
+
+.score .muted {
   white-space: nowrap;
 }
 
-.score-empty {
-  color: var(--text-muted);
+.tune {
+  position: relative;
+  margin: calc(var(--step) * 2) 0 var(--space-4);
+  padding-left: var(--label);
+}
+
+.tune-label {
+  position: absolute;
+  left: 0;
+  bottom: calc((var(--score) - 1) * var(--step));
+  color: var(--muted);
+  font-size: var(--size-12);
+  line-height: 1;
+  translate: 0 50%;
+}
+
+.tune-stave {
+  position: relative;
+  height: calc(var(--step) * 4);
+}
+
+/* Five lines, for scores 1 to 5. */
+.tune-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc((var(--score) - 1) * var(--step));
+  border-top: 1px solid var(--stave);
+}
+
+/* One module: a stem that starts at the module's score and ends at the beam. */
+.tune-note {
+  --beam: calc(var(--start) + var(--slope) * var(--i));
+  position: absolute;
+  left: calc((var(--i) + 0.5) * 20% + 8px);
+  bottom: calc((var(--score) - 1) * var(--step));
+  width: 2px;
+  height: calc((var(--beam) - var(--score)) * var(--step));
+  background: var(--text);
+  transition: bottom 0.6s, height 0.6s;
+}
+
+.tune-note::before {
+  bottom: -7px;
+  right: 0;
+  width: 20px;
+  height: 14px;
+}
+
+/* The beam: a slanted bar cut out of a box, from the first stem to the last. */
+.tune-beam {
+  --left: calc(100% - (var(--start) - 1) * var(--step));
+  --right: calc(100% - (var(--start) + 4 * var(--slope) - 1) * var(--step));
+  position: absolute;
+  left: calc(10% + 8px);
+  bottom: 0;
+  width: calc(80% + 2px);
+  height: calc(var(--step) * 9);
+  background: var(--accent);
+  clip-path: polygon(0 var(--left), 100% var(--right), 100% calc(var(--right) + 8px), 0 calc(var(--left) + 8px));
+  transition: clip-path 0.6s;
+}
+
+.modules {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;      /* five equal columns, so each note stands over its numbers */
+  font-size: 0.8125rem;
+  line-height: 1.3;
 }
 
 .modules th,
 .modules td {
-  padding: 0.35rem 0.75rem 0.35rem 0;
-  font-size: 0.9rem;
-  line-height: 1.25;
+  padding: 6px 3px;
+  text-align: center;
+  vertical-align: top;
 }
 
-.modules th:last-child,
-.modules td:last-child {
-  padding-right: 0;
+.modules th:first-child {
+  width: var(--label);
+  padding-left: 0;
+  color: var(--muted);
+  font-weight: 400;
+  text-align: left;
 }
 
-.modules thead th {
-  padding-top: 0.75rem;
-  color: var(--text-muted);
-  font-size: 0.8rem;
+.modules tr + tr > * {
+  border-top: 1px solid var(--border);
 }
 
-.modules .bar-cell {
-  width: 45%;
+.module-scores td {
+  font: 500 var(--size-20)/1.2 var(--font-number);
 }
 
-.bar-row {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
+.module-scores th {
+  vertical-align: middle;
 }
 
-/* The whole bar stands for 5. The blue part inside it is the module's score. */
-.bar {
-  flex: 1;
-  background: var(--bar-empty);
+.review-title {
+  margin-top: 64px;
+  font-size: var(--size-28);
 }
 
-.bar-fill {
-  display: block;
-  width: calc(var(--score) / 5 * 100%);
-  height: 0.6rem;
-  background: var(--accent);
+.review-fields {
+  display: grid;
+  gap: 20px var(--space-3);
+  align-items: end;
 }
 
-.course-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.5rem;
-  margin-top: 0.75rem;
-  color: var(--text-muted);
-  font-size: 0.9rem;
+/* ---------- 10. Messages, loading and footer ---------- */
+.result-area {
+  scroll-margin: var(--space-3);         /* a small gap when the page scrolls to a result */
 }
 
-.course-facts strong {
-  color: var(--text);
-}
-
-/* ---------- Notes, messages and empty states ---------- */
-.note-box {
-  margin-top: 1rem;
-  max-width: 40rem;
-  color: var(--text-muted);
-}
-
-.note-box strong {
-  color: var(--text);
+.result-area:empty {
+  display: none;
 }
 
 .success-box,
 .error-box {
-  padding: 0.8rem 1rem;
-  border: 1px solid var(--accent);
-  border-radius: 4px;
-  background: rgba(30, 58, 138, 0.35);
+  padding: 12px var(--space-3);
+  border: 1px solid var(--success);
+  border-radius: var(--radius-small);
+  background: rgb(74 222 128 / 0.1);
 }
 
 .error-box {
-  border-color: var(--red);
-  background: rgba(244, 63, 94, 0.14);
+  border-color: var(--danger);
+  background: rgb(251 113 133 / 0.12);
 }
 
 .error-box strong {
-  color: var(--red);
+  color: var(--danger);
 }
 
-.error-box + .stave,
-#review-message > * {
-  margin-top: 1.25rem;
+.total + .error-box {
+  margin-top: var(--space-3);
 }
 
-/* A stave with no notes yet, shown before the first result. */
-.empty-line {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  height: 3.75rem;
+/* A blue line runs along the top of a card while it waits for the server. It starts
+   after 0.2 seconds, so quick answers do not make it flash. */
+.card.htmx-request::after {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: var(--radius-large);
+  width: 25%;
+  height: 2px;
+  background: var(--accent);
+  box-shadow: var(--glow);
+  animation: loading 0.9s 0.2s ease-in-out infinite alternate backwards;
 }
 
-.empty-line .grade-letter {
-  width: 1.75rem;
-  color: #6c7aa6;
+@keyframes loading {
+  from { left: var(--radius-large); opacity: 0; }
+  20% { opacity: 1; }
+  to { left: calc(75% - var(--radius-large)); }
 }
 
-.empty-line .track {
-  flex: 1;
-}
-
-.empty p {
-  margin-top: 0.75rem;
-  color: var(--text-muted);
-}
-
-.empty strong {
-  color: var(--text);
-}
-
-/* ---------- Footer ---------- */
 .site-footer {
-  padding: 1.5rem 0;
-  border-top: 1px solid var(--line);
-  color: var(--text-muted);
-  font-size: 0.85rem;
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--muted);
+  font-size: var(--size-14);
 }
 
-/* ---------- Motion ---------- */
-/* When a result arrives, notes slide from 0 to their mark and bars grow.
-   Only for people who have not asked their device for less motion. */
-@media (prefers-reduced-motion: no-preference) {
-  .note,
-  .stem {
-    animation: slide 0.6s ease-out;
-  }
-
-  .range,
-  .held {
-    animation: grow 0.6s ease-out;
-  }
-}
-
-/* "from" is the start. The end is the element's normal style. */
-@keyframes slide {
-  from { left: 0; }
-}
-
-@keyframes grow {
-  from { width: 0; }
-}
-
-/* ---------- Phones ---------- */
+/* ---------- 11. Phones ---------- */
 @media (max-width: 639px) {
-  /* The review dropdowns hold long text, so each one gets its own row. */
-  .review-section .form-grid-3 {
-    grid-template-columns: 1fr;
+  .card {
+    padding: var(--space-3);
   }
 
-  .brand-title {
-    font-size: 3rem;
+  .tagline {
+    order: 1;               /* the badge moves up beside the logo */
+    width: 100%;
   }
 
-  .tabs {
-    justify-content: space-between;
-    gap: 0.75rem;
+  .tab-button {
+    flex: 1;
+    width: auto;
+    font-size: var(--size-14);
   }
 
-  .stave th,
-  .stave td {
-    padding-right: 0.5rem;
+  .panel-title {
+    font-size: 2rem;
   }
 
-  .big-number {
-    font-size: 1.9rem;
+  .key-curtain {
+    grid-template-columns: repeat(6, 1fr);
   }
 
-  /* The range moves under the mid cutoff to leave room for the line. */
-  .low-high {
-    display: block;
-    margin: 0.1rem 0 0;
-    font-size: 0.85rem;
-    line-height: 1.2;
+  .key-curtain span:nth-child(n + 7) {
+    display: none;
   }
 
-  /* A smaller note, so the low to high range still shows around it. */
-  .note {
-    top: -4px;
-    width: 12px;
-    height: 9px;
-    margin-left: -6px;
+  .bell-plot {
+    height: 190px;
   }
 
-  .stem {
-    margin-left: 4px;
+  .cutoff-note::before {
+    top: -6px;
+    width: 18px;
+    height: 12px;
+  }
+
+  .cutoff-a .grade-letter,
+  .cutoff-s .grade-letter {
+    left: 16px;
+  }
+
+  /* One grade per row, best grade first. */
+  .readouts {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+
+  .readouts li {
+    grid-template-columns: 2.25rem 5rem 1fr;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .readouts .grade-letter,
+  .readouts .readout-number {
+    grid-row: 1 / 3;
+  }
+
+  .readouts .readout-range,
+  .readouts .readout-rule {
+    grid-column: 3;
+  }
+
+  .range-track {
+    grid-row: 3;
+  }
+
+  .readout-number {
+    font-size: var(--size-40);
   }
 
   .total-value {
-    font-size: 3.5rem;
+    font-size: var(--size-56);
   }
 
-  .modules th,
-  .modules td {
-    padding-right: 0.5rem;
-    font-size: 0.8rem;
+  .piano-frame,
+  .piano {
+    --keys: 300px;
   }
 
-  .modules td:last-child {
-    white-space: nowrap;
+  .key strong {
+    font-size: var(--size-20);
   }
 
-  .modules .bar-cell {
-    width: 35%;
+  .course {
+    --label: 64px;
+  }
+
+  .modules {
+    font-size: var(--size-12);
+  }
+
+  .module-scores td {
+    font-size: var(--size-16);
   }
 }
 
-/* ---------- Larger screens ---------- */
+/* ---------- 12. Larger screens ---------- */
 @media (min-width: 640px) {
-  .form-panel {
-    padding: 1.5rem;
+  .review-fields {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 800px) {
+  .controls {
+    grid-template-columns: 1.6fr 1fr auto;
   }
 
-  .review-section .btn {
-    width: auto;
+  .readouts {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0;
+  }
+
+  .readouts li {
+    padding: 0 20px;
+    border-left: 1px solid var(--border);
+  }
+
+  .readouts li:first-child {
+    padding-left: 0;
+    border-left: 0;
   }
 }
 
 @media (min-width: 960px) {
   .split {
     grid-template-columns: 27rem 1fr;
-    gap: 3rem;
+  }
+
+  .split > .card {
+    align-self: start;
   }
 
   .course-list {
     grid-template-columns: 1fr 1fr;
   }
+}
 
-  /* The marks form is long, so its result stays in view beside it. */
-  #standing-result {
-    position: sticky;
-    top: 1.5rem;
-    align-self: start;
+/* ---------- 13. Less motion ---------- */
+/* Some people set their device to reduce motion, because it makes them feel ill. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .key-curtain.playing {
+    display: none;
   }
 }
