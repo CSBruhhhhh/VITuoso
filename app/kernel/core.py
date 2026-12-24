@@ -5,7 +5,7 @@ class Kernel:
     """Holds every plugged-in part.
 
     Why: the web layer only needs to know the kernel. Parts can be added,
-    removed or tested alone because they never call each other.
+    removed or tested alone because no plugged-in part calls another.
     """
 
     def __init__(self):

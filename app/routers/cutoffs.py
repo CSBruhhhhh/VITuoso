@@ -11,7 +11,7 @@ router = APIRouter(prefix="/api", tags=["Sigma"])
 
 
 def predict_cutoffs(db, course, faculty_id):
-    """Fetch the past classes and run Sigma on them.
+    """Fetch the past classes and marking style counts, then run Sigma on them.
 
     Why it is separate: the API, the web page and "where do I stand" all need it.
     """
@@ -22,7 +22,12 @@ def predict_cutoffs(db, course, faculty_id):
         raise HTTPException(404, f"No past classes have been added for {course} yet.")
     faculty_rows = [row for row in course_rows if row["faculty_id"] == faculty_id]
 
-    prediction = kernel.run("sigma", course_rows=course_rows, faculty_rows=faculty_rows)
+    prediction = kernel.run(
+        "sigma",
+        course_rows=course_rows,
+        faculty_rows=faculty_rows,
+        style_counts=database.get_marking_counts(db, course, faculty_id),
+    )
 
     # Round only at the end, so the maths itself stays exact.
     prediction["w"] = round(prediction["w"], 2)

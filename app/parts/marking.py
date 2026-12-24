@@ -1,59 +1,37 @@
-"""Marking style: how a faculty marks papers, according to anonymous reports.
+"""Marking style: turns anonymous report counts into a small nudge for Sigma.
 
-It describes marking only. It is not a rating of the faculty or their teaching.
+It describes marking only. It is not a rating of the faculty or their teaching,
+and it is never shown on the page. Sigma uses it only as a starting point.
 """
 
-STYLES = {
-    "lenient": {
-        "label": "Lenient",
-        "advice": "Gives marks easily, even for average answers.",
-    },
-    "good_answers": {
-        "label": "Rewards good answers",
-        "advice": "Generous when an answer is good, careful when it is not.",
-    },
-    "best_answer": {
-        "label": "Compares with the best answer",
-        "advice": "Full marks are possible, but if someone wrote a better answer, "
-                  "expect a mark or two less, like 48 or 49 out of 50.",
-    },
-    "steady_average": {
-        "label": "Keeps the average steady",
-        "advice": "Easy in some parts and strict in others, like easy CATs but a "
-                  "strict FAT, so the class average stays about the same.",
-    },
-    "strict": {
-        "label": "Strict",
-        "advice": "Full marks are rare, and small mistakes cost marks.",
-    },
+# How many marks a style moves the expected class mean, up or down.
+# ASSUMPTION (owner's estimate): to be learned from real class data later
+STYLE_SHIFT = {
+    "lenient": 1.5,         # gives marks easily, even for average answers
+    "good_answers": 0.5,    # generous only when an answer is good
+    "best_answer": 0.0,     # compares every paper with the best one
+    "steady_average": 0.0,  # easy in some parts, strict in others
+    "strict": -1.5,         # full marks are rare, small mistakes cost marks
 }
 
 MIN_REPORTS = 5  # below this, one or two people could decide the result
 
 
-def summarise(reports):
-    """Return the marking style most students reported, if they agree enough.
+def style_shift(counts):
+    """Return (shift, spread) from one faculty's report counts.
 
-    reports is a list of style names, e.g. ["strict", "lenient", "strict"].
-    Why more than half is needed: with votes split between styles, naming a
-    winner would sound more certain than the reports really are.
+    counts looks like {"lenient": 4, "strict": 1}.
+    shift: how many marks to move the starting guess. It is an average of the
+    STYLE_SHIFT values, where a style with more reports counts more.
+    spread: how much the reports disagree. It is 0 if everyone picked the same
+    style. Why: if students disagree, Sigma should be less sure.
     """
-    total = len(reports)
-    result = {"style": None, "agree": 0, "report_count": total}
-
+    total = sum(counts.values())
     if total < MIN_REPORTS:
-        result["label"] = "Not enough reports yet"
-        result["advice"] = f"At least {MIN_REPORTS} reports are needed to show a style."
-        return result
+        return 0.0, 0.0
 
-    top_style = max(STYLES, key=reports.count)
-    result["agree"] = reports.count(top_style)
-    if result["agree"] <= total / 2:
-        result["label"] = "Students disagree"
-        result["advice"] = "No single style was picked by more than half of the reports."
-        return result
-
-    result["style"] = top_style
-    result["label"] = STYLES[top_style]["label"]
-    result["advice"] = STYLES[top_style]["advice"]
-    return result
+    shift = sum(count * STYLE_SHIFT[style] for style, count in counts.items()) / total
+    spread = sum(
+        count * (STYLE_SHIFT[style] - shift) ** 2 for style, count in counts.items()
+    ) / total
+    return shift, spread

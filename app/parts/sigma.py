@@ -7,6 +7,9 @@ This is called empirical-Bayes shrinkage.
 
 Recent semesters count more than old ones, because a faculty's marking can change.
 
+Reports of a faculty's marking style can nudge the starting guess for the class mean.
+The nudge fades as the faculty gets more past classes.
+
 Every "row" is one past class with the keys: faculty_id, semester, mean, sd, n.
 """
 
@@ -14,6 +17,7 @@ import math
 from statistics import fmean, mean, median, variance
 
 from app.kernel import grading
+from app.parts.marking import style_shift
 
 DEFAULT_VARIANCE = 4.0  # used when there is too little data to measure a variance
 MIN_VARIANCE = 0.01     # stops a division by zero when all past classes are identical
@@ -81,17 +85,19 @@ def within_faculty_variance(groups):
     return max(MIN_VARIANCE, squared_gaps / degrees_of_freedom)
 
 
-def shrink(course_rows, faculty_rows, column, newest):
+def shrink(course_rows, faculty_rows, column, newest, shift=0, spread=0):
     """Predict one column ("mean" or "sd") for the faculty's next class.
 
     Why it is separate: the class mean and the class SD go through exactly the
     same steps, so predict() calls this once for each.
+    shift and spread come from the marking style. They are 0 when it is not used.
     """
     groups = group_by_faculty(course_rows, column)
 
     # Step 1: the course prior, which is our guess before looking at the faculty.
     # fmean is an average where some values can count more than others.
     m0 = fmean([row[column] for row in course_rows], recency_weights(course_rows, newest))
+    prior_mean = m0 + shift
     tau2 = between_faculty_variance(groups)
 
     # Step 2: the faculty's own data. An old class counts as less than one class,
@@ -103,15 +109,16 @@ def shrink(course_rows, faculty_rows, column, newest):
     # Step 3: the shrinkage weight. No classes gives 0; many classes approach 1.
     w = k / (k + s2 / tau2)
 
-    # Step 4: blend the faculty's average with the course average.
+    # Step 4: blend the faculty's average with the prior.
     if k == 0:
-        estimate = m0
+        estimate = prior_mean
     else:
         mf = fmean([row[column] for row in faculty_rows], faculty_weights)
-        estimate = w * mf + (1 - w) * m0
+        estimate = w * mf + (1 - w) * prior_mean
 
-    # Step 5: doubt about the faculty + normal semester-to-semester wobble.
-    var_hat = (1 - w) * tau2 + s2
+    # Step 5: doubt about the faculty + normal semester-to-semester wobble + doubt
+    # about the style if reports disagree. Both doubts fade as w approaches 1.
+    var_hat = (1 - w) * tau2 + s2 + (1 - w) * spread
     margin = Z_90 * math.sqrt(var_hat)
 
     return {
@@ -134,23 +141,26 @@ def confidence_label(k):
     return "low"
 
 
-def predict(course_rows, faculty_rows):
+def predict(course_rows, faculty_rows, style_counts=None):
     """Predict the cutoff range for each grade, with a confidence label.
 
     course_rows: every past class of the course, including this faculty's.
     faculty_rows: only the chosen faculty's past classes (may be empty).
+    style_counts: marking reports per style, e.g. {"strict": 6}. Optional.
     """
     if not course_rows:
         raise ValueError("This course has no past classes to predict from.")
 
     newest = max(semester_number(row["semester"]) for row in course_rows)
 
-    # Steps 1-5 for the class mean.
-    mu = shrink(course_rows, faculty_rows, "mean", newest)
+    # Steps 1-5 for the class mean, starting from the marking style if we know it.
+    shift, spread = style_shift(style_counts or {})
+    mu = shrink(course_rows, faculty_rows, "mean", newest, shift, spread)
     for key in ("low", "mid", "high"):
         mu[key] = min(100, max(0, mu[key]))  # a class mean cannot leave 0-100
 
-    # Step 6: the same steps for the class SD, which is kept at 1 or more.
+    # Step 6: the same steps for the class SD, which is kept at 1 or more. The style
+    # is not used, because it says how high marks are, not how spread out they are.
     sd = shrink(course_rows, faculty_rows, "sd", newest)
     for key in ("low", "mid", "high"):
         sd[key] = max(MIN_SD, sd[key])

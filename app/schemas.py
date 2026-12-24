@@ -36,8 +36,9 @@ class ReviewIn(BaseModel):
 
 
 class MarkingReportIn(BaseModel):
-    """One anonymous report of how a faculty marks."""
+    """One anonymous report of how a faculty marks in one course."""
 
+    course: str
     faculty_id: int
     style: Literal["lenient", "good_answers", "best_answer", "steady_average", "strict"]
 
@@ -162,13 +163,3 @@ class DifficultyOut(BaseModel):
     hours_median: float | None
     hours_iqr: float | None
     review_count: int
-
-
-class MarkingOut(BaseModel):
-    """How students say a faculty marks papers."""
-
-    style: str | None = Field(description="null if there are too few reports or no majority")
-    label: str
-    advice: str
-    agree: int = Field(description="How many reports chose this style")
-    report_count: int

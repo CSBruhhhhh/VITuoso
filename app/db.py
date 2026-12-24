@@ -39,11 +39,12 @@ CREATE TABLE IF NOT EXISTS reviews (      -- one row = one anonymous module revi
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
-CREATE TABLE IF NOT EXISTS marking_reports (  -- anonymous: how a faculty marks
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
+CREATE TABLE IF NOT EXISTS marking_counts (  -- tallies only, never single reports
+  course_code TEXT NOT NULL REFERENCES courses(code),
   faculty_id INTEGER NOT NULL REFERENCES faculty(id),
-  style TEXT NOT NULL,                    -- a key of STYLES in parts/marking.py
-  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  style TEXT NOT NULL,            -- a key of STYLE_SHIFT in parts/marking.py
+  count INTEGER NOT NULL,         -- how many students reported this style
+  PRIMARY KEY (course_code, faculty_id, style)
 );
 """
 
@@ -136,11 +137,16 @@ def get_average_difficulty(db):
     return db.execute("SELECT AVG(difficulty) FROM reviews").fetchone()[0]
 
 
-def get_marking_reports(db, faculty_id):
-    """Return every marking report for one faculty."""
-    return db.execute(
-        "SELECT * FROM marking_reports WHERE faculty_id = ?", (faculty_id,)
+def get_marking_counts(db, code, faculty_id):
+    """Return how many reports each style has, e.g. {"lenient": 4, "strict": 1}.
+
+    Why a dictionary: Sigma needs to look up the count of each style by name.
+    """
+    rows = db.execute(
+        "SELECT style, count FROM marking_counts WHERE course_code = ? AND faculty_id = ?",
+        (code, faculty_id),
     ).fetchall()
+    return {row["style"]: row["count"] for row in rows}
 
 
 # --- Writing. "with db" saves the change, or undoes it if something fails. ---
@@ -168,11 +174,16 @@ def add_review(db, code, module, difficulty, notes_enough, hours_per_week):
     return cursor.lastrowid
 
 
-def add_marking_report(db, faculty_id, style):
-    """Save one anonymous marking report and return its new id."""
+def add_marking_report(db, code, faculty_id, style):
+    """Add 1 to the count of one marking style.
+
+    Why ON CONFLICT: the first report of a style creates its row with count 1.
+    After that the row already exists, so the same command adds 1 to it instead.
+    """
     with db:
-        cursor = db.execute(
-            "INSERT INTO marking_reports (faculty_id, style) VALUES (?, ?)",
-            (faculty_id, style),
+        db.execute(
+            """INSERT INTO marking_counts (course_code, faculty_id, style, count)
+               VALUES (?, ?, ?, 1)
+               ON CONFLICT (course_code, faculty_id, style) DO UPDATE SET count = count + 1""",
+            (code, faculty_id, style),
         )
-    return cursor.lastrowid

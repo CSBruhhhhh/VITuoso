@@ -6,10 +6,12 @@ counts more when its difficulty is more likely to cost you marks.
 
 from statistics import fmean, median, quantiles
 
+# ASSUMPTION (owner's estimate): to be replaced by values learned from reviews
 PRIOR_WEIGHT = 5  # C: the global average counts as much as 5 extra reviews
 
 # Which exams usually test each module, based on real first-semester CAT portions.
 # This can vary by course and faculty.
+# ASSUMPTION (owner's estimate): to be replaced by values learned from reviews
 EXAMS = {
     1: "CAT-1 + FAT",
     2: "Either CAT + FAT",
@@ -21,15 +23,27 @@ EXAMS = {
 # FATs happen in this order, about one slot a day.
 SLOTS = ["A1", "A2", "B1", "B2", "C1", "C2", "D1", "D2", "E1", "E2", "F1", "F2", "G1", "G2"]
 
+# ASSUMPTION (owner's estimate): to be replaced by values learned from reviews
 CAT_1_WEIGHT = 1.0
-CAT_2_WEIGHT_NOTES_HELP = 0.8  # CAT-2 is usually open book, so good notes can save you
-CAT_2_WEIGHT_NOTES_FAIL = 1.1  # notes don't help, and mid-semester is busier
-RUSH_WEIGHT = 1.3              # learnt just before the FATs, when every subject piles up
+
+# CAT-2 is usually open book, so good notes can save you.
+# ASSUMPTION (owner's estimate): to be replaced by values learned from reviews
+CAT_2_WEIGHT_NOTES_HELP = 0.8
+
+# Notes don't help, and mid-semester is busier.
+# ASSUMPTION (owner's estimate): to be replaced by values learned from reviews
+CAT_2_WEIGHT_NOTES_FAIL = 1.1
+
+# Learnt just before the FATs, when every subject piles up.
+# ASSUMPTION (owner's estimate): to be replaced by values learned from reviews
+RUSH_WEIGHT = 1.3
 
 # How much harder a late module gets when your FAT comes first (slot A1). Module 4
 # gets half of it, because it is often tested in CAT-2 before the rush.
+# ASSUMPTION (owner's estimate): to be replaced by values learned from reviews
 EARLY_FAT_EXTRA = {4: 0.25, 5: 0.5}
-MAX_DIFFICULTY = 5
+
+MAX_DIFFICULTY = 5  # the top of the 1 to 5 scale, not an estimate
 
 
 def bayesian_average(values, global_mean):

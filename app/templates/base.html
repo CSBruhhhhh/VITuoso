@@ -8,15 +8,17 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Libre+Bodoni:ital,wght@0,500;0,700;1,700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/style.css?v=3">
+  <link rel="stylesheet" href="/static/style.css?v=4">
   <script src="https://unpkg.com/htmx.org@2.0.4"></script>
 </head>
 <body>
   <header class="site-header">
     <div class="container header-row">
       <div>
-        {# The empty "beam" span is a box with no bottom edge. It joins the two o's like musical notes. #}
-        <h1 class="brand-title">VITu<span class="oso">oso<span class="beam"></span></span></h1>
+        {# The drawing is two short stems joined by a thick slanted bar, so the two o's look like joined music notes. #}
+        <h1 class="brand-title">VITu<span class="oso">oso<svg class="beam" viewBox="0 0 100 40" aria-hidden="true">
+          <path d="M0 14 L100 0 V40 H93 V19 L7 31 V40 H0 Z"/>
+        </svg></span></h1>
         <p class="tagline">Become a VITuoso.</p>
       </div>
       <span class="data-pill">Simulated Data</span>

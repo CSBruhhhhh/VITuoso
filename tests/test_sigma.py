@@ -103,6 +103,58 @@ def test_old_history_is_trusted_less():
     assert w_old < w_recent
 
 
+def width(interval):
+    """Return how wide a predicted range is."""
+    return interval["high"] - interval["low"]
+
+
+def test_new_faculty_without_a_style_gets_course_average():
+    """No past classes and no reports leaves only the course average."""
+    result = sigma.predict(OTHER_FACULTY, [], style_counts={})
+    assert result["mean"]["mid"] == pytest.approx(75)
+
+
+def test_lenient_style_raises_the_guess_for_new_faculty():
+    """Eight lenient and two good_answers: (8 * 1.5 + 2 * 0.5) / 10 = 1.3 marks more."""
+    counts = {"lenient": 8, "good_answers": 2}
+    result = sigma.predict(OTHER_FACULTY, [], counts)
+    assert result["mean"]["mid"] == pytest.approx(75 + 1.3)
+
+
+def test_split_reports_give_a_wider_range():
+    """Lenient and strict cancel out, but the disagreement must show as doubt."""
+    split = sigma.predict(OTHER_FACULTY, [], {"lenient": 5, "strict": 5})["mean"]
+    agreed = sigma.predict(OTHER_FACULTY, [], {"lenient": 10})["mean"]
+    assert split["mid"] == pytest.approx(75)
+    assert width(split) > width(agreed)
+
+
+def test_fewer_than_five_reports_change_nothing():
+    """Four reports are too few, so the prediction must be exactly the same."""
+    without = sigma.predict(OTHER_FACULTY, [])
+    assert sigma.predict(OTHER_FACULTY, [], {"lenient": 4}) == without
+
+
+def test_style_fades_with_more_past_classes():
+    """The same reports move a new faculty by 1.5 marks, but barely move a known one."""
+    faculty = make_rows(4, [80, 81, 79] * 7)
+    rows = OTHER_FACULTY + faculty
+    changes = []
+    for k in (0, 1, 21):
+        without = sigma.predict(rows, faculty[:k])["mean"]["mid"]
+        lenient = sigma.predict(rows, faculty[:k], {"lenient": 10})["mean"]["mid"]
+        changes.append(lenient - without)
+    assert changes[0] == pytest.approx(1.5)
+    assert changes[0] > changes[1] > changes[2]
+    assert changes[2] < 0.1
+
+
+def test_style_does_not_change_the_sd():
+    """A style says how high marks are, not how spread out they are."""
+    without = sigma.predict(OTHER_FACULTY, [])["sd"]
+    assert sigma.predict(OTHER_FACULTY, [], {"strict": 10})["sd"] == without
+
+
 def test_confidence_labels():
     """The labels change at 2 and 4 past classes."""
     labels = [sigma.confidence_label(k) for k in range(6)]

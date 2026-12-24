@@ -6,12 +6,13 @@ from fastapi.testclient import TestClient
 import seed
 from app import db as database
 from app.main import app
-from app.parts.marking import STYLES
+from app.parts.marking import STYLE_SHIFT
 
 MARKS = {"course": "BACSE105", "cat1": 40, "cat2": 40, "da": 26, "lab": 80}
 CLASS_STATS = {"mean": 78, "sd": 7, "n": 60}
 REVIEW = {"course": "BAPHY105", "module": 3, "difficulty": 4, "notes_enough": False,
           "hours_per_week": 6}
+REPORT = {"course": "BACSE105", "faculty_id": 1, "style": "lenient"}
 
 
 @pytest.fixture
@@ -227,41 +228,59 @@ def test_impossible_reviews_are_rejected(client, change):
 
 # --- Marking style ---
 
-def test_marking_reports_change_the_result(client):
-    """Faculty D starts with too few reports, and five more settle it."""
-    url = "/api/faculty/4/marking"
-    assert client.get(url).json()["label"] == "Not enough reports yet"
+def test_reports_only_add_to_a_count(client, db):
+    """Two reports of one style become one row with a count of 2 more."""
+    before = database.get_marking_counts(db, "BACSE105", 1)["lenient"]
+    rows_before = db.execute("SELECT COUNT(*) FROM marking_counts").fetchone()[0]
+    for _ in range(2):
+        response = client.post("/api/marking-reports", json=REPORT)
+        assert response.status_code == 204
+        assert response.text == ""
+    assert database.get_marking_counts(db, "BACSE105", 1)["lenient"] == before + 2
+    assert db.execute("SELECT COUNT(*) FROM marking_counts").fetchone()[0] == rows_before
+
+
+def test_reports_nudge_the_prediction_for_that_course_only(client):
+    """Enough lenient reports raise the predicted mean, but not in other courses."""
+    def predicted_mean(course):
+        """Return Faculty D's predicted class mean for a course."""
+        url = f"/api/cutoffs?course={course}&faculty_id=4"
+        return client.get(url).json()["mean"]["mid"]
+
+    before, other_before = predicted_mean("BACSE105"), predicted_mean("BACSE106")
     for _ in range(5):
-        report = {"faculty_id": 4, "style": "strict"}
-        assert client.post("/api/marking-reports", json=report).status_code == 201
-    assert client.get(url).json()["style"] == "strict"
+        client.post("/api/marking-reports", json={**REPORT, "faculty_id": 4})
+    assert predicted_mean("BACSE105") > before
+    assert predicted_mean("BACSE106") == other_before
 
 
 def test_every_style_can_be_reported(client):
     """The API's allowed styles must match the ones in marking.py."""
-    for style in STYLES:
-        report = {"faculty_id": 1, "style": style}
-        assert client.post("/api/marking-reports", json=report).status_code == 201
+    for style in STYLE_SHIFT:
+        report = {**REPORT, "style": style}
+        assert client.post("/api/marking-reports", json=report).status_code == 204
 
 
-def test_bad_marking_reports_are_rejected(client):
-    """Unknown styles and unknown faculty are refused."""
-    bad_style = {"faculty_id": 1, "style": "terrible"}
-    assert client.post("/api/marking-reports", json=bad_style).status_code == 422
-    nobody = {"faculty_id": 999, "style": "strict"}
-    assert client.post("/api/marking-reports", json=nobody).status_code == 404
-    assert client.get("/api/faculty/999/marking").status_code == 404
+@pytest.mark.parametrize(
+    "change, status",
+    [({"style": "terrible"}, 422), ({"faculty_id": 999}, 404), ({"course": "NOPE"}, 404)],
+)
+def test_bad_marking_reports_are_rejected(client, change, status):
+    """Unknown styles, faculty and courses are refused."""
+    response = client.post("/api/marking-reports", json={**REPORT, **change})
+    assert response.status_code == status
 
 
-def test_marking_form(client):
-    """The style shows with the prediction, and the form updates it."""
-    faculty_id = first_faculty(client)
-    page = client.get(f"/ui/cutoffs?course=BACSE105&faculty_id={faculty_id}").text
-    assert "Marking style:" in page
-    good = client.post("/ui/marking", data={"faculty_id": faculty_id, "style": "strict"})
-    assert "Your report was added" in good.text
-    bad = client.post("/ui/marking", data={"faculty_id": faculty_id, "style": ""})
-    assert "error-box" in bad.text
+def test_marking_style_is_never_shown(client):
+    """No page mentions it, and the API can only receive reports, not list them."""
+    pages = [client.get("/").text]
+    for person in client.get("/api/courses/BACSE105/faculty").json():
+        url = f"/ui/cutoffs?course=BACSE105&faculty_id={person['id']}"
+        pages.append(client.get(url).text)
+    assert not any("marking style" in page.lower() for page in pages)
+    paths = client.get("/openapi.json").json()["paths"]
+    marking_routes = {path: list(paths[path]) for path in paths if "marking" in path}
+    assert marking_routes == {"/api/marking-reports": ["post"]}
 
 
 # --- Unknown courses and faculty ---
@@ -297,6 +316,11 @@ def test_home_docs_and_styles_load(client):
     assert "Data Structures and Algorithms" in client.get("/").text
     assert client.get("/static/style.css").status_code == 200
     assert client.get("/docs").status_code == 200
+
+
+def test_fat_slot_is_labelled_as_an_estimate(client):
+    """The slot adjustment is a guess, so the page must say so."""
+    assert "Estimate" in client.get("/").text
 
 
 def test_page_pieces(client):

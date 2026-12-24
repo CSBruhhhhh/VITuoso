@@ -11,13 +11,11 @@ from pydantic import ValidationError
 
 from app import db as database
 from app.parts.difficulty import SLOTS
-from app.parts.marking import STYLES
 from app.routers.courses import require_course, require_faculty
 from app.routers.cutoffs import predict_cutoffs
-from app.routers.marking import marking_style, save_report
 from app.routers.reviews import course_difficulty, save_review
 from app.routers.standing import calculate_standing
-from app.schemas import MarkingReportIn, ReviewIn, StandingIn
+from app.schemas import ReviewIn, StandingIn
 
 router = APIRouter(include_in_schema=False)  # keeps /docs to the JSON API only
 templates = Jinja2Templates(Path(__file__).parent.parent / "templates")
@@ -27,7 +25,7 @@ FIELD_NAMES = {
     "mean": "Class mean", "sd": "Class SD", "n": "Class size",
     "hours_per_week": "Hours per week", "difficulty": "Difficulty",
     "module": "Module", "notes_enough": "Were notes enough",
-    "faculty_id": "Faculty", "course": "Course", "style": "Marking style",
+    "faculty_id": "Faculty", "course": "Course",
 }
 
 
@@ -90,8 +88,6 @@ def cutoff_cards(
             "course": require_course(db, course),
             "faculty": require_faculty(db, int(faculty_id)),
             "prediction": predict_cutoffs(db, course, int(faculty_id)),
-            "marking": marking_style(db, int(faculty_id)),
-            "styles": STYLES,
         }
     except HTTPException as error:
         return show_error(request, error)
@@ -162,25 +158,3 @@ def submit_review(
     return templates.TemplateResponse(
         request, "partials/review_saved.html", {}, headers={"HX-Trigger": "review-added"}
     )
-
-
-@router.post("/ui/marking")
-def submit_marking_report(
-    request: Request,
-    faculty_id: str = Form(""),
-    style: str = Form(""),
-    db=Depends(database.get_db),
-):
-    """Save a marking report and show the updated style."""
-    try:
-        report = MarkingReportIn(**blank_to_none({"faculty_id": faculty_id, "style": style}))
-        save_report(db, report)
-    except (HTTPException, ValidationError) as error:
-        return show_error(request, error)
-    context = {
-        "faculty": require_faculty(db, report.faculty_id),
-        "marking": marking_style(db, report.faculty_id),
-        "styles": STYLES,
-        "saved": True,
-    }
-    return templates.TemplateResponse(request, "partials/marking.html", context)

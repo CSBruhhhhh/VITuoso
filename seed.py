@@ -7,7 +7,6 @@ Warning: it clears everything in the database first.
 import random
 
 from app import db as database
-from app.parts.marking import STYLES
 
 RANDOM_SEED = 42  # the same seed always gives the same "random" data
 
@@ -24,18 +23,18 @@ COURSES = [
     ("BAPHY105", "Engineering Physics", 3, 1, [2.9, 3.9, 3.6, 3.0, 3.1], 4, 4),
 ]
 FACULTY = [f"Faculty {letter}" for letter in "ABCDEFGH"]
-# Each faculty's invented marking style, and how many students reported it.
+# Invented marking reports: how many students picked each style, in every course.
 # Chosen to fit the invented classes: H's averages are the highest, E's and G's are
 # the lowest, and F's are closest to the course average.
 MARKING = {
-    "Faculty A": ("good_answers", 9),
-    "Faculty B": ("best_answer", 11),
-    "Faculty C": ("best_answer", 12),
-    "Faculty D": ("best_answer", 3),  # too few, to show that case in the demo
-    "Faculty E": ("strict", 10),
-    "Faculty F": ("steady_average", 7),
-    "Faculty G": ("strict", 8),
-    "Faculty H": ("lenient", 9),
+    "Faculty A": {"good_answers": 7, "lenient": 2},
+    "Faculty B": {"best_answer": 8, "strict": 3},
+    "Faculty C": {"best_answer": 9, "good_answers": 3},
+    "Faculty D": {"best_answer": 3},  # below 5 reports, so Sigma ignores it
+    "Faculty E": {"strict": 8, "steady_average": 2},
+    "Faculty F": {"steady_average": 6, "best_answer": 1},
+    "Faculty G": {"strict": 7, "best_answer": 1},
+    "Faculty H": {"lenient": 8, "good_answers": 1},
 }
 SEMESTERS = [
     "Fall 2023", "Winter 2024", "Fall 2024", "Winter 2025", "Fall 2025", "Winter 2026",
@@ -85,16 +84,19 @@ def add_reviews(db, rng, code, module_difficulty, hours, reviewers):
             )
 
 
-def add_marking_reports(db, rng):
-    """Invent marking reports, where about 3 in 4 students pick the real style.
+def add_marking_counts(db, code):
+    """Store every faculty's marking counts for one course.
 
-    Why not all of them: real students would not all agree either.
+    Why even faculty with no past classes in it: they are the ones Sigma uses the
+    marking style for most.
     """
-    for faculty_id, label in enumerate(FACULTY, start=1):
-        real_style, count = MARKING[label]
-        for _ in range(count):
-            style = real_style if rng.random() < 0.75 else rng.choice(list(STYLES))
-            database.add_marking_report(db, faculty_id, style)
+    with db:
+        for faculty_id, label in enumerate(FACULTY, start=1):
+            for style, count in MARKING[label].items():
+                db.execute(
+                    "INSERT INTO marking_counts VALUES (?, ?, ?, ?)",
+                    (code, faculty_id, style, count),
+                )
 
 
 def fill(db):
@@ -106,8 +108,10 @@ def fill(db):
     """
     class_rng = random.Random(RANDOM_SEED)
     review_rng = random.Random(RANDOM_SEED + 1)
-    # Tables that point at other tables must go first.
-    for table in ("marking_reports", "reviews", "class_stats", "faculty", "courses"):
+    # Tables that point at other tables must go first. marking_reports is an old table
+    # that held single reports, so it is removed from older database files too.
+    for table in ("marking_reports", "marking_counts", "reviews", "class_stats",
+                  "faculty", "courses"):
         db.execute(f"DROP TABLE IF EXISTS {table}")
     database.init_db(db)
     with db:
@@ -120,7 +124,7 @@ def fill(db):
     for code, _, _, _, module_difficulty, hours, reviewers in COURSES:
         add_classes(db, class_rng, code)
         add_reviews(db, review_rng, code, module_difficulty, hours, reviewers)
-    add_marking_reports(db, review_rng)
+        add_marking_counts(db, code)
 
 
 def print_summary(db):

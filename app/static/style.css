@@ -77,18 +77,19 @@ main.container {
 }
 
 /* ---------- Header ---------- */
-/* Five stave lines behind the name: a 1px line then a 13px gap, repeated. */
+/* Five stave lines below the name: a 1px line then an 8px gap, repeated. */
 .site-header {
-  padding: 1.75rem 0 1.5rem;
-  background: repeating-linear-gradient(var(--line) 0 1px, transparent 1px 14px)
-    0 32px / 100% 57px no-repeat;
+  padding: 2rem 0 4.25rem;
+  background: repeating-linear-gradient(var(--line) 0 1px, transparent 1px 9px)
+    0 calc(100% - 1rem) / 100% 37px no-repeat;
 }
 
 .header-row {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 1rem;
+  flex-wrap: wrap;          /* on very narrow phones the pill drops below the name */
+  gap: 0 1rem;
 }
 
 .brand-title {
@@ -97,20 +98,17 @@ main.container {
   letter-spacing: -0.02em;
 }
 
-/* The logo's beam: an empty box with a thick top, thin sides and no bottom. */
+/* The logo's beam sits above "oso", with a small gap so it never touches the letters. */
 .oso {
   position: relative;       /* so the beam is placed inside this word */
 }
 
 .beam {
   position: absolute;
-  top: -0.02em;
-  left: 0.44em;
-  right: 0.05em;
-  height: 0.62em;
-  border: 0.05em solid var(--accent);
-  border-top-width: 0.13em;
-  border-bottom: 0;
+  top: -0.12em;
+  left: 0.46em;             /* the first stem is on the right side of the first o */
+  width: 1.02em;            /* the second is on the right side of the last o */
+  fill: var(--accent);
 }
 
 .tagline {
@@ -271,6 +269,17 @@ main.container {
   margin-bottom: 2.5rem;
 }
 
+/* Marks a number we chose ourselves instead of measuring it. */
+.estimate-tag {
+  margin-right: 0.25rem;
+  padding: 0.05rem 0.4rem;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  color: var(--text);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
 .btn {
   width: 100%;
   min-height: 48px;
@@ -285,10 +294,6 @@ main.container {
 
 .btn:hover {
   background: #2549ad;
-}
-
-.btn-quiet {
-  background: none;
 }
 
 /* HTMX adds this class to a form while it waits for the server. */
@@ -503,23 +508,6 @@ th {
   white-space: nowrap;
 }
 
-/* ---------- Marking style ---------- */
-.marking {
-  margin-top: 2.5rem;
-  padding-top: 1.75rem;
-  border-top: 1px solid var(--line);
-}
-
-.marking h3 {
-  margin-bottom: 0.4rem;
-}
-
-.inline-form {
-  display: grid;
-  gap: 0.75rem;
-  margin-top: 1.25rem;
-}
-
 /* ---------- Standing result ---------- */
 .total {
   display: flex;
@@ -673,7 +661,6 @@ th {
 }
 
 .error-box + .stave,
-.inline-form + .success-box,
 #review-message > * {
   margin-top: 1.25rem;
 }
@@ -743,10 +730,6 @@ th {
     grid-template-columns: 1fr;
   }
 
-  .site-header {
-    background-position: 0 24px;
-  }
-
   .brand-title {
     font-size: 3rem;
   }
@@ -812,12 +795,6 @@ th {
 
   .review-section .btn {
     width: auto;
-  }
-
-  .inline-form {
-    grid-template-columns: 1fr auto;
-    align-items: end;
-    max-width: 34rem;
   }
 }
 
