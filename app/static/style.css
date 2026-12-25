@@ -960,18 +960,15 @@ main.container {
   transition: transform 0.12s, background 0.2s;
 }
 
-.semester-key:nth-child(1)::after,
-.semester-key:nth-child(2)::after,
-.semester-key:nth-child(4)::after,
-.semester-key:nth-child(5)::after,
-.semester-key:nth-child(6)::after {
-  content: "";
-  position: absolute;
-  z-index: 1;
-  top: 0;
-  right: -12px;
+/* A black key is its own piece, so it stays still when a white key goes down. The margins make
+   it take up no room: it lies half over the key before it and half over the one after it. */
+.semester-black-key {
+  position: relative;
+  z-index: 1;               /* in front of both white keys, also while one is pressed */
+  flex: none;
   width: 21px;
   height: 25px;
+  margin: 0 -12px;
   border-radius: 0 0 4px 4px;
   background: var(--bg);
   pointer-events: none;
@@ -1002,17 +999,18 @@ main.container {
 }
 
 /* The keys rise one after another when it asks. */
-.my-courses[data-state="semester"] .semester-key {
+.my-courses[data-state="semester"] .semester-key,
+.my-courses[data-state="semester"] .semester-black-key {
   animation: key-rise 0.45s calc(var(--i, 0) * 0.05s) ease-out backwards;
 }
 
-.semester-key:nth-child(2) { --i: 1; }
-.semester-key:nth-child(3) { --i: 2; }
-.semester-key:nth-child(4) { --i: 3; }
-.semester-key:nth-child(5) { --i: 4; }
-.semester-key:nth-child(6) { --i: 5; }
-.semester-key:nth-child(7) { --i: 6; }
-.semester-key:nth-child(8) { --i: 7; }
+.semester-key:nth-of-type(2) { --i: 1; }
+.semester-key:nth-of-type(3) { --i: 2; }
+.semester-key:nth-of-type(4) { --i: 3; }
+.semester-key:nth-of-type(5) { --i: 4; }
+.semester-key:nth-of-type(6) { --i: 5; }
+.semester-key:nth-of-type(7) { --i: 6; }
+.semester-key:nth-of-type(8) { --i: 7; }
 
 @keyframes key-rise {
   from { opacity: 0; transform: translateY(-14px); }
