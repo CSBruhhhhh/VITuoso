@@ -2382,6 +2382,12 @@ main.container {
   color: var(--text);
 }
 
+/* On its own line, a little smaller, because it only explains the line above it. */
+.fat-worth {
+  display: block;
+  font-size: var(--size-14);
+}
+
 .gpa-list + .note-box {
   margin-top: var(--space-4);
 }

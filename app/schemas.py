@@ -241,6 +241,7 @@ class GpaCourseOut(BaseModel):
     exact: bool = Field(description="False if it is the middle of a range")
     grade: str
     next: NextGrade | None = Field(description="null = already the top grade")
+    fat_mark_worth: float = Field(description="What one FAT mark adds to the total, 0 = no FAT")
 
 
 class LeverOut(BaseModel):

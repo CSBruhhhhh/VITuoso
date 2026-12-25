@@ -67,12 +67,13 @@ If you don't, say if your class is chill, normal or cracked, and the cutoffs mov
 ![Piano keys whose lengths show the FAT mark needed for each grade](docs/standing.png)
 
 ### GPA: what this semester could end with
-Type each course's total, or a range like 78 to 88 if you are not sure. VITuoso plays out the
-semester 10,000 times, each time with totals from your ranges and cutoffs from Sigma's, and counts how
-often your GPA is 9 or more. A sound wave shows where all of them ended. It also finds the course where 5 more marks would help most, and shows
-how many FAT marks each course is from its next grade. You can set a class type for each course here
-too, type your own cutoffs, or for four courses use the ones VIT published for a real class. Each grade is a note from my own font: higher
-is better, and bigger means more credits.
+Type each course's total, or a range like 78 to 88 if you are not sure. VITuoso plays out the semester
+10,000 times, each time with totals from your ranges and cutoffs from Sigma's, and counts how often
+your GPA is 9 or more. A sound wave shows where all of them ended. It also finds the course where 5
+more marks would help most, and shows how many FAT marks each course is from its next grade, and what
+one FAT mark is worth there. You can set a class type for each course here too, type your own cutoffs,
+or for four courses use the ones VIT published for a real class. Each grade is a note from my own
+font: higher is better, and bigger means more credits.
 
 ![A likely GPA with its chances, and one note per course for its grade](docs/gpa.png)
 

@@ -391,6 +391,7 @@ def test_fat_gap_depends_on_the_credits(client):
     oop, calculus = client.post("/api/gpa", json={"courses": courses}).json()["courses"]
     assert oop["next"] == {"grade": "A", "marks": 2, "fat_marks": 6}
     assert calculus["next"] == {"grade": "A", "marks": 2, "fat_marks": 4}
+    assert (oop["fat_mark_worth"], calculus["fat_mark_worth"]) == (0.2, 0.3)
 
 
 def test_gpa_of_a_fixed_marks_course(client):
@@ -731,6 +732,7 @@ def test_gpa_page_shows_the_gap_in_neutral_words(client):
     assert "9.33" in page  # (4 x 9 + 2 x 10) / 6
     assert "<strong>2 FAT marks</strong> from the next grade (S)" in page
     assert "This is the top grade" in page
+    assert page.count("1 FAT mark adds 0.3 to this total.") == 1  # not for the lab course
     for word in ("reval", "re-eval", "apply"):
         assert word not in page.lower()
 

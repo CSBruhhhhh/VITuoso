@@ -163,7 +163,11 @@ def biggest_lever(courses, samples, runs=RUNS, seed=SEED):
 
 
 def course_line(course):
-    """Return the grade a course is heading for, and the gap to the next one."""
+    """Return the grade a course is heading for, and the gap to the next one.
+
+    "fat_mark_worth" is how much one FAT mark adds to the total. Why it is shown: the same gap
+    takes more FAT marks in a course with more lab credits, which looks wrong without it.
+    """
     total = (course["low"] + course["high"]) / 2
     cutoffs = {grade: band["mid"] for grade, band in course["cutoffs"].items()}
     return {
@@ -172,6 +176,7 @@ def course_line(course):
         "exact": course["low"] == course["high"],
         "grade": grading.grade_for(grading.shown_total(total), cutoffs),
         "next": gap_to_next_grade(total, cutoffs, course["theory_share"]),
+        "fat_mark_worth": round(fat_weight(course["theory_share"]), 2),
     }
 
 

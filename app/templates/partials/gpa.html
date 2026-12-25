@@ -70,6 +70,7 @@
           {% if course.next %}
             {% set gap = course.next.fat_marks or course.next.marks %}
             <strong>{{ gap }}{% if course.next.fat_marks %} FAT{% endif %} mark{% if gap != 1 %}s{% endif %}</strong> from the next grade ({{ course.next.grade }}).
+            {% if course.next.fat_marks %}<span class="fat-worth">1 FAT mark adds {{ "%g"|format(course.fat_mark_worth) }} to this total.</span>{% endif %}
           {% elif course.grade == "S" %}
             This is the top grade.
           {% else %}
