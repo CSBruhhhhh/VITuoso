@@ -335,7 +335,7 @@
   <section id="panel-courses" class="tab-panel" role="tabpanel" aria-labelledby="tab-courses" hidden>
     {{ panel_head("courses", "notes", "Course difficulty") }}
     <p class="panel-intro">
-      Five modules, five notes. The higher the note, the harder the module. With sound on, click a course to hear it.
+      Five modules, five notes. The higher the note, the harder the module. Click a course to play it.
     </p>
 
     <div class="course-filters">
@@ -453,11 +453,13 @@
 {% endblock %}
 
 {% block scripts %}
-{# pins.js: my courses. gpa.js: the GPA rows. slots.js: FAT slots. wheel.js: dropdowns marked data-wheel become scroll wheels. sound.js: the piano. page.js: tabs. #}
-<script src="/static/pins.js?v=9"></script>
+{# motion.js: rolling numbers and flying pins. strings.js: the header's strings. pins.js: my courses. gpa.js: the GPA rows. slots.js: FAT slots. wheel.js: dropdowns marked data-wheel become scroll wheels. sound.js: the piano. page.js: tabs. #}
+<script src="/static/motion.js?v=1"></script>
+<script src="/static/strings.js?v=1"></script>
+<script src="/static/pins.js?v=10"></script>
 <script src="/static/gpa.js?v=1"></script>
 <script src="/static/slots.js?v=4"></script>
 <script src="/static/wheel.js?v=6"></script>
-<script src="/static/sound.js?v=11"></script>
+<script src="/static/sound.js?v=12"></script>
 <script src="/static/page.js?v=5"></script>
 {% endblock %}

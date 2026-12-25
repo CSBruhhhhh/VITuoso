@@ -13,6 +13,7 @@ Every "course" is a dictionary with these keys:
 
 import math
 import random
+from collections import Counter
 from statistics import fmean, median
 
 from app.kernel import grading
@@ -130,6 +131,21 @@ def simulated_gpas(courses, samples):
     ]
 
 
+def gpa_bars(gpas):
+    """Return how many of the runs ended at each GPA, for a bar chart.
+
+    It looks like [{"gpa": 8.9, "share": 0.12}, {"gpa": 9.0, "share": 0.2}].
+    Why floor: the 9.0 bar holds 9.00 to 9.09, so every bar from 9.0 up really is a 9 or
+    more. Rounding would put an 8.96 in it too.
+    Why range(): a GPA that never came up still needs its empty place in the chart.
+    """
+    counts = Counter(math.floor(round(gpa * 10, 6)) for gpa in gpas)  # 8.94 is counted as 89
+    return [
+        {"gpa": tenths / 10, "share": counts[tenths] / len(gpas)}
+        for tenths in range(min(counts), max(counts) + 1)
+    ]
+
+
 def biggest_lever(courses, samples, runs=RUNS, seed=SEED):
     """Return the course where 5 more marks raise the expected GPA the most, or None.
 
@@ -182,6 +198,7 @@ def predict(courses, prev_cgpa=None, prev_credits=0, runs=RUNS, seed=SEED):
         "high": round(gpas[int(0.95 * runs)], 2),  # these two GPAs
         "chance_9": sum(gpa >= 9 for gpa in gpas) / runs,
         "chance_8_5": sum(gpa >= 8.5 for gpa in gpas) / runs,
+        "bars": gpa_bars(gpas),
         "credits": this_sem["credits"],
         "cgpa": new_cgpa,
         "lever": lever,

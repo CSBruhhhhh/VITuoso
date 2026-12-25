@@ -38,6 +38,7 @@
           <div class="tune-stave">
             {% for line in range(1, 6) %}<span class="tune-line" style="--score: {{ line }}"></span>{% endfor %}
             <span class="tune-beam" id="beam-{{ course.code }}"></span>
+            <span class="playhead"></span>
             {# data-mark is for the sound: scores 1 to 5 are spread over marks 40 to 100. #}
             {% for m in course.modules %}
               <span class="tune-note band-{{ band(m.difficulty, "name") }}" id="note-{{ course.code }}-{{ m.module }}" data-mark="{{ (40 + (m.difficulty - 1) * 15)|round(1) }}" style="--i: {{ loop.index0 }}; --score: {{ m.difficulty }}"></span>

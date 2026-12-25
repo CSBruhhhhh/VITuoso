@@ -61,6 +61,7 @@
   --font-body: "Quicksand", "Trebuchet MS", system-ui, sans-serif;
 
   --spark: #7fb0ff;         /* the second colour inside icons */
+  --spring: cubic-bezier(0.3, 1.5, 0.6, 1);     /* goes a little too far, then comes back */
 }
 
 /* ---------- 2. Base ---------- */
@@ -238,14 +239,14 @@ main.container {
 .low-r {
   color: var(--accent);
   transform: translateY(var(--row));
-  animation: r-drop 0.7s 0.5s cubic-bezier(0.3, 1.4, 0.6, 1) backwards, r-float 3.2s 1.2s ease-in-out infinite;
+  animation: r-drop 0.7s 0.9s var(--spring) backwards, r-float 3.2s 1.6s ease-in-out infinite;
 }
 
 .high-u {
   width: 0.4em;
   color: var(--spark);
   transform: translateY(calc(-1 * var(--row)));
-  animation: u-climb 0.7s 0.5s cubic-bezier(0.3, 1.4, 0.6, 1) backwards;
+  animation: u-climb 0.7s 0.9s var(--spring) backwards;
 }
 
 /* Both start on the middle line, so you first see "VITuoso" and then the two letters move. */
@@ -296,30 +297,33 @@ main.container {
   white-space: nowrap;
 }
 
-/* The waves fade in from the left, so they never run behind the logo. */
-.waves {
+/* The strings fade in from the left, so they never run behind the logo. */
+.strings {
   position: absolute;
-  right: 0;
-  top: calc(50% - 30px);
-  width: 66%;
-  height: 60px;
+  inset: 0 0 0 auto;
+  width: 68%;
+  height: 100%;
   mask-image: linear-gradient(90deg, transparent, black 45%);
 }
 
-.wave {
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 1.5;
-  animation: drift 9s linear infinite;
+/* When the page opens, the letters of the logo land one after another, the beam joins the
+   o's, and the header's strings are strummed (strings.js). */
+.logo-letter {
+  display: inline-block;
+  animation: letter-land 0.5s calc(0.05s + var(--i) * 0.055s) var(--spring) backwards;
 }
 
-/* Each wave moves left by exactly one wavelength, so the loop has no visible jump. */
-.wave-1 { --wavelength: -150px; filter: drop-shadow(0 0 5px var(--accent)); }
-.wave-2 { --wavelength: -210px; opacity: 0.5; animation-duration: 15s; }
-.wave-3 { --wavelength: -100px; stroke: var(--control); opacity: 0.6; animation-duration: 12s; }
+.beam {
+  transform-origin: 0 100%;
+  animation: beam-land 0.4s 0.5s var(--spring) backwards;
+}
 
-@keyframes drift {
-  to { transform: translateX(var(--wavelength)); }
+@keyframes letter-land {
+  from { opacity: 0; transform: translateY(-0.7em) rotate(-14deg); }
+}
+
+@keyframes beam-land {
+  from { opacity: 0; transform: translateY(-0.4em) rotate(-24deg) scaleX(0.1); }
 }
 
 /* ---------- 4. Tabs: four piano keys ---------- */
@@ -340,6 +344,17 @@ main.container {
   font: 600 0.8125rem/1.2 var(--font-heading);
   cursor: pointer;
   transition: transform 0.12s, background 0.2s, box-shadow 0.2s;
+  animation: key-run 0.4s calc(0.6s + var(--i) * 0.09s) ease-in-out;
+}
+
+/* When the page opens, a finger runs along the four keys. */
+.tab-button:nth-of-type(1) { --i: 0; }
+.tab-button:nth-of-type(2) { --i: 1; }
+.tab-button:nth-of-type(3) { --i: 2; }
+.tab-button:nth-of-type(4) { --i: 3; }
+
+@keyframes key-run {
+  40% { transform: translateY(8px); background: var(--spark); box-shadow: var(--glow); }
 }
 
 .tab-button .icon {
@@ -423,8 +438,14 @@ main.container {
   height: 66px;
   margin: -14px 0 -10px;
   mask-image: linear-gradient(90deg, transparent, black 30%);
+  animation: write 1.1s 0.25s ease-in-out backwards;     /* each time its tab opens */
 }
 
+/* Shows something from left to right, as if a pen were writing it. */
+@keyframes write {
+  from { clip-path: inset(-20px 100% -20px 0); }
+  to { clip-path: inset(-20px 0 -20px 0); }
+}
 
 .panel-intro {
   max-width: 46rem;
@@ -432,7 +453,8 @@ main.container {
   color: var(--muted);
 }
 
-/* When the tab changes, twelve piano keys cover the page and lift off one by one. */
+/* When the tab changes, twelve piano keys cover the page. One by one each is pressed, lights
+   up and swings away, as if they hang from hinges at the top. */
 .key-curtain {
   display: none;
   position: absolute;
@@ -442,6 +464,7 @@ main.container {
   grid-template-columns: repeat(12, 1fr);
   overflow: hidden;
   pointer-events: none;
+  perspective: 1200px;
 }
 
 .key-curtain.playing {
@@ -452,16 +475,35 @@ main.container {
   border: 1px solid var(--bg);
   border-radius: 0 0 var(--radius-medium) var(--radius-medium);
   background: linear-gradient(var(--bg), var(--accent-deep) 85%, var(--text) 85%);
-  animation: lift 0.4s calc(var(--i) * 0.03s) ease-in both;
+  transform-origin: top;
+  backface-visibility: hidden;
+  animation: swing 0.5s calc(var(--i) * 0.032s) ease-in both;
+}
+
+/* The light inside a key while it is pressed. Fading a layer is much less work for the
+   browser than changing the colour of a big key 60 times a second. */
+.key-curtain span::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent, var(--accent));
+  opacity: 0;
+  animation: key-light 0.5s calc(var(--i) * 0.032s) ease-out;
 }
 
 /* Going back to an earlier tab plays the keys from right to left. */
-.key-curtain.backwards span {
-  animation-delay: calc((11 - var(--i)) * 0.03s);
+.key-curtain.backwards span,
+.key-curtain.backwards span::before {
+  animation-delay: calc((11 - var(--i)) * 0.032s);
 }
 
-@keyframes lift {
-  to { transform: translateY(-101%); }
+@keyframes swing {
+  25% { transform: rotateX(4deg); }
+  to { transform: rotateX(-92deg); }
+}
+
+@keyframes key-light {
+  25% { opacity: 0.8; }
 }
 
 /* ---------- 5. Forms ---------- */
@@ -830,6 +872,7 @@ main.container {
 
 .semester-key:hover {
   background: white;
+  transform: translateY(2px);
 }
 
 .semester-key[aria-pressed="true"] {
@@ -971,17 +1014,26 @@ main.container {
 .confidence-medium { color: var(--warn); }
 .confidence-low { color: var(--danger); }
 
-/* --rise goes from 0 to 1, and the curve and every line on it are that much of their full
-   height. Telling the browser it is a number is what lets it count up smoothly. */
-@property --rise { syntax: "<number>"; inherits: true; initial-value: 1; }
-
+/* The bell curve builds itself in two steps. First the students fall and pile up. Then a light
+   sweeps from left to right: it draws the curve, and each cutoff jumps up as it passes. */
 .bell {
   --marks-shown: calc(100 - var(--from));
-  animation: rise 1.8s ease-in-out;      /* as long as the six notes */
+  --sweep-start: 0.7s;
+  --sweep: 1.3s;            /* how long the light takes */
 }
 
+/* Until the curve is on the screen, everything waits (sound.js). */
+.bell.waiting *,
+.bell.waiting ::before {
+  animation-play-state: paused;
+}
+
+/* How much of its full height a cutoff's line has, from 0 to 1. Telling the browser it is a
+   number is what lets it count up smoothly. */
+@property --rise { syntax: "<number>"; inherits: true; initial-value: 1; }
+
 @keyframes rise {
-  from { --rise: 0; }
+  from { --rise: 0; opacity: 0; }
 }
 
 .first-load {
@@ -998,6 +1050,95 @@ main.container {
   position: absolute;
   inset: -16px 0 0;         /* room above the peak for the thickness of the line and its glow */
   overflow: hidden;         /* nobody can score above 100, so the curve stops there */
+  animation: slide-in var(--sweep) var(--sweep-start) linear backwards;
+}
+
+/* The window slides in from the left while the curve inside it slides the other way, so the
+   curve seems to stand still and be drawn by the light. Moving things is the cheapest kind of
+   animation for a browser. Cutting the curve off with clip-path looked the same, but dropped
+   from 60 to 45 pictures a second. */
+.bell-still {
+  --side: 100%;
+  position: absolute;
+  inset: 0;
+  animation: slide-in var(--sweep) var(--sweep-start) linear backwards;
+}
+
+@keyframes slide-in {
+  from { transform: translateX(var(--side, -100%)); }
+}
+
+/* The light itself: a thin line at the edge of the part that is already drawn. Its box cuts it
+   off at the end, or the whole page would get wider for a moment. */
+.bell-light {
+  position: absolute;
+  inset: -16px 0 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.bell-light::before {
+  content: "";
+  position: absolute;
+  inset: 0;                 /* as wide as the chart, so moving it by 100% crosses the chart */
+  border-left: 3px solid var(--spark);
+  background: linear-gradient(90deg, rgb(59 130 246 / 0.45), transparent 26px);
+  opacity: 0;
+  animation: light-pass var(--sweep) var(--sweep-start) linear;
+}
+
+@keyframes light-pass {
+  from { opacity: 0; }
+  8%, 85% { opacity: 1; }
+  to { opacity: 0; transform: translateX(100%); }
+}
+
+/* --unit is the height of one student. In a bell curve, the middle column holds
+   n x column / (2.507 x SD) students, so with this height the pile is as tall as the curve. */
+.class-dots {
+  --unit: calc(2.507 * var(--sd) / (var(--n) * var(--column)) * 100%);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.class-dots span {
+  position: absolute;
+  left: calc((var(--x) - var(--column) / 2 - var(--from)) / var(--marks-shown) * 100%);
+  bottom: calc(var(--row) * var(--unit));
+  width: calc(var(--column) / var(--marks-shown) * 100%);
+  height: var(--unit);
+  display: grid;
+  place-items: center;
+  color: var(--spark);
+  animation: student-fall 0.55s calc(var(--row) * 0.055s + var(--late) * 0.014s) backwards;
+}
+
+.class-dots span::before {
+  content: "";
+  width: min(82%, 23px);
+  height: min(82%, 16px);
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.45;
+  rotate: -22deg;
+  /* Bright until the light has passed, and then quiet, so the cutoffs stand out. */
+  animation: dim 0.6s calc(var(--sweep-start) + var(--sweep) * (var(--x) - var(--from)) / var(--marks-shown)) backwards;
+}
+
+@keyframes dim {
+  from { opacity: 0.95; }
+}
+
+.class-dots .dot-S { color: var(--success); }
+.class-dots .dot-F { color: var(--danger); }
+
+/* Falls faster and faster, bounces once, and stays. */
+@keyframes student-fall {
+  from { transform: translateY(-240px); opacity: 0; animation-timing-function: ease-in; }
+  30% { opacity: 1; }
+  70% { transform: none; animation-timing-function: ease-out; }
+  84% { transform: translateY(-9px); animation-timing-function: ease-in; }
 }
 
 /* The curve is always 8 SDs wide, from 4 below the average to 4 above it. */
@@ -1007,8 +1148,6 @@ main.container {
   height: calc(100% - 16px);
   left: calc((var(--mean) - 4 * var(--sd) - var(--from)) / var(--marks-shown) * 100%);
   width: calc(8 * var(--sd) / var(--marks-shown) * 100%);
-  transform: scaleY(var(--rise));
-  transform-origin: bottom;
 }
 
 .bell-curve svg {
@@ -1072,6 +1211,9 @@ main.container {
   height: calc(exp(var(--z) * var(--z) / -2) * var(--rise) * 100%);
   margin-left: -1px;
   background: var(--text);
+  cursor: pointer;          /* a click plays it */
+  /* It jumps up at the moment the light gets here. */
+  animation: rise 0.45s calc(var(--sweep-start) + var(--sweep) * (var(--x) - var(--from)) / var(--marks-shown)) var(--spring) backwards;
 }
 
 /* The note's head: a tilted oval. */
@@ -1125,7 +1267,35 @@ main.container {
   font-size: 1.625rem;
 }
 
-/* Added by sound.js while a note is heard. */
+/* sound.js adds "sounding" while a note is played: its head lights up, and a ring spreads out
+   from it like a sound wave. */
+.cutoff-note::after,
+.tune-note::after,
+.grade-note::after {
+  content: "";
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cutoff-note::after { top: -11px; left: 0; }
+.tune-note::after { bottom: -11px; right: -1px; }
+.grade-note::after { top: calc(50% - 11px); left: calc(50% - 11px); }
+
+.sounding::after {
+  animation: ring 0.6s ease-out;
+}
+
+@keyframes ring {
+  from { opacity: 1; transform: scale(0.6); }
+  to { opacity: 0; transform: scale(4); }
+}
+
+
 .cutoff-note.sounding::before,
 .tune-note.sounding::before {
   background: var(--accent);
@@ -1134,6 +1304,7 @@ main.container {
 
 .key.sounding {
   background: #bfd6ff;
+  box-shadow: inset 0 -6px 0 var(--accent), 0 6px 30px 2px rgb(59 130 246 / 0.7);
 }
 
 .bell-average {
@@ -1196,6 +1367,37 @@ main.container {
 .readout-number {
   font: 600 var(--size-40)/1.2 var(--font-number);
   letter-spacing: -0.03em;
+}
+
+.dots-note {
+  font-size: var(--size-14);
+  text-align: center;
+}
+
+/* A number that changes rolls like a car's mileage counter (motion.js). The real number turns
+   see-through, and this copy of it lies on top with one moving column per digit. */
+[data-roll] {
+  position: relative;
+}
+
+[data-roll].rolling {
+  color: transparent;
+}
+
+.reels {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: inherit;
+  overflow: hidden;
+  text-align: left;
+  mask-image: linear-gradient(transparent, black 18% 82%, transparent);
+}
+
+.reels span {
+  flex: none;
+  height: max-content;
+  white-space: pre;         /* one digit on each line */
 }
 
 .readout-rule {
@@ -1396,7 +1598,12 @@ main.container {
   line-height: 1.2;
   text-align: center;
   transition: background 0.25s;
-  animation: key-drop 0.8s calc(var(--i, 0) * 0.18s) cubic-bezier(0.35, 0, 0.25, 1) backwards;
+  cursor: pointer;          /* a click plays it */
+  animation: key-drop 0.55s calc(var(--i, 0) * 0.16s) var(--spring) backwards;
+}
+
+.key:active {
+  translate: 0 4px;
 }
 
 /* In front of the dashed line, on a patch of the key's own colour, so it is never crossed out. */
@@ -1420,6 +1627,8 @@ main.container {
   background: none;
   box-shadow: none;
   color: var(--muted);
+  cursor: default;
+  translate: none;
   animation: none;
 }
 
@@ -1690,12 +1899,12 @@ main.container {
   transition: border-color 0.2s;
 }
 
-/* With the sound switch on, a course can be clicked to hear it. */
-body:has(.sound-switch[aria-pressed="true"]) .course {
+/* A click plays the course. */
+.course {
   cursor: pointer;
 }
 
-body:has(.sound-switch[aria-pressed="true"]) .course:hover {
+.course:hover {
   border-color: var(--accent);
 }
 
@@ -1809,6 +2018,62 @@ body:has(.sound-switch[aria-pressed="true"]) .course:hover {
   background: var(--accent);
   clip-path: polygon(0 var(--left), 100% var(--right), 100% calc(var(--right) + 8px), 0 calc(var(--left) + 8px));
   transition: clip-path 0.6s;
+}
+
+/* The line of light that moves over the notes while they are played (sound.js). */
+.playhead {
+  position: absolute;
+  bottom: -14px;
+  left: 0;
+  width: 2px;
+  height: calc(100% + 28px);
+  margin-left: 8px;
+  background: linear-gradient(transparent, var(--spark), transparent);
+  box-shadow: 0 0 16px 3px rgb(59 130 246 / 0.5);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tune-note.sounding::before {
+  animation: hop 0.35s ease-out;
+}
+
+@keyframes hop {
+  40% { translate: 0 -9px; }
+}
+
+/* The first time a card is seen (motion.js): the lines are drawn, then each note jumps from
+   the middle line to its own score, and then the beam joins them. */
+.waiting .tune-line,
+.waiting .tune-beam,
+.waiting .tune-note {
+  opacity: 0;
+}
+
+.performing .tune-line {
+  animation: line-draw 0.5s calc(var(--score) * 0.05s) ease-out backwards;
+}
+
+.performing .tune-note {
+  animation: note-jump 0.55s calc(0.3s + var(--i) * 0.1s) var(--spring) backwards;
+}
+
+.performing .tune-beam {
+  animation: beam-draw 0.45s 0.85s ease-out backwards;
+}
+
+@keyframes line-draw {
+  from { transform: scaleX(0); transform-origin: left; }
+  to { transform-origin: left; }
+}
+
+@keyframes note-jump {
+  from { opacity: 0; height: 0; transform: translateY(calc((var(--score) - 3) * var(--step))); }
+}
+
+@keyframes beam-draw {
+  from { opacity: 0; transform: scaleX(0); transform-origin: left; }
+  to { transform-origin: left; }
 }
 
 .modules {
@@ -1963,6 +2228,47 @@ body:has(.sound-switch[aria-pressed="true"]) .course:hover {
   font: 600 var(--size-20) var(--font-number);
 }
 
+/* The spread of all the runs. The bars jump like a music player's, then settle at their real
+   heights. --first and --second are the random-looking heights they jump to before that. */
+.gpa-wave {
+  margin: var(--space-4) 0 0;
+  font-size: var(--size-14);
+}
+
+.wave-bars {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 110px;
+}
+
+.wave-bars span {
+  flex: 1;
+  height: max(3px, calc(var(--tall) * 100%));
+  border-radius: 3px;
+  background: var(--control);
+  animation: equalise 1.5s calc(var(--i) * 0.012s) ease-in-out backwards;
+}
+
+.wave-bars .is-nine {
+  background: var(--accent);
+}
+
+@keyframes equalise {
+  from { height: 3px; }
+  20% { height: calc(var(--first) * 100%); }
+  40% { height: calc(var(--second) * 60%); }
+  60% { height: calc(var(--first) * var(--tall) * 100% + 12%); }
+  78% { height: calc(var(--second) * var(--tall) * 100%); }
+}
+
+.wave-scale {
+  display: flex;
+  justify-content: space-between;
+  margin: 4px 0;
+  font: 600 var(--size-14) var(--font-number);
+}
+
 .chances {
   display: grid;
   gap: var(--space-3);
@@ -2023,9 +2329,9 @@ body:has(.sound-switch[aria-pressed="true"]) .course:hover {
   line-height: 0.8;
   transform: translateX(-50%);
   transition: color 0.2s, text-shadow 0.2s;
-  animation: note-in 0.5s calc(var(--i) * 0.2s) ease-out backwards;
+  cursor: pointer;          /* a click plays it */
+  animation: note-in 0.5s calc(0.2s + var(--i) * 0.2s) var(--spring) backwards;
 }
-
 
 .gpa-tune .grade-note.sounding {
   color: white;
@@ -2033,7 +2339,7 @@ body:has(.sound-switch[aria-pressed="true"]) .course:hover {
 }
 
 @keyframes note-in {
-  from { opacity: 0; translate: 0 24px; }
+  from { opacity: 0; translate: 0 -46px; rotate: -20deg; }
 }
 
 .gpa-list {
@@ -2237,6 +2543,10 @@ body:has(.sound-switch[aria-pressed="true"]) .course:hover {
 
   .bell-plot {
     height: 190px;
+  }
+
+  .strings {
+    mask-image: linear-gradient(90deg, transparent 25%, black 65%);
   }
 
   .cutoff-note::before {

@@ -251,6 +251,13 @@ class LeverOut(BaseModel):
     gain: float = Field(description="How much the expected GPA goes up")
 
 
+class GpaBar(BaseModel):
+    """One bar of the GPA chart. The 8.9 bar counts every GPA from 8.90 to 8.99."""
+
+    gpa: float
+    share: float = Field(description="Share of runs that ended here, from 0 to 1")
+
+
 class GpaOut(BaseModel):
     """The likely GPA after playing out the semester 10,000 times."""
 
@@ -259,6 +266,7 @@ class GpaOut(BaseModel):
     high: float
     chance_9: float = Field(description="Share of runs with a GPA of 9 or more, from 0 to 1")
     chance_8_5: float = Field(description="Share of runs with a GPA of 8.5 or more")
+    bars: list[GpaBar] = Field(description="How the 10,000 runs were spread out")
     credits: float
     cgpa: float | None = Field(description="With this semester added, null = no old CGPA given")
     lever: LeverOut | None = Field(description="null = 5 more marks would not change anything")

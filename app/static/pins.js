@@ -50,21 +50,16 @@ function pickCourse(select, code) {
   return true;
 }
 
-// Scroll smoothly to a course, and make it glow three times when it gets there.
-// The observer calls us once half of the course is on the screen. That can be straight away.
+// Scroll smoothly to a course, and make it glow three times once half of it can be seen.
 let arrival;
 function goTo(element, onArrival = () => {}) {
-  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (arrival) arrival.disconnect(); // still on the way to another course
-  arrival = new IntersectionObserver((entries, observer) => {
-    if (!entries.some((entry) => entry.isIntersecting)) return;
-    observer.disconnect();
-    element.classList.add("arrived"); // the glow is in style.css
-    onArrival();
-  }, { threshold: 0.5 });
   element.classList.remove("arrived");
   element.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" });
-  arrival.observe(element);
+  arrival = whenSeen(element, () => { // in motion.js
+    element.classList.add("arrived"); // the glow is in style.css
+    onArrival();
+  }, 0.5);
 }
 
 document.addEventListener("animationend", (event) => {
@@ -213,6 +208,7 @@ for (const key of document.querySelectorAll(".semester-key")) {
     semester = key.dataset.semester;
     pinSemester();
     playSemester(Number(semester)); // in sound.js
+    flyFrom(key, [...pinList.children]); // in motion.js
   });
 }
 

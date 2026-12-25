@@ -6,20 +6,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}VITuoso{% endblock %}</title>
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/static/style.css?v=45">
+  <link rel="stylesheet" href="/static/style.css?v=46">
   <script src="https://unpkg.com/htmx.org@2.0.4"></script>
 </head>
 <body>
   <header class="site-header">
-    {# Sound waves. "q" draws one hump of the wave and each "t" repeats it upside down. #}
-    <svg class="waves" viewBox="0 0 900 60" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
-      <path class="wave wave-1" d="M0 30q37.5 -26 75 0{{ 't75 0' * 13 }}"/>
-      <path class="wave wave-2" d="M0 30q52.5 -40 105 0{{ 't105 0' * 10 }}"/>
-      <path class="wave wave-3" d="M0 30q25 -18 50 0{{ 't50 0' * 19 }}"/>
-    </svg>
+    {# Five strings that vibrate. strings.js draws them, and the mouse can play them. #}
+    <canvas class="strings" id="strings" aria-hidden="true"></canvas>
     <div class="container header-row">
       {# The drawing is two short stems joined by a thick slanted bar, so the two o's look like joined music notes. #}
-      <h1 class="brand-title">VITu<span class="oso">oso<svg class="beam" viewBox="0 0 100 40" aria-hidden="true">
+      {# Every letter is in its own span so that they can land one after another. #}
+      <h1 class="brand-title">{% for letter in "VITu" %}<span class="logo-letter" style="--i: {{ loop.index0 }}">{{ letter }}</span>{% endfor %}<span class="oso">{% for letter in "oso" %}<span class="logo-letter" style="--i: {{ loop.index0 + 4 }}">{{ letter }}</span>{% endfor %}<svg class="beam" viewBox="0 0 100 40" aria-hidden="true">
         <path d="M0 14 L100 0 V40 H93 V19 L7 31 V40 H0 Z"/>
       </svg></span></h1>
       {# VITuoso is "virtuoso" without its R. The R hangs on the line below, and the u (you!) is on the top line. #}

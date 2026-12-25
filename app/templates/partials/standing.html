@@ -1,6 +1,6 @@
 {# Partial: the total before the FAT, then one piano key per grade. Longer key = more marks. #}
 <div class="total">
-  <span class="total-value">{{ result.current_total }}</span>
+  <span class="total-value" data-roll="total">{{ result.current_total }}</span>
   <div>
     <h3 class="total-label">marks so far, before the FAT</h3>
     {% if result.lab_percent > 0 %}
@@ -29,13 +29,13 @@
       {% set needed = result.fat_needed[grade] %}
       <li style="--i: {{ loop.index0 }}"{% if needed is none %} class="unreachable"{% endif %}>
         <span class="grade-letter">{{ grade }}</span>
-        <span class="key-cutoff"><strong>{{ result.cutoffs[grade] }}</strong> total</span>
+        <span class="key-cutoff"><strong data-roll="needs-{{ grade }}">{{ result.cutoffs[grade] }}</strong> total</span>
         <div class="key-slot">
           {% if needed is none %}
             <div class="key key-empty"><span class="key-cross" aria-hidden="true">&times;</span><span>Out of reach</span></div>
           {% else %}
             <div class="key{% if needed == 40 %} key-secured{% endif %}" data-mark="{{ needed }}" style="--needed: {{ needed }}">
-              <strong>{{ needed }}</strong>
+              <strong data-roll="fat-{{ grade }}">{{ needed }}</strong>
               {% if needed == 40 %}<span>just pass</span>{% endif %}
             </div>
           {% endif %}

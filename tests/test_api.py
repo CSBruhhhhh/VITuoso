@@ -12,6 +12,7 @@ from app import spam
 from app.branches import get_branches
 from app.main import app
 from app.parts.marking import STYLE_SHIFT
+from app.routers.pages import class_dots
 
 MARKS = {"course": "BACSE105", "cat1": 40, "cat2": 40, "da": 26, "lab": 80}
 CLASS_STATS = {"mean": 78, "sd": 7, "n": 60}
@@ -614,6 +615,16 @@ def test_every_icon_exists(client):
     assert used <= icons
 
 
+def test_scripts_do_not_reuse_names(client):
+    """All scripts share one space for names, so using a name twice stops the second file."""
+    names = []
+    for file in set(re.findall(r'src="(/static/[a-z]+\.js)', client.get("/").text)):
+        code = client.get(file).text
+        names += re.findall(r"^(?:const|let|function|async function) (\w+)", code, re.MULTILINE)
+    assert len(names) > 50
+    assert [name for name in set(names) if names.count(name) > 1] == []
+
+
 def test_page_pieces(client):
     """Each piece HTMX asks for contains the right content."""
     faculty_id = first_faculty(client)
@@ -630,6 +641,18 @@ def test_sigma_shows_the_pass_and_fail_marks(client):
     assert "&lt;50" in page
     assert "below the E cutoff" in page
     assert "--from: 40" in page
+
+
+def test_one_dot_for_every_student(client):
+    """The dots are a whole class with the predicted average, and none hides another."""
+    prediction = client.get("/api/cutoffs?course=BACSE105&faculty_id=1").json()
+    dots = class_dots(prediction)
+    assert len(dots) == prediction["typical_n"]
+    average = sum(dot["mark"] for dot in dots) / len(dots)
+    assert average == pytest.approx(prediction["mean"]["mid"], abs=1.5)
+    assert len({(dot["mark"], dot["row"]) for dot in dots}) == len(dots)
+    page = client.get("/ui/cutoffs?course=BACSE105&faculty_id=1").text
+    assert page.count('<span class="dot-') == len(dots)
 
 
 def test_a_very_hard_course_still_has_room_for_f(client, db):

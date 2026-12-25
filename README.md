@@ -53,7 +53,7 @@ the cutoffs before that, from past classes.
 
 ### Sigma: predict the cutoffs
 Pick a course and faculty to see the class's predicted bell curve, with a low, middle and high
-cutoff for each grade, and the mark below which you fail. The course and faculty lists can be
+cutoff for each grade, and the mark below which you fail. Each dot under the curve is one student. The course and faculty lists can be
 searched, so "dsa" finds Data Structures and Algorithms. If you know a class's average and SD, you
 can add it, and Sigma uses it straight away.
 
@@ -69,7 +69,7 @@ If you don't, say if your class is chill, normal or cracked, and the cutoffs mov
 ### GPA: what this semester could end with
 Type each course's total, or a range like 78 to 88 if you are not sure. VITuoso plays out the
 semester 10,000 times, each time with totals from your ranges and cutoffs from Sigma's, and counts how
-often your GPA is 9 or more. It also finds the course where 5 more marks would help most, and shows
+often your GPA is 9 or more. A sound wave shows where all of them ended. It also finds the course where 5 more marks would help most, and shows
 how many FAT marks each course is from its next grade. You can set a class type for each course here
 too, type your own cutoffs, or for four courses use the ones VIT published for a real class. Each grade is a note from my own font: higher
 is better, and bigger means more credits.
@@ -232,9 +232,15 @@ learned from real data later.
 
 The kernel and parts never touch the database, so the maths can be tested on its own.
 
-The page is made of HTML templates that HTMX updates, plain CSS, and six small JavaScript files
-in `app/static/`: the scroll wheel, the tabs, the sounds, your pinned courses, the GPA rows and the
-FAT slots.
+The page is made of HTML templates that HTMX updates, plain CSS, and eight small JavaScript files
+in `app/static/`: the scroll wheel, the tabs, the sounds, the strings, the moving numbers, your pinned
+courses, the GPA rows and the FAT slots.
+
+**The page is an instrument.** The movements show what the numbers mean, and there is no animation
+library. The five strings in the header follow the wave equation: every point is pulled towards the
+points beside it, and that one rule makes the waves (`strings.js`). Move the mouse across them to play
+them. In Sigma, a class of students falls and piles up into the bell curve, and a light then draws the
+curve and plays each cutoff as it passes. If your device is set to reduce motion, nothing moves.
 
 **The grade letters are my own font.** `tools/make_font.py` draws S and A to F out of note heads, stems
 and beams, so F really is a sixteenth note. The other fonts are free ones (see

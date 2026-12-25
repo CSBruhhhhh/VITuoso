@@ -22,20 +22,26 @@
    The scale starts at 40, or at 0 if the lowest cutoff would leave no room for F. #}
 {% set start = 40 if cutoffs.E.low >= 45 else 0 %}
 <div class="bell" aria-hidden="true"
-     style="--from: {{ start }}; --mean: {{ mean }}; --sd: {{ sd }}; {% for grade in grades %}--mark-{{ grade|lower }}: {{ cutoffs[grade].mid }}; {% endfor %}">
+     style="--from: {{ start }}; --mean: {{ mean }}; --sd: {{ sd }}; --n: {{ prediction.typical_n }}; --column: {{ column }}; {% for grade in grades %}--mark-{{ grade|lower }}: {{ cutoffs[grade].mid }}; {% endfor %}">
   <p class="bell-average">Class average {{ mean|round(1) }}</p>
   <div class="bell-plot">
     {# F has no cutoff of its own: it is everything below E. #}
     <span class="fail-zone"><span class="grade-letter">F</span></span>
-    <div class="bell-window">
+    {# One dot per student. They fall first and pile up into the shape of the curve. The lower
+       rows land first, and --late mixes up the order inside a row so it looks natural. #}
+    <div class="class-dots">
+      {% for dot in dots %}<span class="dot-{{ dot.grade }}" style="--x: {{ dot.mark }}; --row: {{ dot.row }}; --late: {{ loop.index0 * 7 % 11 }}"></span>{% endfor %}
+    </div>
+    <div class="bell-window"><div class="bell-still">
       <div class="bell-curve">
         <div class="bell-fill" style="clip-path: polygon({% for i in range(81) %}{{ i * 1.25 }}% {{ ((1 - height(i)|float) * 100)|round(2) }}%, {% endfor %}100% 100%, 0% 100%)"></div>
         <svg viewBox="0 0 80 1" preserveAspectRatio="none">
           <polyline points="{% for i in range(81) %}{{ i }},{{ (1 - height(i)|float)|round(4) }} {% endfor %}"/>
         </svg>
       </div>
-    </div>
+    </div></div>
     <span class="bell-mean-line"></span>
+    <span class="bell-light"></span>
     {% for grade in grades %}
       <span class="cutoff-note cutoff-{{ grade|lower }}" data-mark="{{ cutoffs[grade].mid }}" style="--i: {{ loop.index0 }}; --x: var(--mark-{{ grade|lower }})">
         <span class="grade-letter">{{ grade }}</span>
@@ -48,6 +54,8 @@
     {% endfor %}
   </div>
 </div>
+
+<p class="muted dots-note">Each dot is one student in a class of {{ prediction.typical_n }}, the usual size for this course.</p>
 
 {# In words: where each cutoff comes from. #}
 {% set rules = {"E": "average − 2 SD", "D": "average − 1.5 SD", "C": "average − 1 SD", "B": "average − 0.5 SD", "A": "average + 0.5 SD"} %}
@@ -62,7 +70,7 @@
     {% set band = cutoffs[grade] %}
     <li>
       <span class="grade-letter">{{ grade }}</span>
-      <strong class="readout-number">{{ band.mid }}</strong>
+      <strong class="readout-number" data-roll="cutoff-{{ grade }}">{{ band.mid }}</strong>
       <span class="readout-range">likely {{ band.low }}{% if band.high != band.low %} to {{ band.high }}{% endif %}</span>
       <span class="range-track" aria-hidden="true" style="--low: {{ band.low - band.mid }}; --high: {{ band.high - band.mid }}"></span>
       <span class="readout-rule">

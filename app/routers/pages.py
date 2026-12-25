@@ -3,6 +3,7 @@
 These routes reuse the same functions as the JSON API, so both always agree.
 """
 
+from collections import Counter
 from pathlib import Path
 from typing import Annotated
 
@@ -12,7 +13,9 @@ from pydantic import BaseModel, ValidationError
 
 from app import db as database
 from app.branches import get_branches, usual_semester
-from app.kernel.grading import ABSOLUTE_CUTOFFS, GRADES, s_goes_by_rank
+from app.kernel.grading import (
+    ABSOLUTE_CUTOFFS, GRADES, grade_for, s_goes_by_rank, score_at_rank, shown_total,
+)
 from app.parts.difficulty import SLOTS
 from app.parts.sigma import CLASS_SHIFT
 from app.real_classes import get_real_class
@@ -105,6 +108,33 @@ def faculty_options(
     )
 
 
+COLUMN = 3  # how many marks each column of dots covers, e.g. 75 to 77
+
+
+def class_dots(prediction):
+    """Return one dot for each student of a typical class, stacked in columns.
+
+    Sigma only predicts the average and SD, so this shows what a class with those numbers
+    would look like: score_at_rank gives the score of the best student, the second best, and
+    so on. "row" is how many dots are already below this one.
+    Why + 0.5: it stands for the middle of each student's place, because the last rank
+    would be a score of minus infinity.
+    """
+    mean, sd, n = prediction["mean"]["mid"], prediction["sd"]["mid"], prediction["typical_n"]
+    cutoffs = {grade: band["mid"] for grade, band in prediction["cutoffs"].items()}
+    dots, heights = [], Counter()
+    for place in range(n):
+        total = shown_total(score_at_rank(place + 0.5, mean, sd, n))
+        column = total // COLUMN
+        dots.append({
+            "mark": (column + 0.5) * COLUMN,
+            "row": heights[column],
+            "grade": grade_for(total, cutoffs),
+        })
+        heights[column] += 1
+    return dots
+
+
 @router.get("/ui/cutoffs")
 def cutoff_cards(
     request: Request, course: str = "", faculty_id: str = "", db=Depends(database.get_db)
@@ -125,6 +155,8 @@ def cutoff_cards(
             "course": row,
             "faculty": require_faculty(db, int(faculty_id)),
             "prediction": prediction,
+            "dots": class_dots(prediction),
+            "column": COLUMN,
             "s_by_rank": s_goes_by_rank(
                 prediction["mean"]["mid"], prediction["sd"]["mid"], prediction["typical_n"]
             ),

@@ -141,3 +141,21 @@ def test_biggest_lever_is_the_close_course():
 def test_no_lever_when_everything_is_an_s():
     """More marks cannot raise a 10."""
     assert gpa.predict([make_course(97), make_course(99)])["lever"] is None
+
+
+def test_gpa_bars_count_every_run():
+    """8.96 belongs to the 8.9 bar, and a GPA that never came up keeps its empty place."""
+    bars = gpa.gpa_bars([8.7, 8.96, 9.0, 9.04])
+    assert [bar["gpa"] for bar in bars] == [8.7, 8.8, 8.9, 9.0]
+    assert [bar["share"] for bar in bars] == [0.25, 0, 0.25, 0.5]
+
+
+def test_gpa_bars_agree_with_the_chance_of_a_9():
+    """The bars from 9.0 up hold exactly the runs that "GPA of 9 or more" counts."""
+    course = {"credits": 4, "low": 80, "high": 95, "theory_share": 1,
+              "cutoffs": {grade: {"low": mark - 3, "mid": mark, "high": mark + 3}
+                          for grade, mark in zip("SABCDE", (92, 84, 76, 72, 68, 50))}}
+    result = gpa.predict([course, {**course, "credits": 3}], runs=1000)
+    assert sum(bar["share"] for bar in result["bars"]) == pytest.approx(1)
+    nines = sum(bar["share"] for bar in result["bars"] if bar["gpa"] >= 9)
+    assert nines == pytest.approx(result["chance_9"])

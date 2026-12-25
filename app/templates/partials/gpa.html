@@ -3,24 +3,39 @@
 {% macro percent(chance) %}{% if chance in (0, 1) %}{{ (chance * 100)|int }}%{% elif chance < 0.01 %}under 1%{% elif chance > 0.99 %}over 99%{% else %}{{ (chance * 100)|round|int }}%{% endif %}{% endmacro %}
 
 <div class="total">
-  <span class="total-value">{{ "%.2f"|format(result.median_gpa) }}</span>
+  <span class="total-value" data-roll="gpa">{{ "%.2f"|format(result.median_gpa) }}</span>
   <div>
     <h3 class="total-label">likely GPA this semester</h3>
     {% if result.low != result.high %}
       <p class="muted">9 times out of 10, between {{ "%.2f"|format(result.low) }} and {{ "%.2f"|format(result.high) }}</p>
     {% endif %}
     {% if result.cgpa is not none %}
-      <p class="new-cgpa"><strong>{{ "%.2f"|format(result.cgpa) }}</strong> CGPA after it</p>
+      <p class="new-cgpa"><strong data-roll="cgpa">{{ "%.2f"|format(result.cgpa) }}</strong> CGPA after it</p>
     {% endif %}
   </div>
 </div>
+
+{# The 10,000 runs as a sound wave: one bar for each GPA, like 8.9, and a taller bar means that
+   more runs ended there. With only one possible GPA there is nothing to show. #}
+{% if result.bars|length > 1 %}
+  {% set tallest = result.bars|map(attribute="share")|max %}
+  <figure class="gpa-wave">
+    <div class="wave-bars" aria-hidden="true">
+      {% for bar in result.bars %}
+        <span{% if bar.gpa >= 9 %} class="is-nine"{% endif %} style="--i: {{ loop.index0 }}; --tall: {{ (bar.share / tallest)|round(3) }}; --first: {{ (loop.index0 * 37 % 60 + 40) / 100 }}; --second: {{ (loop.index0 * 53 % 60 + 20) / 100 }}"></span>
+      {% endfor %}
+    </div>
+    <div class="wave-scale muted" aria-hidden="true"><span>{{ result.bars[0].gpa }}</span><span>{{ result.bars[-1].gpa }}</span></div>
+    <figcaption class="muted">Your semester, played 10,000 times. A taller bar means more of them ended there{% if result.chance_9 and result.chance_9 < 1 %}, and blue is a 9 or more{% endif %}.</figcaption>
+  </figure>
+{% endif %}
 
 {# In sheet music, a wedge that opens up means "get louder". Here it fills up with the chance. #}
 <dl class="chances">
   {% for name, chance in [("GPA of 9 or more", result.chance_9), ("GPA of 8.5 or more", result.chance_8_5)] %}
     <div style="--chance: {{ chance }}">
       <dt>{{ name }}</dt>
-      <dd>{{ percent(chance) }}</dd>
+      <dd data-roll="{{ name }}">{{ percent(chance) }}</dd>
       <dd class="hairpin" aria-hidden="true"></dd>
     </div>
   {% endfor %}
