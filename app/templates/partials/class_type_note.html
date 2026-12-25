@@ -1,0 +1,5 @@
+{# Partial: says how a class type moved the cutoffs. A normal class changes nothing. #}
+{% set shift = CLASS_SHIFT[class_type or "normal"] %}
+{% if shift %}
+  <p class="field-hint class-note"><span class="estimate-tag">Estimate</span> {{ class_type|capitalize }} class: we expect its average to be {{ shift|abs }} marks {{ "higher" if shift > 0 else "lower" }}, and moved the cutoffs to match.</p>
+{% endif %}

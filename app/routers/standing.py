@@ -26,7 +26,7 @@ def calculate_standing(db, marks):
         mean, sd, n = marks.mean, marks.sd, marks.n
         cutoffs = grading.cutoffs(mean, sd, n)
     else:
-        prediction = predict_cutoffs(db, marks.course, marks.faculty_id)
+        prediction = predict_cutoffs(db, marks.course, marks.faculty_id, marks.class_type)
         mean, sd = prediction["mean"]["mid"], prediction["sd"]["mid"]
         n = prediction["typical_n"]
         cutoffs = {grade: band["mid"] for grade, band in prediction["cutoffs"].items()}
@@ -46,6 +46,7 @@ def get_standing(marks: StandingIn, db=Depends(database.get_db)):
     """Show the total so far and the FAT needed for each grade.
 
     Send all of mean, sd and n to use your class's stats, or faculty_id to use
-    Sigma's middle prediction. Marks are never stored.
+    Sigma's middle prediction. **class_type** moves that prediction up for a cracked class
+    and down for a chill one. Marks are never stored.
     """
     return calculate_standing(db, marks)

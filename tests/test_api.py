@@ -686,6 +686,7 @@ def gpa_form(**changes):
     """The GPA form for two courses, as a browser sends it: one list per box."""
     form = {name: ["", ""] for name in ["faculty_id", "high", *CHEMISTRY_CUTOFFS]}
     form.update(course=["BACHY105", "BACSE101"], type=["embedded", "fixed"], credits=["4", "2"],
+                class_type=["normal", "normal"],
                 low=["95.7", "91"], prev_cgpa="", prev_credits="")
     for grade, mark in CHEMISTRY_CUTOFFS.items():
         form[grade] = [str(mark), ""]
@@ -710,12 +711,13 @@ def test_gpa_row_fills_in_sigmas_cutoffs(client):
     assert 'value="4"' in client.get("/ui/gpa/row?course=BAMAT101").text  # its credits
 
 
-def test_gpa_starts_with_a_real_class_if_there_is_one(client):
-    """Applied Chemistry has one, so its row starts with the cutoffs VIT published."""
+def test_gpa_offers_a_real_class_if_there_is_one(client):
+    """Applied Chemistry has one. It is the last choice, so the row starts with a faculty."""
     row = client.get("/ui/gpa/row?course=BACHY105").text
-    assert re.findall(r'placeholder="(\d+)"', row) == [str(mark) for mark in CHEMISTRY_CUTOFFS.values()]
-    assert row.index("Real class") < row.index("Faculty A")
+    assert row.index("Faculty A") < row.index("Real class")
     assert "Real class" not in client.get("/ui/gpa/row?course=BACSE105").text
+    boxes = client.get("/ui/gpa/cutoffs?course=BACHY105&faculty_id=real").text
+    assert re.findall(r'placeholder="(\d+)"', boxes) == [str(mark) for mark in CHEMISTRY_CUTOFFS.values()]
 
 
 def test_gpa_with_a_real_class(client):
@@ -725,6 +727,55 @@ def test_gpa_with_a_real_class(client):
     assert ">10.00<" in client.post("/ui/gpa", data=form).text  # 97 is exactly the S cutoff
     form["S"] = ["98", ""]
     assert ">9.33<" in client.post("/ui/gpa", data=form).text
+
+
+def test_class_type_moves_the_cutoffs(client):
+    """A cracked class needs more marks and a chill one fewer, and the page says so."""
+    def a_cutoff(class_type):
+        """Return the A cutoff in the boxes, and the page around them."""
+        url = f"/ui/gpa/cutoffs?course=BACHY105&faculty_id=3&class_type={class_type}"
+        page = client.get(url).text
+        return int(re.findall(r'placeholder="(\d+)"', page)[1]), page
+
+    chill, normal, cracked = a_cutoff("chill"), a_cutoff("normal"), a_cutoff("cracked")
+    assert (chill[0] - normal[0], cracked[0] - normal[0]) == (-5, 8)
+    assert "8 marks higher" in cracked[1] and "5 marks lower" in chill[1]
+    assert "Estimate" not in normal[1]
+    unknown = client.get("/ui/gpa/cutoffs?course=BACHY105&faculty_id=3&class_type=x").text
+    assert "error-box" in unknown
+
+
+def test_class_type_changes_the_gpa(client):
+    """The same total is worth less in a cracked class. A real class ignores the type."""
+    def gpa(faculty_id, class_type):
+        """Return the GPA of one course with a total of 82."""
+        course = {"course": "BACHY105", "low": 82, "faculty_id": faculty_id, "class_type": class_type}
+        return client.post("/api/gpa", json={"courses": [course]}).json()["median_gpa"]
+
+    assert gpa(3, "chill") >= gpa(3, "normal") > gpa(3, "cracked")
+    empty = {grade: ["", ""] for grade in CHEMISTRY_CUTOFFS}
+    pages = [
+        client.post("/ui/gpa", data=gpa_form(faculty_id=["real", ""], class_type=[kind, "normal"], **empty)).text
+        for kind in ("chill", "cracked")
+    ]
+    assert pages[0] == pages[1]
+
+
+def test_class_type_and_the_fat_mark(client):
+    """A cracked class needs a better FAT, unless the student typed their class's own stats."""
+    def standing(**extra):
+        """Return the API's answer for one set of marks."""
+        return client.post("/api/standing", json={**MARKS, **extra}).json()
+
+    normal = standing(faculty_id=3)
+    cracked = standing(faculty_id=3, class_type="cracked")
+    assert cracked["cutoffs"]["B"] == normal["cutoffs"]["B"] + 8
+    assert standing(**CLASS_STATS, class_type="cracked") == standing(**CLASS_STATS)
+    page = client.post("/ui/standing", data={**MARKS, "faculty_id": 3, "class_type": "cracked"}).text
+    assert "Cracked class" in page
+    page = client.post("/ui/standing", data={**MARKS, **CLASS_STATS, "class_type": "cracked"}).text
+    assert "Cracked class" not in page
+    assert client.post("/api/standing", json={**MARKS, "faculty_id": 3, "class_type": "x"}).status_code == 422
 
 
 def test_gpa_row_without_past_classes(client):

@@ -39,15 +39,16 @@ def exactly(cutoffs):
     return {grade: {"low": mark, "mid": mark, "high": mark} for grade, mark in cutoffs.items()}
 
 
-def find_cutoffs(db, course, faculty_id, typed):
+def find_cutoffs(db, course, faculty_id, class_type, typed):
     """Return the cutoff range of every grade for one course.
 
+    class_type: "chill", "normal" or "cracked", which moves Sigma's prediction.
     typed: cutoffs the student knows. They replace Sigma's prediction for those grades.
     """
     if course["fixed_marks"]:
         bands = exactly(grading.ABSOLUTE_CUTOFFS)
     elif faculty_id is not None:
-        bands = predict_cutoffs(db, course["code"], faculty_id)["cutoffs"]
+        bands = predict_cutoffs(db, course["code"], faculty_id, class_type)["cutoffs"]
     else:
         bands = {}
     bands = {**bands, **exactly(typed)}
@@ -76,7 +77,9 @@ def calculate_gpa(db, request):
             "credits": item.credits or course["theory_credits"] + course["lab_credits"],
             "low": item.low,
             "high": item.low if item.high is None else item.high,
-            "cutoffs": find_cutoffs(db, course, item.faculty_id, item.cutoffs),
+            "cutoffs": find_cutoffs(
+                db, course, item.faculty_id, item.class_type, item.cutoffs
+            ),
             "theory_share": theory_share(course, item.type or usual_type(course)),
         })
     if not courses:
@@ -99,8 +102,8 @@ def get_gpa(request: GpaIn, db=Depends(database.get_db)):
     """Show the likely GPA, the chance of a 9 or an 8.5, and the gap to each next grade.
 
     For each course, send **low** if you know the total, or **low** and **high** if you only
-    know a range. The cutoffs come from Sigma's prediction for **faculty_id**, and any you
-    send in **cutoffs** are used instead. The semester is played out 10,000 times. Nothing
+    know a range. The cutoffs come from Sigma's prediction for **faculty_id** and
+    **class_type**, and any you send in **cutoffs** are used instead. The semester is played out 10,000 times. Nothing
     you send is stored.
     """
     return calculate_gpa(db, request)

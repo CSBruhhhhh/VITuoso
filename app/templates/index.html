@@ -234,12 +234,21 @@
 
         <fieldset class="fieldset">
           <legend>Compare with</legend>
-          <div class="field">
-            <label for="standing-faculty">A faculty's past classes</label>
-            <select id="standing-faculty" data-wheel name="faculty_id">
-              <option value="">Loading faculty...</option>
-            </select>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="standing-faculty">A faculty's past classes</label>
+              <select id="standing-faculty" data-wheel name="faculty_id">
+                <option value="">Loading faculty...</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="standing-class">Class type</label>
+              <select id="standing-class" name="class_type">
+                {% include "partials/class_types.html" %}
+              </select>
+            </div>
           </div>
+          <p class="field-hint">Chill is a class where marks are low, and cracked is one where nearly everyone scores high.</p>
           <p class="field-hint">Or your own class, if you know all three:</p>
           <div class="form-grid-3">
             <div class="field">
@@ -276,7 +285,7 @@
   <section id="panel-gpa" class="tab-panel" role="tabpanel" aria-labelledby="tab-gpa" hidden>
     {{ panel_head("gpa", "chord", "What will my GPA be?") }}
     <p class="panel-intro">
-      Type each course's final total, or a range like 78 up to 88 if you're not sure. The cutoffs come from a real class where we have one, and are Sigma's guess from simulated classes everywhere else. Type over them if you know yours.
+      Type each course's final total, or a range like 78 up to 88 if you're not sure. The cutoffs are Sigma's guess from simulated classes. Set the class type to cracked if nearly everyone scores high, or chill if marks are low. Type over the cutoffs if you know yours.
     </p>
 
     <div class="split gpa-split">

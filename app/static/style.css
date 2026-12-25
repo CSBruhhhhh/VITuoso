@@ -996,7 +996,7 @@ main.container {
 
 .bell-window {
   position: absolute;
-  inset: 0;
+  inset: -16px 0 0;         /* room above the peak for the thickness of the line and its glow */
   overflow: hidden;         /* nobody can score above 100, so the curve stops there */
 }
 
@@ -1004,7 +1004,7 @@ main.container {
 .bell-curve {
   position: absolute;
   bottom: 0;
-  height: 100%;
+  height: calc(100% - 16px);
   left: calc((var(--mean) - 4 * var(--sd) - var(--from)) / var(--marks-shown) * 100%);
   width: calc(8 * var(--sd) / var(--marks-shown) * 100%);
   transform: scaleY(var(--rise));
@@ -1140,7 +1140,7 @@ main.container {
   position: relative;
   left: clamp(75px, calc((var(--mean) - var(--from)) / var(--marks-shown) * 100%), 100% - 75px);
   width: 150px;
-  margin: 0 0 var(--space-2) -75px;
+  margin: 0 0 18px -75px;
   font-size: var(--size-14);
   font-weight: 600;
   text-align: center;
@@ -1887,7 +1887,8 @@ body:has(.sound-switch[aria-pressed="true"]) .course:hover {
   font-size: var(--size-14);
 }
 
-/* Six columns on a phone: faculty and type share the first line, the numbers the second. */
+/* Six columns. A course has six boxes: two on each line, or three on a wide screen. One with
+   fixed marks has no class type, so its three numbers share a line. */
 .gpa-fields {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
@@ -1895,12 +1896,17 @@ body:has(.sound-switch[aria-pressed="true"]) .course:hover {
 }
 
 .gpa-fields .field {
+  grid-column: span 3;
+}
+
+.gpa-fields:not(:has(.gpa-class)) .gpa-number {
   grid-column: span 2;
 }
 
-.gpa-fields .gpa-faculty,
-.gpa-fields .gpa-type {
-  grid-column: span 3;
+/* A real class already is what it is, so its type cannot be chosen. */
+.gpa-row:has([name="faculty_id"] option[value="real"]:checked) .gpa-class {
+  opacity: 0.4;
+  pointer-events: none;
 }
 
 .cutoff-boxes {
@@ -2212,6 +2218,11 @@ body:has(.sound-switch[aria-pressed="true"]) .course:hover {
     font-size: 1.5rem;
   }
 
+  .gpa-fields select {
+    padding: 0 26px 0 10px;    /* "Faculty A" still fits on a small phone */
+    background-position: right 9px center;
+  }
+
   .riff {
     display: none;
   }
@@ -2322,13 +2333,8 @@ body:has(.sound-switch[aria-pressed="true"]) .course:hover {
     grid-template-columns: 1fr 25rem;
   }
 
-  /* The whole course on one line. */
-  .gpa-fields {
-    grid-template-columns: 1.5fr 1.35fr 0.7fr 0.8fr 0.8fr;
-  }
-
-  .gpa-fields .field.field {
-    grid-column: auto;
+  .gpa-fields:has(.gpa-class) .field {
+    grid-column: span 2;
   }
 
   .course-list {

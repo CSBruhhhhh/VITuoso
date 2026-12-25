@@ -10,6 +10,9 @@ Recent semesters count more than old ones, because a faculty's marking can chang
 Reports of a faculty's marking style can nudge the starting guess for the class mean.
 The nudge fades as the faculty gets more past classes.
 
+A student who already knows their class can also say if it is a chill or a cracked one.
+That is about this one class and not the faculty, so it is added at the very end.
+
 Every "row" is one past class with the keys: faculty_id, semester, mean, sd, n.
 """
 
@@ -24,6 +27,14 @@ MIN_VARIANCE = 0.01     # stops a division by zero when all past classes are ide
 Z_90 = 1.645            # 90% of a bell curve lies within 1.645 SDs of its centre
 MIN_SD = 1.0            # a class SD below 1 is not realistic
 RECENCY = 0.9           # each semester back counts 0.9 times as much as the next one
+
+# How many marks each type of class is above or below the predicted average.
+# ASSUMPTION (owner's estimate): to be learned from real class data later
+CLASS_SHIFT = {
+    "chill": -5,    # a relaxed class with lower marks, so the cutoffs are lower
+    "normal": 0,
+    "cracked": 8,   # nearly everyone scores high, so the cutoffs are higher
+}
 
 
 def semester_number(semester):
@@ -141,12 +152,13 @@ def confidence_label(k):
     return "low"
 
 
-def predict(course_rows, faculty_rows, style_counts=None):
+def predict(course_rows, faculty_rows, style_counts=None, class_type="normal"):
     """Predict the cutoff range for each grade, with a confidence label.
 
     course_rows: every past class of the course, including this faculty's.
     faculty_rows: only the chosen faculty's past classes (may be empty).
     style_counts: marking reports per style, e.g. {"strict": 6}. Optional.
+    class_type: "chill", "normal" or "cracked", for a student who knows their class.
     """
     if not course_rows:
         raise ValueError("This course has no past classes to predict from.")
@@ -157,7 +169,8 @@ def predict(course_rows, faculty_rows, style_counts=None):
     shift, spread = style_shift(style_counts or {})
     mu = shrink(course_rows, faculty_rows, "mean", newest, shift, spread)
     for key in ("low", "mid", "high"):
-        mu[key] = min(100, max(0, mu[key]))  # a class mean cannot leave 0-100
+        mean_guess = mu[key] + CLASS_SHIFT[class_type]
+        mu[key] = min(100, max(0, mean_guess))  # a class mean cannot leave 0-100
 
     # Step 6: the same steps for the class SD, which is kept at 1 or more. The style
     # is not used, because it says how high marks are, not how spread out they are.

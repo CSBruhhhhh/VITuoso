@@ -11,6 +11,10 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from app.semesters import has_started
 
 
+# What kind of class a student is in. sigma.py turns it into marks.
+ClassType = Literal["chill", "normal", "cracked"]
+
+
 # --- Requests ---
 
 class ClassStatsIn(BaseModel):
@@ -70,6 +74,7 @@ class StandingIn(BaseModel):
     n: int | None = Field(default=None, ge=5, le=1000, examples=[60])
     # ...or choose a faculty and let Sigma predict the cutoffs.
     faculty_id: int | None = Field(default=None, examples=[3])
+    class_type: ClassType = Field(default="normal", description="Only used with a faculty")
 
     @model_validator(mode="after")
     def check_cutoff_source(self):
@@ -96,6 +101,7 @@ class GpaCourseIn(BaseModel):
         default=None, description="null = what the course usually is", examples=["embedded"]
     )
     faculty_id: int | None = Field(default=None, description="For Sigma's cutoffs", examples=[3])
+    class_type: ClassType = Field(default="normal", description="Moves Sigma's cutoffs")
     low: float | None = Field(
         default=None, ge=0, le=100, description="The total, or the lowest you expect", examples=[82]
     )

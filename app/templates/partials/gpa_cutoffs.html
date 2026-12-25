@@ -15,4 +15,6 @@
   <p class="field-hint"><span class="real-tag">Real</span>VIT published these for one Fall 2026 class. Other classes had their own.</p>
 {% elif type == "fixed" %}
   <p class="field-hint">Labs, projects and soft skills always use these cutoffs.</p>
+{% else %}
+  {% include "partials/class_type_note.html" %}
 {% endif %}

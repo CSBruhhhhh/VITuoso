@@ -199,3 +199,20 @@ def test_course_without_history_is_an_error():
     """With no data at all, refuse to guess."""
     with pytest.raises(ValueError):
         sigma.predict([], [])
+
+
+def test_class_type_moves_the_average_by_a_fixed_amount():
+    """It is about this one class, so a faculty with a long history does not reduce it."""
+    faculty = make_rows(4, [78, 80, 82, 79, 81, 80])
+    rows = OTHER_FACULTY + faculty
+    normal = sigma.predict(rows, faculty)
+    for class_type, shift in sigma.CLASS_SHIFT.items():
+        moved = sigma.predict(rows, faculty, class_type=class_type)
+        assert moved["mean"]["mid"] == pytest.approx(normal["mean"]["mid"] + shift)
+        assert moved["sd"] == normal["sd"]
+
+
+def test_cracked_class_average_stays_below_100():
+    """Even a very easy course cannot have an average above 100."""
+    faculty = make_rows(4, [97, 96, 98])
+    assert sigma.predict(faculty, faculty, class_type="cracked")["mean"]["mid"] == 100

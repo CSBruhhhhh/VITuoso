@@ -1,0 +1,4 @@
+{# Partial: the options of a "Class type" dropdown. CLASS_SHIFT is in parts/sigma.py. #}
+{% for name in CLASS_SHIFT %}
+  <option value="{{ name }}"{% if name == "normal" %} selected{% endif %}>{{ name|capitalize }}</option>
+{% endfor %}

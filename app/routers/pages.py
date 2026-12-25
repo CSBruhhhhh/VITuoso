@@ -14,6 +14,7 @@ from app import db as database
 from app.branches import get_branches, usual_semester
 from app.kernel.grading import ABSOLUTE_CUTOFFS, GRADES, s_goes_by_rank
 from app.parts.difficulty import SLOTS
+from app.parts.sigma import CLASS_SHIFT
 from app.real_classes import get_real_class
 from app.routers.courses import require_course, require_faculty, save_class_stats
 from app.routers.cutoffs import predict_cutoffs
@@ -25,6 +26,7 @@ from app.semesters import recent_semesters
 
 router = APIRouter(include_in_schema=False)  # keeps /docs to the JSON API only
 templates = Jinja2Templates(Path(__file__).parent.parent / "templates")
+templates.env.globals["CLASS_SHIFT"] = CLASS_SHIFT  # every template can list the class types
 
 FIELD_NAMES = {
     "cat1": "CAT-1", "cat2": "CAT-2", "da": "DA / quizzes", "lab": "Lab mark",
@@ -32,6 +34,7 @@ FIELD_NAMES = {
     "hours_per_week": "Hours per week", "difficulty": "Difficulty",
     "module": "Module", "notes_enough": "Were notes enough",
     "faculty_id": "Faculty", "course": "Course", "semester": "Semester",
+    "class_type": "Class type",
     "credits": "Credits", "low": "Total", "high": "Highest total", "cutoffs": "Cutoffs",
     "prev_cgpa": "Previous CGPA", "prev_credits": "Previous credits", "courses": "Courses",
 }
@@ -141,6 +144,7 @@ def standing_table(
     da: str = Form(""),
     lab: str = Form(""),
     faculty_id: str = Form(""),
+    class_type: str = Form("normal"),
     mean: str = Form(""),
     sd: str = Form(""),
     n: str = Form(""),
@@ -149,19 +153,24 @@ def standing_table(
     """Show the total so far and the FAT needed for each grade."""
     fields = blank_to_none({
         "course": course, "cat1": cat1, "cat2": cat2, "da": da, "lab": lab,
-        "faculty_id": faculty_id, "mean": mean, "sd": sd, "n": n,
+        "faculty_id": faculty_id, "class_type": class_type, "mean": mean, "sd": sd, "n": n,
     })
     try:
-        result = calculate_standing(db, StandingIn(**fields))
+        marks = StandingIn(**fields)
+        result = calculate_standing(db, marks)
     except (HTTPException, ValidationError) as error:
         return show_error(request, error)
-    return templates.TemplateResponse(request, "partials/standing.html", {"result": result})
+    # The student's own class stats already show what kind of class it is.
+    used_type = "normal" if marks.mean is not None else marks.class_type
+    return templates.TemplateResponse(
+        request, "partials/standing.html", {"result": result, "class_type": used_type}
+    )
 
 
 REAL = "real"  # chosen instead of a faculty: use the cutoffs VIT published for a real class
 
 
-def shown_cutoffs(db, course, faculty_id):
+def shown_cutoffs(db, course, faculty_id, class_type="normal"):
     """Return the cutoffs to write in a course's boxes on the GPA tab, or {} if unknown."""
     if course["fixed_marks"]:
         return ABSOLUTE_CUTOFFS
@@ -170,7 +179,7 @@ def shown_cutoffs(db, course, faculty_id):
         return real_class["published"] if real_class else {}
     if not faculty_id:
         return {}
-    bands = predict_cutoffs(db, course["code"], int(faculty_id))["cutoffs"]
+    bands = predict_cutoffs(db, course["code"], int(faculty_id), class_type)["cutoffs"]
     return {grade: band["mid"] for grade, band in bands.items()}
 
 
@@ -178,8 +187,8 @@ def shown_cutoffs(db, course, faculty_id):
 def gpa_row(request: Request, course: str = "", db=Depends(database.get_db)):
     """Show one course's boxes on the GPA tab.
 
-    Why a real class comes first: cutoffs that VIT really used are better than a prediction
-    from simulated classes. Only four courses have one, so the rest start with a faculty.
+    Why a real class is only an option: its cutoffs are right for that one class, but an
+    ordinary class of the same course can be very different.
     """
     try:
         row = require_course(db, course)
@@ -187,7 +196,7 @@ def gpa_row(request: Request, course: str = "", db=Depends(database.get_db)):
         return show_error(request, error)
     faculty = database.get_course_faculty(db, course)
     real_class = get_real_class(course)
-    chosen = REAL if real_class else faculty[0]["id"] if faculty else None
+    chosen = str(faculty[0]["id"]) if faculty else REAL if real_class else None
     return templates.TemplateResponse(
         request,
         "partials/gpa_row.html",
@@ -205,20 +214,32 @@ def gpa_row(request: Request, course: str = "", db=Depends(database.get_db)):
 
 @router.get("/ui/gpa/cutoffs")
 def gpa_cutoffs(
-    request: Request, course: str = "", faculty_id: str = "", db=Depends(database.get_db)
+    request: Request,
+    course: str = "",
+    faculty_id: str = "",
+    class_type: str = "normal",
+    db=Depends(database.get_db),
 ):
-    """Show Sigma's cutoffs again after another faculty is chosen."""
+    """Show Sigma's cutoffs again after another faculty or class type is chosen."""
     try:
         row = require_course(db, course)
+        if class_type not in CLASS_SHIFT:
+            raise HTTPException(422, "Choose chill, normal or cracked.")
         if faculty_id != REAL and not faculty_id.isdecimal():
             raise HTTPException(422, "Choose a faculty first.")
-        cutoffs = shown_cutoffs(db, row, faculty_id)
+        cutoffs = shown_cutoffs(db, row, faculty_id, class_type)
     except HTTPException as error:
         return show_error(request, error)
     return templates.TemplateResponse(
         request,
         "partials/gpa_cutoffs.html",
-        {"course": row, "type": usual_type(row), "cutoffs": cutoffs, "chosen": faculty_id},
+        {
+            "course": row,
+            "type": usual_type(row),
+            "cutoffs": cutoffs,
+            "chosen": faculty_id,
+            "class_type": class_type,
+        },
     )
 
 
@@ -229,6 +250,7 @@ class GpaForm(BaseModel):
     prev_credits: str = ""
     course: list[str] = []
     faculty_id: list[str] = []
+    class_type: list[str] = []
     type: list[str] = []
     credits: list[str] = []
     low: list[str] = []
@@ -248,7 +270,7 @@ def read_gpa_form(form):
     """
     if not form.course:
         raise HTTPException(422, "Pin a course at the top of the page first.")
-    names = ["faculty_id", "type", "credits", "low", "high", *GRADES]
+    names = ["faculty_id", "class_type", "type", "credits", "low", "high", *GRADES]
     columns = [getattr(form, name) for name in names]
     if any(len(column) != len(form.course) for column in columns):
         raise HTTPException(422, "Part of the form is missing. Reload the page and try again.")
