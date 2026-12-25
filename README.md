@@ -138,6 +138,10 @@ disagree, the range gets wider (`spread`). This matters most for a faculty with 
 classes, and fades as `w` grows, because real class averages are better evidence. The style is
 never shown in the app: reports can only be sent, through the API.
 
+The demo's reports are invented, but their mix follows real opinions: public student comments about
+47 VIT teachers, of whom 26 seemed lenient, 10 strict, 8 generous to good answers and 3 mixed. That is
+thin evidence, mostly one or two comments each, so only these totals are used and no teacher is named.
+
 Sigma does this for the class mean and again for the class SD, where `shift` and `spread` are
 0. It then applies VIT's
 grading rules to the low, middle and high class mean. The range aims to cover 90% of
@@ -206,6 +210,7 @@ learned from real data later.
 |---|---|---|
 | Marks each marking style adds to the class mean | lenient +1.5, rewards good answers +0.5, compares with the best answer 0, keeps the average steady 0, strict −1.5 | `marking.py` |
 | Marks a class type adds to the class average | chill −5, normal 0, cracked +8 | `sigma.py` |
+| Marking styles of the 8 simulated faculty | 4 lenient, 2 strict, 1 rewards good answers, 1 mixed | `seed.py` |
 | Module weights | Module 1: 1.0, CAT-2 modules: 0.8 to 1.1, Module 5: 1.3 | `difficulty.py` |
 | Extra difficulty for an early FAT slot | up to 0.25 for Module 4 and 0.5 for Module 5 | `difficulty.py` |
 | Which exams test each module | the table above | `difficulty.py` |

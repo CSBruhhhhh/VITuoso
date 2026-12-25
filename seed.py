@@ -41,16 +41,19 @@ COURSES = [
 ]
 FACULTY = [f"Faculty {letter}" for letter in "ABCDEFGH"]
 # Invented marking reports: how many students picked each style, in every course.
-# Chosen to fit the invented classes: H's averages are the highest, E's and G's are
-# the lowest, and F's are closest to the course average.
+# The mix follows public student comments about 47 VIT teachers: 26 lenient, 10 strict, 8
+# generous to good answers and 3 mixed. With 8 faculty, the closest is 4, 2, 1 and 1. Only
+# those totals were used, never a name.
+# Who gets which style fits the invented classes: the lenient ones have the highest averages,
+# the strict ones the lowest, and F is the closest to the course average.
 MARKING = {
     "Faculty A": {"good_answers": 7, "lenient": 2},
-    "Faculty B": {"best_answer": 8, "strict": 3},
-    "Faculty C": {"best_answer": 9, "good_answers": 3},
-    "Faculty D": {"best_answer": 3},  # below 5 reports, so Sigma ignores it
-    "Faculty E": {"strict": 8, "steady_average": 2},
-    "Faculty F": {"steady_average": 6, "best_answer": 1},
-    "Faculty G": {"strict": 7, "best_answer": 1},
+    "Faculty B": {"lenient": 6, "good_answers": 3},
+    "Faculty C": {"strict": 6, "steady_average": 3},
+    "Faculty D": {"lenient": 3},  # below 5 reports, so Sigma ignores it
+    "Faculty E": {"lenient": 7, "good_answers": 2},
+    "Faculty F": {"steady_average": 4, "lenient": 2, "strict": 2},
+    "Faculty G": {"strict": 8, "steady_average": 1},
     "Faculty H": {"lenient": 8, "good_answers": 1},
 }
 SEMESTERS = [

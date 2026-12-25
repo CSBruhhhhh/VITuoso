@@ -851,3 +851,17 @@ def test_seed_is_reproducible(db):
     first = [tuple(row) for row in database.get_class_stats(db, "BACSE105")]
     seed.fill(db)
     assert [tuple(row) for row in database.get_class_stats(db, "BACSE105")] == first
+
+
+def test_marking_styles_follow_the_real_mix(db):
+    """4 lenient, 2 strict, 1 good answers and 1 mixed, and they fit the invented classes."""
+    main_styles = {name: max(counts, key=counts.get) for name, counts in seed.MARKING.items()}
+    styles = list(main_styles.values())
+    assert [styles.count(s) for s in ("lenient", "strict", "good_answers", "steady_average")] == [4, 2, 1, 1]
+
+    # Compare every class with its course's average, because some courses are easier.
+    rows = db.execute("""
+        SELECT label, AVG(mean - (SELECT AVG(mean) FROM class_stats WHERE course_code = c.course_code)) AS gap
+        FROM class_stats AS c JOIN faculty ON faculty.id = c.faculty_id GROUP BY label""").fetchall()
+    gaps = {style: [row["gap"] for row in rows if main_styles[row["label"]] == style] for style in styles}
+    assert min(gaps["lenient"]) > max(gaps["strict"])
