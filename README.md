@@ -11,6 +11,8 @@
 
 VITuoso predicts VIT grade cutoffs for a course and faculty, and shows how sure it is.
 
+![The startup screen: the logo on five strings, and a question about your branch](docs/start.png)
+
 > The classes and reviews Sigma learns from are **simulated**, and faculty appear only as "Faculty A" to
 > "Faculty H". The only real data is four of my own classes, used to check the grading
 > rules and offered as a choice on the GPA tab.
@@ -86,7 +88,8 @@ its own FAT slot, because FATs run in slot order.
 ![Five notes per course, one for each module's difficulty](docs/courses.png)
 
 ### My courses
-Pick your school and branch, like SCOPE: CSE (Data Science), then press your semester on an octave of
+On your first visit, a startup screen asks for your branch, or you can skip it. There is no account and
+no login. Pick your school and branch, like SCOPE: CSE (Data Science), then press your semester on an octave of
 piano keys, and its usual courses are pinned for quick access. You can add or remove any course. All
 19 branches are there. For four of them only part of the list could be found, and the page says so.
 
@@ -249,7 +252,8 @@ and beams, so F really is a sixteenth note. The other fonts are free ones (see
 
 **Sound** is optional and off until you turn it on. Then a piano plays when you change tab, pick a
 subject, click a course, or work out your FAT marks or GPA, and a higher mark is a higher note. There are
-no audio files: `sound.js` builds each note by adding sine waves together.
+no audio files: `sound.js` builds each note by adding sine waves together, and records it the first time
+so that many notes at once don't make it crackle.
 
 **Tech:** Python, FastAPI, Pydantic, SQLite (`sqlite3`, no ORM), Jinja2, HTMX, pytest.
 

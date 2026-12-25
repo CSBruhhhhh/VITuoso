@@ -326,6 +326,112 @@ main.container {
   from { opacity: 0; transform: translateY(-0.4em) rotate(-24deg) scaleX(0.1); }
 }
 
+/* ---------- The startup screen ---------- */
+/* On a first visit <html> has the class "starting" (base.html). Only the logo, the strings and
+   the question about the branch are shown, and they are bigger. openPage in page.js removes it. */
+.welcome {
+  display: none;
+}
+
+.starting .tabs,
+.starting .panels,
+.starting .site-footer,
+.starting .data-pill,
+.starting .my-intro {
+  display: none;
+}
+
+.starting .site-header {
+  height: clamp(250px, 42vh, 460px);
+  padding: 0;
+}
+
+.starting .strings {
+  width: 100%;
+  mask-image: linear-gradient(90deg, transparent, black 14% 86%, transparent);
+}
+
+.starting .header-row {
+  height: 100%;
+  align-items: center;
+  align-content: center;
+  justify-content: center;
+}
+
+.starting .brand-title {
+  font-size: clamp(4.25rem, 17vw, 10rem);
+  line-height: 1;
+}
+
+.starting .tagline {
+  position: absolute;
+  bottom: 8px;
+}
+
+.starting .sound-switch {
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-3);
+}
+
+.starting .welcome {
+  display: block;
+  margin: var(--space-4) auto var(--space-3);
+  text-align: center;
+  font-size: var(--size-20);
+  text-wrap: balance;
+}
+
+.starting .my-courses {
+  max-width: 29rem;
+  margin-inline: auto;
+}
+
+.starting main.container {
+  padding-bottom: var(--space-4);
+}
+
+/* As if the box around the fields were not there, so "skip" can go below the semester keys. */
+.starting .my-fields {
+  display: contents;
+}
+
+.starting #skip-branch {
+  order: 2;
+}
+
+/* Both parts of the question appear once the strings have been strummed. */
+.starting .welcome,
+.starting .my-courses {
+  animation: ask 0.5s 0.95s ease-out backwards;
+}
+
+.starting .my-courses {
+  animation-delay: 1.1s;
+}
+
+@keyframes ask {
+  from { opacity: 0; transform: translateY(18px); }
+}
+
+/* These names tell the browser which part before is which part after, so it can move them. */
+.brand-title { view-transition-name: logo; }
+.tagline { view-transition-name: tagline; }
+
+::view-transition-group(*) {
+  animation-duration: 0.7s;
+  animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1);
+}
+
+/* The rest of the old page is gone quickly, so the two pages are never read through each other. */
+::view-transition-old(root) {
+  animation-duration: 0.15s;
+}
+
+::view-transition-new(root) {
+  animation-duration: 0.35s;
+}
+
 /* ---------- 4. Tabs: four piano keys ---------- */
 .tabs {
   display: flex;
@@ -920,7 +1026,7 @@ main.container {
 .my-courses[data-state="semester"] #edit-pins,
 .my-courses[data-state="semester"] .pins,
 .my-courses[data-state="semester"] .my-add,
-.my-courses[data-state="semester"] #skip-branch,
+html:not(.starting) .my-courses[data-state="semester"] #skip-branch,
 .my-courses[data-state="semester"] .my-intro,
 .my-courses[data-state="ready"] .my-fields,
 .my-courses[data-state="ready"] .my-intro,

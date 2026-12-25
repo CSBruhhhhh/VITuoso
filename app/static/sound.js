@@ -9,7 +9,7 @@ const SILENT = 0.0001; // browsers cannot fade a sound to exactly 0 on a curve
 let audio;    // the browser's sound engine, made on the first click
 let speakers; // where all sound goes in the end
 let room;     // adds an echo, so it sounds like a piano in a room
-let piece;    // the notes being played now. Turning this down silences all of them
+let piece;    // the tune being played now
 
 // Return random noise that fades out, as a sound the browser can play.
 function fadingNoise(seconds) {
@@ -21,9 +21,12 @@ function fadingNoise(seconds) {
   return buffer;
 }
 
-function startAudio(engine = new AudioContext()) {
+// "balanced" lets the browser prepare a little more sound in advance, so it does not crackle
+// when the computer is busy with a picture.
+function startAudio(engine = new AudioContext({ latencyHint: "balanced" })) {
   audio = engine;
-  speakers = audio.createDynamicsCompressor(); // stops many notes at once from crackling
+  speakers = audio.createDynamicsCompressor(); // keeps many notes at once from being too loud
+  speakers.threshold.value = -12;
   speakers.connect(audio.destination);
   room = audio.createConvolver(); // repeats each sound along the fading noise
   room.buffer = fadingNoise(2.2);
@@ -32,34 +35,57 @@ function startAudio(engine = new AudioContext()) {
   room.connect(echo).connect(speakers);
 }
 
-// Fade out whatever is playing, so two tunes never overlap.
+// Notes that belong together go through one "hand". Turning it down silences all of them.
+function newHand() {
+  const hand = audio.createGain();
+  hand.waves = [];
+  hand.connect(speakers);
+  hand.connect(room);
+  return hand;
+}
+
+// Fade a hand out from this time on. Its waves are stopped too, because the computer would
+// keep calculating them even though nobody can hear them.
+function liftHand(hand, time) {
+  if (!hand) return;
+  hand.gain.setTargetAtTime(0, time, 0.06);
+  for (const wave of hand.waves) wave.stop(time + 0.5);
+}
+
 function stopPiece() {
-  if (piece) piece.gain.setTargetAtTime(0, audio.currentTime, 0.08);
+  liftHand(piece, audio?.currentTime);
   piece = null;
 }
 
-// Get ready for a new tune and return the time it should start.
-function newPiece() {
+// Browsers keep the sound asleep until the visitor clicks something, also after a refresh.
+function wakeAudio() {
   if (!audio) startAudio();
-  audio.resume();
-  stopPiece();
-  piece = audio.createGain();
-  piece.connect(speakers);
-  piece.connect(room);
-  return audio.currentTime + 0.03;
+  if (audio.state !== "running") audio.resume();
 }
 
-// One soft piano note. A string shakes at its own frequency and, more quietly, at about 2,
-// 3, 4... times that. These "overtones" make it sound like a piano and not like a beep.
-// loudness: 1 for a single note, less when many notes overlap.
-function playNote(hertz, start, loudness = 1) {
-  const seconds = Math.min(4, 3.2 * Math.sqrt(220 / hertz)); // low strings ring for longer
+// Get ready for a new tune and return the time it starts. Two tunes never play at once.
+// wait: seconds until its first note. The old tune may ring on until then, or a silence would
+// be heard in between.
+function newPiece(wait = 0) {
+  wakeAudio();
+  const start = audio.currentTime + 0.05;
+  liftHand(piece, start + wait);
+  piece = newHand();
+  return start;
+}
 
+// Build one soft piano note. A string shakes at its own frequency and, more quietly, at about
+// 2, 3, 4... times that. These "overtones" make it sound like a piano and not like a beep.
+// Returns its waves, so that they can be stopped.
+const noteLength = (hertz) => Math.min(4, 3.2 * Math.sqrt(220 / hertz)); // low strings ring longer
+
+function buildNote(engine, hertz, start, output) {
+  const waves = [];
   for (let n = 1; n <= 6; n++) {
-    const wave = audio.createOscillator(); // a sine wave
-    const volume = audio.createGain();
-    const peak = 0.3 * loudness / n ** 1.9; // quiet overtones give a warm, round sound
-    const end = start + seconds / n ** 0.6; // high overtones die away first
+    const wave = engine.createOscillator(); // a sine wave
+    const volume = engine.createGain();
+    const peak = 0.3 / n ** 1.9; // quiet overtones give a warm, round sound
+    const end = start + noteLength(hertz) / n ** 0.6; // high overtones die away first
 
     // Piano strings are stiff, which makes each overtone slightly higher than n times.
     wave.frequency.value = hertz * n * Math.sqrt(1 + 0.0004 * n * n);
@@ -70,9 +96,41 @@ function playNote(hertz, start, loudness = 1) {
     volume.gain.exponentialRampToValueAtTime(peak * 0.4, start + (end - start) * 0.25);
     volume.gain.exponentialRampToValueAtTime(SILENT, end);
 
-    wave.connect(volume).connect(piece);
+    wave.connect(volume).connect(output);
     wave.start(start);
     wave.stop(end);
+    waves.push(wave);
+  }
+  return waves;
+}
+
+// Building six waves for every note is a lot of work, and with many notes the sound crackled.
+// So the first time a note is played it is also recorded, and after that the recording is used.
+const recordings = {};
+
+async function recordNote(hertz) {
+  recordings[hertz] = "busy";
+  const studio = new OfflineAudioContext(1, noteLength(hertz) * audio.sampleRate, audio.sampleRate);
+  buildNote(studio, hertz, 0, studio.destination);
+  recordings[hertz] = await studio.startRendering();
+}
+
+// loudness: 1 for a single note, less when many notes overlap.
+function playNote(hertz, start, loudness = 1, hand = piece) {
+  start = Math.max(start, audio.currentTime + 0.01); // a note that begins halfway is a "pop"
+  const volume = audio.createGain();
+  volume.gain.value = loudness;
+  volume.connect(hand);
+
+  if (recordings[hertz] instanceof AudioBuffer) {
+    const player = audio.createBufferSource();
+    player.buffer = recordings[hertz];
+    player.connect(volume);
+    player.start(start);
+    hand.waves.push(player);
+  } else {
+    hand.waves.push(...buildNote(audio, hertz, start, volume));
+    if (!recordings[hertz]) recordNote(hertz);
   }
 }
 
@@ -105,13 +163,23 @@ soundSwitch.addEventListener("click", () => {
   soundOn = !soundOn;
   localStorage.setItem("vituoso-sound", soundOn ? "on" : "off");
   showSwitch();
-  if (!soundOn) return stopPiece();
+  if (!soundOn) {
+    stopPiece();
+    ringing.forEach((hand) => liftHand(hand, audio.currentTime));
+    return;
+  }
   // Proof that it works: the header's strings are strummed, and heard.
   const start = newPiece();
   for (let i = 0; i < 5; i++) playNote(stringNote(i), start + i * 0.07, 0.5);
   strum(); // in strings.js
 });
 showSwitch();
+
+// Wake the sound up when the mouse goes down. That is a moment before the click itself, so
+// the first note after a refresh is not swallowed.
+for (const press of ["pointerdown", "keydown"]) {
+  addEventListener(press, () => { if (soundOn) wakeAudio(); }, true);
+}
 
 // ---------- 4. What plays when ----------
 let timers = []; // for lighting up the notes on the screen
@@ -124,7 +192,7 @@ function playMarks(notes, times, quiet = !soundOn) {
   document.querySelectorAll(".sounding").forEach((note) => note.classList.remove("sounding"));
   if (!notes.length) return;
 
-  const start = quiet ? 0 : newPiece();
+  const start = quiet ? 0 : newPiece(times[0]);
   notes.forEach((note, i) => {
     const mark = Number(note.dataset.mark);
     if (!quiet) playNote(markNote(mark), start + times[i], 0.8);
@@ -156,12 +224,17 @@ function playSemester(number) {
 }
 
 // The header's strings. The top one is the highest. strings.js calls this when one is played.
+// Each string has its own hand, because a string that is played again stops its old note, as
+// on a real guitar. It also leaves the tune that is playing alone.
 const stringNote = (number) => scaleNote(12 - number);
+const ringing = [];
 function playString(number) {
   // Browsers only allow sound after a click, and moving the mouse is not one.
   if (!soundOn || !navigator.userActivation?.hasBeenActive) return;
-  if (!piece) newPiece();
-  playNote(stringNote(number), audio.currentTime + 0.01, 0.45);
+  wakeAudio();
+  liftHand(ringing[number], audio.currentTime);
+  ringing[number] = newHand();
+  playNote(stringNote(number), audio.currentTime + 0.02, 0.4, ringing[number]);
 }
 
 // Play the notes in a new result together with its picture: each one is heard when its own
@@ -170,32 +243,66 @@ function playString(number) {
 async function playWithPicture(result, selector, quiet) {
   const movements = result.getAnimations({ subtree: true });
   await Promise.allSettled(movements.map((movement) => movement.ready));
+  if (!result.isConnected) return; // a newer result has already replaced this one
   const notes = [...result.querySelectorAll(selector)];
-  const times = notes.map((note, i) => {
+  playMarks(notes, startTimes(notes), quiet);
+}
+
+// When the animation of each note begins, in seconds.
+function startTimes(notes) {
+  return notes.map((note, i) => {
     const [movement] = note.getAnimations();
     return movement ? movement.effect.getTiming().delay / 1000 : i * 0.2;
   });
-  playMarks(notes, times, quiet);
 }
 
-// Sigma: the cutoffs from E up to S, as the light passes them. The class's own marks set the
-// rhythm: cutoffs that are close together are heard quickly after each other. It waits until
-// the curve is on the screen. The first prediction loads with the page, before the visitor
-// has done anything, so it stays quiet.
+// Sigma's curve. The students fall to six soft notes going down, and then the cutoffs are
+// heard from E up to S as the light passes them. The class's own marks set the rhythm:
+// cutoffs that are close together follow each other quickly.
+async function playCurve(bell, quiet = !soundOn) {
+  bell.classList.remove("waiting"); // starts the animations
+  await playWithPicture(bell, ".cutoff-note", quiet);
+  if (quiet || calm || !bell.isConnected) return;
+  for (let i = 0; i < 6; i++) playNote(scaleNote(15 - i), audio.currentTime + 0.05 + i * 0.09, 0.16);
+}
+
+// Clicking the subject that is already open plays it again. pins.js calls this.
+function replayCurve() {
+  const bell = document.querySelector("#cutoffs-result .bell");
+  if (!bell) return;
+  const copy = bell.cloneNode(true); // a new copy starts its animations from the beginning
+  bell.replaceWith(copy);
+  showCurve(copy);
+}
+
+// Play a curve once it is on the screen. If it is further down the page, the visitor still
+// hears their click right away, and the picture then plays silently when they get there.
+function showCurve(bell) {
+  bell.classList.add("waiting");
+  const box = bell.getBoundingClientRect(); // all 0 if another tab is open
+  const isBelow = box.height > 0 && (box.top + 0.4 * box.height > innerHeight || box.bottom - 0.4 * box.height < 0);
+  if (isBelow && soundOn) {
+    const notes = [...bell.querySelectorAll(".cutoff-note")];
+    const times = startTimes(notes);
+    playMarks(notes, times.map((time) => time - times[0]));
+  }
+  whenSeen(bell, () => playCurve(bell, !soundOn || isBelow), 0.4);
+}
+
+// Sigma: see showCurve. The first prediction loads with the page, so it only makes a sound if
+// the visitor has clicked something by the time they reach it.
 // Where do I stand: one note for each key as it drops. GPA: one note for each course.
 let firstPrediction = true;
 document.body.addEventListener("htmx:afterSwap", (event) => {
   const result = event.detail.target;
   if (result.id === "cutoffs-result") {
-    const quiet = firstPrediction || !soundOn;
+    const isFirst = firstPrediction;
     firstPrediction = false;
     const bell = result.querySelector(".bell");
     if (!bell) return; // this course has no prediction
+    if (!isFirst) return showCurve(bell);
     bell.classList.add("waiting");
-    whenSeen(bell, () => {
-      bell.classList.remove("waiting");
-      playWithPicture(bell, ".cutoff-note", quiet);
-    }, 0.4);
+    whenSeen(bell, () => playCurve(bell, !soundOn || !navigator.userActivation?.hasBeenActive), 0.4);
   } else if (result.id === "standing-result") {
     playWithPicture(result, ".key[data-mark]");
   } else if (result.id === "gpa-result") {

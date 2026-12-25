@@ -21,6 +21,9 @@
 {% endmacro %}
 
 {% block content %}
+{# Only on the startup screen. #}
+<p class="welcome">See the cutoffs your class is likely to get, and the FAT marks you need.</p>
+
 {# My courses: pick a branch and a semester, and its usual courses are pinned. pins.js runs this.
    data-state is "new" (no branch yet), "semester" (no semester yet), "ready" or "editing", and
    style.css shows the right parts. #}
@@ -455,11 +458,11 @@
 {% block scripts %}
 {# motion.js: rolling numbers and flying pins. strings.js: the header's strings. pins.js: my courses. gpa.js: the GPA rows. slots.js: FAT slots. wheel.js: dropdowns marked data-wheel become scroll wheels. sound.js: the piano. page.js: tabs. #}
 <script src="/static/motion.js?v=1"></script>
-<script src="/static/strings.js?v=1"></script>
-<script src="/static/pins.js?v=10"></script>
+<script src="/static/strings.js?v=2"></script>
+<script src="/static/pins.js?v=12"></script>
 <script src="/static/gpa.js?v=1"></script>
 <script src="/static/slots.js?v=4"></script>
 <script src="/static/wheel.js?v=6"></script>
-<script src="/static/sound.js?v=12"></script>
-<script src="/static/page.js?v=6"></script>
+<script src="/static/sound.js?v=13"></script>
+<script src="/static/page.js?v=7"></script>
 {% endblock %}

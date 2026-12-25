@@ -615,6 +615,15 @@ def test_fat_slot_is_labelled_as_an_estimate(client):
     assert "Estimate" in client.get("/").text
 
 
+def test_first_visit_opens_with_the_startup_screen(client):
+    """The page decides before it is drawn, and the question can always be skipped."""
+    page = client.get("/").text
+    assert page.index('className = "starting"') < page.index("<body>")
+    assert 'class="welcome"' in page and "Skip for now" in page
+    styles = client.get("/static/style.css").text
+    assert ".starting .panels" in styles and "view-transition-name: logo" in styles
+
+
 def test_every_icon_exists(client):
     """The icon file is valid, and has every icon that the pages ask for."""
     file = ElementTree.fromstring(client.get("/static/icons.svg").text)

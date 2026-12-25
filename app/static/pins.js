@@ -73,6 +73,7 @@ function openCourse(code) {
   const card = document.getElementById("course-" + code);
   if (tab === "tab-gpa") return goTo(document.getElementById("gpa-" + code));
 
+  if (tab === "tab-sigma" && sigma.value === code) return replayCurve(); // in sound.js
   pickCourse(sigma, code);
   const inStanding = pickCourse(standing, code);
   if (tab === "tab-courses" && card) {
@@ -204,10 +205,10 @@ branchSelect.addEventListener("change", () => {
 });
 
 for (const key of document.querySelectorAll(".semester-key")) {
-  key.addEventListener("click", () => {
+  key.addEventListener("click", async () => {
     semester = key.dataset.semester;
-    pinSemester();
     playSemester(Number(semester)); // in sound.js
+    await openPage(pinSemester); // in page.js
     flyFrom(key, [...pinList.children]); // in motion.js
   });
 }
@@ -225,10 +226,11 @@ document.getElementById("edit-pins").addEventListener("click", () => {
   drawPins();
 });
 
-document.getElementById("skip-branch").addEventListener("click", () => {
-  branch = "";
-  setPins([]);
-});
+// Skipping without a branch means "do not ask again". With one, only the semester is left open.
+document.getElementById("skip-branch").addEventListener("click", () => openPage(() => {
+  if (branch === null) branch = "";
+  setPins(pins);
+}));
 
 // The pin button on a course card adds the course, or takes it away again.
 document.addEventListener("click", (event) => {

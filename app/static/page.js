@@ -2,7 +2,6 @@
 
 const tabs = [...document.querySelectorAll(".tab-button")];
 const curtain = document.querySelector(".key-curtain");
-let curtainTimer;
 
 // Open one tab: press its key, show its panel, hide the others.
 function openTab(tab) {
@@ -18,18 +17,37 @@ function openTab(tab) {
 
   const goingBack = tabs.indexOf(tab) < tabs.indexOf(old);
   playTabSound(goingBack); // in sound.js
+  playCurtain(goingBack);
+}
 
-  // Play the piano keys animation. Reading offsetWidth in between makes the browser
-  // notice that the class was removed, so the animation starts from the beginning.
+// Play the piano keys animation. Reading offsetWidth in between makes the browser notice that
+// the class was removed, so the animation starts from the beginning.
+function playCurtain(goingBack) {
   curtain.classList.remove("playing");
   curtain.classList.toggle("backwards", goingBack);
   void curtain.offsetWidth;
   curtain.classList.add("playing");
 
-  // Put the keys away once the last one is open, which takes 0.85 seconds. By then all of
-  // them are too flat to see, so nothing seems to disappear.
-  clearTimeout(curtainTimer);
-  curtainTimer = setTimeout(() => curtain.classList.remove("playing"), 1000);
+  // Put the keys away once all of them are open. By then they are too flat to see, so nothing
+  // seems to disappear. If another tab is opened before that, this fails, and the new round
+  // puts them away instead.
+  const swings = curtain.getAnimations({ subtree: true }).map((swing) => swing.finished);
+  Promise.all(swings).then(() => curtain.classList.remove("playing"), () => {});
+}
+
+// Do something that changes the page. On the startup screen it also opens the page: the
+// browser compares the page before and after, and moves the logo from one place to the other.
+async function openPage(change) {
+  const root = document.documentElement;
+  if (!root.classList.contains("starting")) return change();
+  const open = () => {
+    root.classList.remove("starting");
+    change();
+    playCurtain(false);
+    strum(); // in strings.js
+  };
+  if (calm || !document.startViewTransition) return open();
+  await document.startViewTransition(open).updateCallbackDone;
 }
 
 tabs.forEach((tab, i) => {

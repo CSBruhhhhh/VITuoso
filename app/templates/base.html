@@ -6,8 +6,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}VITuoso{% endblock %}</title>
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/static/style.css?v=48">
+  <link rel="stylesheet" href="/static/style.css?v=49">
   <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+  {# A first visit opens with the startup screen: the same page with most of it hidden (see
+     "starting" in style.css). This runs before anything is drawn, or the page would flash. #}
+  <script>
+    if (localStorage.getItem("vituoso-branch") === null) document.documentElement.className = "starting";
+  </script>
 </head>
 <body>
   <header class="site-header">

@@ -15,12 +15,12 @@ const style = getComputedStyle(document.documentElement);
 const [GREY, BLUE, LIGHT_BLUE] = ["--control", "--accent", "--spark"].map((name) => style.getPropertyValue(name));
 let width = 0;
 let height = 0;
+let gap = 13; // pixels between two strings
 
 const POINTS = 120;   // on each string
 const PULL = 0.25;    // how strongly the neighbours pull. The waves blow up if it is above 1
 const KEEP = 0.993;   // each step keeps 99.3% of the speed, so a string slowly goes quiet
 const MOMENT = 4;     // milliseconds of string time in one step
-const GAP = 13;       // pixels between two strings
 
 const strings = [1, 2, 3, 4, 5].map(() => ({
   offset: new Float32Array(POINTS), // how far each point is from its resting place, in pixels
@@ -57,7 +57,7 @@ function strum(push = 13) {
 }
 
 // ---------- 2. The drawing ----------
-const restingPlace = (number) => height / 2 + (number - 2) * GAP;
+const restingPlace = (number) => height / 2 + (number - 2) * gap;
 
 function draw() {
   pen.clearRect(0, 0, width, height);
@@ -114,6 +114,7 @@ function frame(now) {
 new ResizeObserver(() => {
   width = canvas.clientWidth;
   height = canvas.clientHeight;
+  gap = height > 200 ? 26 : 13; // the startup screen has more room
   canvas.width = width * devicePixelRatio;
   canvas.height = height * devicePixelRatio;
   pen.scale(devicePixelRatio, devicePixelRatio);
@@ -149,7 +150,7 @@ header.addEventListener("pointerdown", (event) => {
   if (event.target.closest("button")) return;
   const box = canvas.getBoundingClientRect();
   const place = (event.clientX - box.left) / box.width;
-  const number = Math.round((event.clientY - box.top - restingPlace(0)) / GAP);
+  const number = Math.round((event.clientY - box.top - restingPlace(0)) / gap);
   if (place < 0.02 || !strings[number]) return;
   pluckString(number, place, 14);
   playString(number);
