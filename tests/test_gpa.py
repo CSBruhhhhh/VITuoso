@@ -72,6 +72,17 @@ def test_the_gap_is_always_the_smallest_that_works(theory_share):
         assert grading.shown_total(total + (gap["fat_marks"] - 1) * weight) < cutoff
 
 
+@pytest.mark.parametrize("theory_share, fat_marks", [(1, 3), (0.75, 4), (0.5, 6)])
+def test_the_same_gap_takes_more_fat_marks_with_more_lab(theory_share, fat_marks):
+    """79 to a cutoff of 81: the exact total has to get past 80, so it needs more than 1 mark.
+
+    One FAT mark is worth 0.4 without a lab, 0.3 with 3 + 1 credits and 0.2 with 2 + 2.
+    So it takes more than 2.5, 3.33 or 5 FAT marks, which means 3, 4 or 6.
+    """
+    gap = gpa.gap_to_next_grade(79, {**CHEMISTRY, "B": 81, "C": 75, "D": 70}, theory_share)
+    assert gap == {"grade": "B", "marks": 2, "fat_marks": fat_marks}
+
+
 def test_the_gap_is_to_the_nearest_grade():
     """82 is a D here. The next grade is C, not S."""
     assert gpa.gap_to_next_grade(82, CHEMISTRY)["grade"] == "C"

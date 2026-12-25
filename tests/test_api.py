@@ -384,6 +384,15 @@ def test_gpa_uses_each_courses_own_credits(client):
     assert two_two["next"]["fat_marks"] == 11    # more than 2 marks: 11 x 0.2 = 2.2
 
 
+def test_fat_gap_depends_on_the_credits(client):
+    """Both courses have a lab, but OOP has 2 + 2 credits and calculus has 3 + 1."""
+    cutoffs = {"S": 92, "A": 81, "B": 73, "C": 69, "D": 65, "E": 50}
+    courses = [{"course": code, "low": 79, "cutoffs": cutoffs} for code in ("BACSE104", "BAMAT101")]
+    oop, calculus = client.post("/api/gpa", json={"courses": courses}).json()["courses"]
+    assert oop["next"] == {"grade": "A", "marks": 2, "fat_marks": 6}
+    assert calculus["next"] == {"grade": "A", "marks": 2, "fat_marks": 4}
+
+
 def test_gpa_of_a_fixed_marks_course(client):
     """Its cutoffs are fixed, and it has no FAT."""
     course = gpa_of(client, {"course": "BACSE101", "low": 88})["courses"][0]
