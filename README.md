@@ -1,6 +1,6 @@
 # VITuoso
 
-*Become a VITuoso.*
+*Become a VIrTuoso.*
 
 **[Try it live: vituoso.onrender.com](https://vituoso.onrender.com)**
 (the first visit can take about a minute, because the free server sleeps when nobody is using it)
