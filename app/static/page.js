@@ -26,9 +26,10 @@ function openTab(tab) {
   void curtain.offsetWidth;
   curtain.classList.add("playing");
 
-  // Put the keys away once the last one has lifted, after about 0.75 seconds.
+  // Put the keys away once the last one is open, which takes 0.85 seconds. By then all of
+  // them are too flat to see, so nothing seems to disappear.
   clearTimeout(curtainTimer);
-  curtainTimer = setTimeout(() => curtain.classList.remove("playing"), 800);
+  curtainTimer = setTimeout(() => curtain.classList.remove("playing"), 1000);
 }
 
 tabs.forEach((tab, i) => {

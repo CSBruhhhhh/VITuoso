@@ -465,6 +465,7 @@ main.container {
   overflow: hidden;
   pointer-events: none;
   perspective: 1200px;
+  perspective-origin: top;  /* seen from the height of the hinges, so an open key is a flat line */
 }
 
 .key-curtain.playing {
@@ -499,7 +500,7 @@ main.container {
 
 @keyframes swing {
   25% { transform: rotateX(4deg); }
-  to { transform: rotateX(-92deg); }
+  to { transform: rotateX(-90deg); }
 }
 
 @keyframes key-light {
